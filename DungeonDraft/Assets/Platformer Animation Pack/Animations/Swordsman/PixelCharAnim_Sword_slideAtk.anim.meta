@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 581b10712a06140f6bc9379d19b8a911
+timeCreated: 1434044532
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 37075
+  packageName: Platformer Animation Pack
+  packageVersion: 1.02
+  assetPath: Assets/Platformer Animation Pack/Animations/Swordsman/PixelCharAnim_Sword_slideAtk.anim
+  uploadId: 67711

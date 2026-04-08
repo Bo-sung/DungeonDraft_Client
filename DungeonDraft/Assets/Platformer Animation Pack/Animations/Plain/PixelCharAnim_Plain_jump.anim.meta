@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 5cbf0b4d428ef49d299a22203db99f01
+timeCreated: 1434043976
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 37075
+  packageName: Platformer Animation Pack
+  packageVersion: 1.02
+  assetPath: Assets/Platformer Animation Pack/Animations/Plain/PixelCharAnim_Plain_jump.anim
+  uploadId: 67711

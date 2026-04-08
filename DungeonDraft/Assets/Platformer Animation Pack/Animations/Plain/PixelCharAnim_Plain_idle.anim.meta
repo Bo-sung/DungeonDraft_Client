@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 3dc14673484784dc2bf10a1c1d1dee9f
+timeCreated: 1434043803
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 37075
+  packageName: Platformer Animation Pack
+  packageVersion: 1.02
+  assetPath: Assets/Platformer Animation Pack/Animations/Plain/PixelCharAnim_Plain_idle.anim
+  uploadId: 67711

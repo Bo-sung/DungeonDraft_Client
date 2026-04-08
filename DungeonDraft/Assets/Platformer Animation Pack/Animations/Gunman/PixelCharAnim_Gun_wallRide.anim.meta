@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: cbb8db7a8f4584bdd9eaeb3f83bc75e5
+timeCreated: 1434043432
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 37075
+  packageName: Platformer Animation Pack
+  packageVersion: 1.02
+  assetPath: Assets/Platformer Animation Pack/Animations/Gunman/PixelCharAnim_Gun_wallRide.anim
+  uploadId: 67711

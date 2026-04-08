@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: bff563323e4374468835e196bc51520a
+timeCreated: 1434043937
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 37075
+  packageName: Platformer Animation Pack
+  packageVersion: 1.02
+  assetPath: Assets/Platformer Animation Pack/Animations/Plain/PixelCharAnim_Plain_crouchWalk.anim
+  uploadId: 67711

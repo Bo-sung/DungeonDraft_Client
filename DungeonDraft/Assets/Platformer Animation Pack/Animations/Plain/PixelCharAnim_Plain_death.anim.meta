@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: e5830c164205a4d9082958516b4ec2f0
+timeCreated: 1434043961
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 37075
+  packageName: Platformer Animation Pack
+  packageVersion: 1.02
+  assetPath: Assets/Platformer Animation Pack/Animations/Plain/PixelCharAnim_Plain_death.anim
+  uploadId: 67711

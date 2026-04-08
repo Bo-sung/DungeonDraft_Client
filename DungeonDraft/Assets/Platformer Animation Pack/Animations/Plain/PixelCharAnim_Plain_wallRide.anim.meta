@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: b013eecd2c79c4a05b2cf7dd03f466d8
+timeCreated: 1434044062
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 37075
+  packageName: Platformer Animation Pack
+  packageVersion: 1.02
+  assetPath: Assets/Platformer Animation Pack/Animations/Plain/PixelCharAnim_Plain_wallRide.anim
+  uploadId: 67711

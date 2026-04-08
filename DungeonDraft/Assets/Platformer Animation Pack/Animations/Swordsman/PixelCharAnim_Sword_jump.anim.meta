@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: e468b59a1945042e08f555eab1fd6ebe
+timeCreated: 1434044455
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 37075
+  packageName: Platformer Animation Pack
+  packageVersion: 1.02
+  assetPath: Assets/Platformer Animation Pack/Animations/Swordsman/PixelCharAnim_Sword_jump.anim
+  uploadId: 67711

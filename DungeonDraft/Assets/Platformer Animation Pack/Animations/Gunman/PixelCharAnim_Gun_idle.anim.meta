@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 6be9a9ecfcefd4e40981f8b6c018e76d
+timeCreated: 1434043273
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 37075
+  packageName: Platformer Animation Pack
+  packageVersion: 1.02
+  assetPath: Assets/Platformer Animation Pack/Animations/Gunman/PixelCharAnim_Gun_idle.anim
+  uploadId: 67711

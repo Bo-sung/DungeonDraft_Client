@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: c8dfaeaa7004e4705b23ba40dcf78cc1
+timeCreated: 1434044396
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 37075
+  packageName: Platformer Animation Pack
+  packageVersion: 1.02
+  assetPath: Assets/Platformer Animation Pack/Animations/Swordsman/PixelCharAnim_Sword_heavyAtk.anim
+  uploadId: 67711

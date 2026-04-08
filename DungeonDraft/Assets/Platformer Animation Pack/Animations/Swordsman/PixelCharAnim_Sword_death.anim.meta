@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: fd5bff8db77864b91bf0c69de1856667
+timeCreated: 1434044382
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 37075
+  packageName: Platformer Animation Pack
+  packageVersion: 1.02
+  assetPath: Assets/Platformer Animation Pack/Animations/Swordsman/PixelCharAnim_Sword_death.anim
+  uploadId: 67711

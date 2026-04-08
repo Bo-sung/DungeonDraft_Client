@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: f5c7873235b234ce8aecd19d36a1ebf8
+timeCreated: 1434044497
+licenseType: Store
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 37075
+  packageName: Platformer Animation Pack
+  packageVersion: 1.02
+  assetPath: Assets/Platformer Animation Pack/Animations/Swordsman/PixelCharAnim_Sword_quickAtk.anim
+  uploadId: 67711
