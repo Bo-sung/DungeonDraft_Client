@@ -1,0 +1,72 @@
+using UnityEngine;
+
+public class SpearWeapon : MeleeWeaponBase
+{
+    [Header("연속 찌르기")]
+    [SerializeField] private int thrustCount = 4;
+    [SerializeField] private float thrustInterval = 0.15f;
+
+    private float thrustTimer;
+    private int thrustRemaining;
+    private bool isThrsting;
+
+    protected override void FixedUpdate()
+    {
+        base.FixedUpdate();
+        UpdateThrust();
+    }
+
+    // ── Primary (찌르기) ───────────────────────
+
+    public override void PrimaryAttack()
+    {
+        ExecuteMeleeAttack(data.primaryDamage, data.primaryRadius, data.primaryAngle);
+        Debug.Log("[Spear] 찌르기");
+    }
+
+    public override void PrimaryAttackHeld(float holdTime) { }
+    public override void PrimaryAttackRelease(float holdTime) { }
+
+    // ── Secondary (연속 찌르기) ────────────────
+
+    public override void SecondaryAttack()
+    {
+        if (isThrsting) return;
+        isThrsting = true;
+        thrustRemaining = thrustCount;
+        thrustTimer = 0f;
+        Debug.Log("[Spear] 연속 찌르기 시작");
+    }
+
+    public override void SecondaryAttackHeld(float holdTime) { }
+    public override void SecondaryAttackRelease(float holdTime) { }
+
+    private void UpdateThrust()
+    {
+        if (!isThrsting) return;
+
+        thrustTimer += Time.fixedDeltaTime;
+        if (thrustTimer >= thrustInterval)
+        {
+            thrustTimer = 0f;
+            ExecuteMeleeAttack(
+                data.secondaryDamage,
+                data.secondaryRadius,
+                data.secondaryAngle);
+            thrustRemaining--;
+            Debug.Log($"[Spear] 찌르기 {thrustCount - thrustRemaining}/{thrustCount}");
+
+            if (thrustRemaining <= 0)
+                isThrsting = false;
+        }
+    }
+
+    // ── Dash (앞으로 돌진) ─────────────────────
+
+    public override void Dash(Vector2 direction)
+    {
+        if (isDashing) return;
+        StartDash(direction);
+        Debug.Log("[Spear] 앞으로 돌진");
+    }
+}

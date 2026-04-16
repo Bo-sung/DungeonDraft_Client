@@ -1,0 +1,304 @@
+using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public abstract class BaseEntity : MonoBehaviour, IDamageable
+{
+    [Header("컴포넌트")]
+    [SerializeField] protected Rigidbody rb;
+    [SerializeField] protected Collider col;
+
+    [Header("스탯 데이터")]
+    [SerializeField] private EntityStatData statData;
+
+    // 스탯 시스템
+    protected readonly StatSystem statSystem = new();
+
+    // 런타임 현재값
+    protected float currentHp;
+    protected float currentStamina;
+    protected float currentMana;
+
+    // 스킬 슬롯 (별도 int 관리)
+    protected int skillSlot;
+
+    protected bool isDead;
+
+    // 컨트롤러 / 무기 / 스킬
+    private IController controller;
+    protected WeaponBase currentWeapon;
+    private SkillComponent skillComponent;
+
+    // 차지 시간
+    private float primaryHoldTime;
+    private float secondaryHoldTime;
+    private float[] skillHoldTimes = new float[4];
+
+    private const float DefenseK = 100f;
+    private const float MaxDamageReduction = 0.75f;
+
+    protected virtual void Awake()
+    {
+        rb.constraints = RigidbodyConstraints.FreezePositionY
+                       | RigidbodyConstraints.FreezeRotationX
+                       | RigidbodyConstraints.FreezeRotationZ;
+
+        skillComponent = GetComponent<SkillComponent>();
+        InitStats();
+    }
+
+    // ── 스탯 초기화 ───────────────────────────
+
+    private void InitStats()
+    {
+        if (statData == null)
+        {
+            Debug.LogWarning($"[BaseEntity] {gameObject.name} statData 없음");
+            return;
+        }
+
+        statSystem.SetBaseStat(StatType.MaxHp, statData.maxHp);
+        statSystem.SetBaseStat(StatType.HpRegen, statData.hpRegenPerMin);
+        statSystem.SetBaseStat(StatType.Attack, statData.attack);
+        statSystem.SetBaseStat(StatType.Defense, statData.defense);
+        statSystem.SetBaseStat(StatType.MoveSpeed, statData.moveSpeed);
+        statSystem.SetBaseStat(StatType.MaxStamina, statData.maxStamina);
+        statSystem.SetBaseStat(StatType.StaminaRegen, statData.staminaRegenPerMin);
+        statSystem.SetBaseStat(StatType.MaxMana, statData.maxMana);
+        statSystem.SetBaseStat(StatType.ManaRegen, statData.manaRegenPerMin);
+
+        skillSlot = statData.skillSlot;
+        currentHp = statSystem.GetStat(StatType.MaxHp);
+        currentStamina = statSystem.GetStat(StatType.MaxStamina);
+        currentMana = statSystem.GetStat(StatType.MaxMana);
+    }
+
+    // ── 무기 장착 ─────────────────────────────
+
+    public void EquipWeapon(WeaponBase weapon)
+    {
+        if (currentWeapon != null)
+            statSystem.RemoveModifiersBySource(currentWeapon.Data);
+
+        currentWeapon = weapon;
+        currentWeapon.Initialize(this);
+
+        ApplyWeaponStats(weapon.Data);
+
+        skillSlot = statData.skillSlot + weapon.Data.bonusSkillSlot;
+
+        currentHp = Mathf.Min(currentHp, statSystem.GetStat(StatType.MaxHp));
+        currentStamina = Mathf.Min(currentStamina, statSystem.GetStat(StatType.MaxStamina));
+        currentMana = Mathf.Min(currentMana, statSystem.GetStat(StatType.MaxMana));
+
+        OnWeaponEquipped(weapon);
+
+        Debug.Log($"[BaseEntity] {gameObject.name} 무기 장착 / " +
+                  $"{weapon.Data.weaponName} / 스킬슬롯:{skillSlot}");
+    }
+
+    private void ApplyWeaponStats(WeaponData data)
+    {
+        float m = data.pointMultiplier;
+
+        void AddIfNotZero(StatType type, float value)
+        {
+            if (value == 0f) return;
+            statSystem.AddModifier(
+                new StatModifier(type, value * m, ModifierType.Flat, data));
+        }
+
+        AddIfNotZero(StatType.MaxHp, data.bonusHp);
+        AddIfNotZero(StatType.Attack, data.bonusAttack);
+        AddIfNotZero(StatType.Defense, data.bonusDefense);
+        AddIfNotZero(StatType.MoveSpeed, data.bonusMoveSpeed);
+        AddIfNotZero(StatType.MaxStamina, data.bonusStamina);
+        AddIfNotZero(StatType.MaxMana, data.bonusMana);
+        AddIfNotZero(StatType.StaminaRegen, data.bonusStaminaRegenPerMin);
+        AddIfNotZero(StatType.ManaRegen, data.bonusManaRegenPerMin);
+    }
+
+    protected virtual void OnWeaponEquipped(WeaponBase weapon) { }
+
+    // ── 컨트롤러 ──────────────────────────────
+
+    public void SetController(IController controller)
+    {
+        this.controller = controller;
+    }
+
+    // ── Update ────────────────────────────────
+
+    protected virtual void Update()
+    {
+        if (isDead) return;
+        statSystem.UpdateModifiers(Time.deltaTime);
+    }
+
+    // ── FixedUpdate ───────────────────────────
+
+    protected virtual void FixedUpdate()
+    {
+        if (isDead || controller == null) return;
+
+        HandleMovement(controller.GetMoveInput());
+        HandleAim(controller.GetAimInput());
+
+        // 대시
+        if (controller.GetDashIsPressed())
+        {
+            Vector2 dashDir = controller.GetMoveInput().normalized;
+            if (dashDir == Vector2.zero)
+                dashDir = new Vector2(transform.forward.x, transform.forward.z);
+            currentWeapon?.Dash(dashDir);
+        }
+
+        // 공격 1
+        if (controller.GetAttackPrimaryIsPressed())
+        {
+            primaryHoldTime = 0f;
+            currentWeapon?.PrimaryAttack();
+        }
+        if (controller.GetAttackPrimaryIsHeld())
+        {
+            primaryHoldTime += Time.fixedDeltaTime;
+            currentWeapon?.PrimaryAttackHeld(primaryHoldTime);
+        }
+        if (controller.GetAttackPrimaryIsReleased())
+        {
+            currentWeapon?.PrimaryAttackRelease(primaryHoldTime);
+            primaryHoldTime = 0f;
+        }
+
+        // 공격 2
+        if (controller.GetAttackSecondaryIsPressed())
+        {
+            secondaryHoldTime = 0f;
+            currentWeapon?.SecondaryAttack();
+        }
+        if (controller.GetAttackSecondaryIsHeld())
+        {
+            secondaryHoldTime += Time.fixedDeltaTime;
+            currentWeapon?.SecondaryAttackHeld(secondaryHoldTime);
+        }
+        if (controller.GetAttackSecondaryIsReleased())
+        {
+            currentWeapon?.SecondaryAttackRelease(secondaryHoldTime);
+            secondaryHoldTime = 0f;
+        }
+
+        // 무기 교체
+        if (controller.GetWeaponSwitchIsPressed())
+            HandleWeaponSwitch();
+
+        // 스킬
+        for (int i = 0; i < 4; i++)
+        {
+            if (controller.GetSkillIsPressed(i))
+            {
+                skillHoldTimes[i] = 0f;
+                skillComponent?.OnSkillPressed(i);
+            }
+            if (controller.GetSkillIsHeld(i))
+            {
+                skillHoldTimes[i] += Time.fixedDeltaTime;
+                skillComponent?.OnSkillHeld(i, skillHoldTimes[i]);
+            }
+            if (controller.GetSkillIsReleased(i))
+            {
+                skillComponent?.OnSkillReleased(i, skillHoldTimes[i]);
+                skillHoldTimes[i] = 0f;
+            }
+        }
+
+        RegenStats();
+    }
+
+    // ── 스탯 재생 ─────────────────────────────
+
+    private void RegenStats()
+    {
+        float maxHp = statSystem.GetStat(StatType.MaxHp);
+        float maxStamina = statSystem.GetStat(StatType.MaxStamina);
+        float maxMana = statSystem.GetStat(StatType.MaxMana);
+
+        if (currentHp < maxHp)
+            currentHp = Mathf.Min(
+                currentHp + statSystem.GetStat(StatType.HpRegen)
+                / 60f * Time.fixedDeltaTime, maxHp);
+
+        if (currentStamina < maxStamina)
+            currentStamina = Mathf.Min(
+                currentStamina + statSystem.GetStat(StatType.StaminaRegen)
+                / 60f * Time.fixedDeltaTime, maxStamina);
+
+        if (currentMana < maxMana)
+            currentMana = Mathf.Min(
+                currentMana + statSystem.GetStat(StatType.ManaRegen)
+                / 60f * Time.fixedDeltaTime, maxMana);
+    }
+
+    // ── IDamageable ───────────────────────────
+
+    public virtual void TakeDamage(float damage)
+    {
+        if (isDead) return;
+
+        float defense = statSystem.GetStat(StatType.Defense);
+        float reductionRate = Mathf.Min(
+            defense / (defense + DefenseK), MaxDamageReduction);
+        float finalDamage = damage * (1f - reductionRate);
+
+        currentHp -= finalDamage;
+        Debug.Log($"[{gameObject.name}] 피격 / 입력:{damage:F1} " +
+                  $"감소율:{reductionRate:P0} 최종:{finalDamage:F1} " +
+                  $"남은HP:{currentHp:F1}");
+
+        if (currentHp <= 0f)
+            Die();
+    }
+
+    protected virtual void Die()
+    {
+        isDead = true;
+        rb.linearVelocity = Vector3.zero;
+        Debug.Log($"[{gameObject.name}] 사망");
+    }
+
+    // ── 자원 소모 ─────────────────────────────
+
+    public bool ConsumeStamina(float amount)
+    {
+        if (currentStamina < amount) return false;
+        currentStamina -= amount;
+        return true;
+    }
+
+    public bool ConsumeMana(float amount)
+    {
+        if (currentMana < amount) return false;
+        currentMana -= amount;
+        return true;
+    }
+
+    // ── 추상/가상 메서드 ──────────────────────
+
+    protected abstract void HandleMovement(Vector2 input);
+    protected abstract void HandleAim(Vector2 aimInput);
+
+    protected virtual void HandleWeaponSwitch() { }
+
+    // ── 프로퍼티 ──────────────────────────────
+
+    public bool IsDead => isDead;
+    public float CurrentHp => currentHp;
+    public float MaxHp => statSystem.GetStat(StatType.MaxHp);
+    public float Attack => statSystem.GetStat(StatType.Attack);
+    public float Defense => statSystem.GetStat(StatType.Defense);
+    public float MoveSpeed => statSystem.GetStat(StatType.MoveSpeed);
+    public float CurrentStamina => currentStamina;
+    public float MaxStamina => statSystem.GetStat(StatType.MaxStamina);
+    public float CurrentMana => currentMana;
+    public float MaxMana => statSystem.GetStat(StatType.MaxMana);
+    public int SkillSlot => skillSlot;
+    public StatSystem StatSystem => statSystem;
+}

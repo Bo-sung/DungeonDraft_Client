@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86d12b2a90a341e43801bc3dd8c35726, type: 3}
+  m_Name: Player_StatData
+  m_EditorClassIdentifier: Assembly-CSharp::EntityStatData
+  maxHp: 100
+  hpRegenPerMin: 0
+  attack: 10
+  defense: 5
+  moveSpeed: 5
+  maxStamina: 3
+  staminaRegenPerMin: 18
+  maxMana: 100
+  manaRegenPerMin: 10
+  skillSlot: 2

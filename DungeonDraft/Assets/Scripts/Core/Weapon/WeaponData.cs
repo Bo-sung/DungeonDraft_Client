@@ -1,0 +1,43 @@
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "WeaponData", menuName = "DungeonDraft/Weapon/WeaponData")]
+public class WeaponData : ScriptableObject
+{
+    [Header("기본 정보")]
+    public string weaponName;
+    public WeaponType weaponType;
+
+    [Header("기본 스탯 추가치")]
+    public float bonusHp;
+    public float bonusAttack;
+    public float bonusDefense;
+    public float bonusMoveSpeed;
+    public float bonusStamina;
+    public float bonusMana;
+    public float bonusStaminaRegenPerMin;
+    public float bonusManaRegenPerMin;
+    public int bonusSkillSlot;
+
+    [Header("포인트 배수")]
+    [Range(1f, 2f)] public float pointMultiplier = 1f;
+
+    [Header("기본 공격 (Primary)")]
+    public float primaryDamage;
+    public float primaryRadius;
+    public float primaryAngle;
+    public float primaryDuration;
+
+    [Header("보조 공격 (Secondary)")]
+    public float secondaryDamage;
+    public float secondaryRadius;
+    public float secondaryAngle;
+    public float secondaryDuration;
+
+    [Header("대시")]
+    public float dashDistance;
+    public float dashDuration;
+    public AnimationCurve dashCurve;
+
+    [Header("스태미너")]
+    public float dashStaminaCost = 1f;
+}
