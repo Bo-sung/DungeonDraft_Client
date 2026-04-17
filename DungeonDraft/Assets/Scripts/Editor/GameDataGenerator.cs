@@ -25,6 +25,7 @@ public class GameDataGenerator
     private const string SkillFolderPath = "Assets/Resources/Skills";
     private const string ProjectileFolderPath = "Assets/Resources/Projectiles";
     private const string EffectFolderPath = "Assets/Resources/Effects";
+    private const string EntityStatFolderPath = "Assets/Resources/EntityStats";
 
     [MenuItem("DungeonDraft/Generate/Initialize All Game Data")]
     public static void GenerateAllData()
@@ -33,6 +34,7 @@ public class GameDataGenerator
 
         GenerateWeapons();
         GenerateSkills();
+        GenerateEntityStats();
         // GenerateProjectilePrefabs();
         // GenerateGroundEffectPrefabs();
 
@@ -248,6 +250,102 @@ public class GameDataGenerator
         SaveSkillAsset(data, "IceBeam");
     }
 
+    // ===== Entity Stats =====
+
+    private static void GenerateEntityStats()
+    {
+        Debug.Log("[GameDataGenerator] 엔티티 스텟 데이터 생성 중...");
+        EnsureFolder(EntityStatFolderPath);
+
+        CreatePlayerStats();
+        CreateGoblinStats();
+        CreateOrcStats();
+        CreateTrollStats();
+        CreateBossStats();
+
+        Debug.Log("[GameDataGenerator] ✓ 엔티티 스텟 데이터 5개 생성 완료");
+    }
+
+    private static void CreatePlayerStats()
+    {
+        var data = ScriptableObject.CreateInstance<EntityStatData>();
+        data.maxHp = 100f;
+        data.hpRegenPerMin = 0f;
+        data.attack = 10f;
+        data.defense = 5f;
+        data.moveSpeed = 5f;
+        data.maxStamina = 3f;
+        data.staminaRegenPerMin = 18f;
+        data.maxMana = 100f;
+        data.manaRegenPerMin = 10f;
+        data.skillSlot = 2;
+        SaveEntityStat(data, "Player");
+    }
+
+    private static void CreateGoblinStats()
+    {
+        var data = ScriptableObject.CreateInstance<EntityStatData>();
+        data.maxHp = 20f;
+        data.hpRegenPerMin = 0f;
+        data.attack = 3f;
+        data.defense = 1f;
+        data.moveSpeed = 3f;
+        data.maxStamina = 1f;
+        data.staminaRegenPerMin = 5f;
+        data.maxMana = 0f;
+        data.manaRegenPerMin = 0f;
+        data.skillSlot = 0;
+        SaveEntityStat(data, "Goblin");
+    }
+
+    private static void CreateOrcStats()
+    {
+        var data = ScriptableObject.CreateInstance<EntityStatData>();
+        data.maxHp = 50f;
+        data.hpRegenPerMin = 0f;
+        data.attack = 8f;
+        data.defense = 3f;
+        data.moveSpeed = 4f;
+        data.maxStamina = 2f;
+        data.staminaRegenPerMin = 10f;
+        data.maxMana = 0f;
+        data.manaRegenPerMin = 0f;
+        data.skillSlot = 0;
+        SaveEntityStat(data, "Orc");
+    }
+
+    private static void CreateTrollStats()
+    {
+        var data = ScriptableObject.CreateInstance<EntityStatData>();
+        data.maxHp = 100f;
+        data.hpRegenPerMin = 2f;
+        data.attack = 12f;
+        data.defense = 6f;
+        data.moveSpeed = 3f;
+        data.maxStamina = 3f;
+        data.staminaRegenPerMin = 15f;
+        data.maxMana = 0f;
+        data.manaRegenPerMin = 0f;
+        data.skillSlot = 0;
+        SaveEntityStat(data, "Troll");
+    }
+
+    private static void CreateBossStats()
+    {
+        var data = ScriptableObject.CreateInstance<EntityStatData>();
+        data.maxHp = 200f;
+        data.hpRegenPerMin = 5f;
+        data.attack = 20f;
+        data.defense = 10f;
+        data.moveSpeed = 3f;
+        data.maxStamina = 5f;
+        data.staminaRegenPerMin = 20f;
+        data.maxMana = 50f;
+        data.manaRegenPerMin = 5f;
+        data.skillSlot = 3;
+        SaveEntityStat(data, "Boss");
+    }
+
     // ===== Projectiles (향후) =====
     // private static void GenerateProjectilePrefabs() { }
 
@@ -284,5 +382,11 @@ public class GameDataGenerator
         asset.data = data;
         string path = $"{SkillFolderPath}/{name}.asset";
         AssetDatabase.CreateAsset(asset, path);
+    }
+
+    private static void SaveEntityStat(EntityStatData data, string name)
+    {
+        string path = $"{EntityStatFolderPath}/{name}.asset";
+        AssetDatabase.CreateAsset(data, path);
     }
 }
