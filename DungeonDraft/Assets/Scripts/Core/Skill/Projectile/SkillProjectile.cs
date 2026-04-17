@@ -105,7 +105,7 @@ namespace DungeonDraft.Skill
             hasHitThisFrame = false;
 
             // 범위 내 모든 대상 검사
-            var targets = SkillHitDetector.DetectDamageablesInSphere(
+            var targets = AttackHitDetector.DetectDamageablesInSphere(
                 transform.position,
                 skillRadius,
                 targetLayer,

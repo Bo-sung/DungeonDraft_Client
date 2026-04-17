@@ -1,0 +1,121 @@
+using UnityEngine;
+using DungeonDraft.Skill;
+
+/// <summary>
+/// 원거리 무기 기본 클래스
+///
+/// 설명:
+/// - 모든 원거리 무기의 부모 (활, 석궁, 총 등)
+/// - 발사체 생성 및 발사 담당
+/// - ProjectilePool 사용으로 효율적 관리
+/// - 차지, 연속 사격 등 다양한 공격 지원
+///
+/// 사용 예시:
+/// public class BowWeapon : RangeWeaponBase { ... }
+/// </summary>
+public abstract class RangeWeaponBase : WeaponBase
+{
+    [Header("발사체")]
+    [SerializeField] protected LayerMask targetLayer;
+    [SerializeField] protected float projectileSpeed = 15f;
+    [SerializeField] protected float projectileLifetime = 10f;
+
+    // ── 대시 ────────────────────────────────
+    protected bool isDashing;
+    protected float dashTimer;
+    protected Vector3 dashDirection;
+    protected Rigidbody ownerRb;
+
+    protected override void OnInitialize()
+    {
+        ownerRb = owner.GetComponent<Rigidbody>();
+    }
+
+    protected virtual void FixedUpdate()
+    {
+        if (isDashing)
+            UpdateDash();
+    }
+
+    protected void StartDash(Vector3 direction)
+    {
+        isDashing = true;
+        dashTimer = 0f;
+        dashDirection = new Vector3(direction.x, 0f, direction.z).normalized;
+    }
+
+    private void UpdateDash()
+    {
+        dashTimer += Time.fixedDeltaTime;
+        float t = Mathf.Clamp01(dashTimer / data.dashDuration);
+        float prevT = Mathf.Clamp01((dashTimer - Time.fixedDeltaTime) / data.dashDuration);
+        float delta = data.dashCurve.Evaluate(t) - data.dashCurve.Evaluate(prevT);
+
+        ownerRb.MovePosition(ownerRb.position + dashDirection * (delta * data.dashDistance));
+
+        if (t >= 1f)
+        {
+            isDashing = false;
+            ownerRb.linearVelocity = new Vector3(0f, ownerRb.linearVelocity.y, 0f);
+        }
+    }
+
+    // ── 발사체 공격 ────────────────────────────
+
+    /// <summary>
+    /// 발사체 발사 (기본)
+    /// </summary>
+    protected void ExecuteRangeAttack(float damage)
+    {
+        ExecuteRangeAttack(damage, 1f);
+    }
+
+    /// <summary>
+    /// 발사체 발사 (속도 배율 적용)
+    /// 차지율, 추가 강화 등에 사용
+    /// </summary>
+    protected void ExecuteRangeAttack(float damage, float speedMultiplier)
+    {
+        var projectile = PoolManager.Projectile.Get<ArrowProjectile>();
+
+        if (projectile == null)
+        {
+            Debug.LogError("[RangeWeaponBase] Failed to get ArrowProjectile from pool!");
+            return;
+        }
+
+        // 발사 위치와 방향
+        Vector3 spawnPos = owner.transform.position;
+        Vector3 direction = owner.transform.forward;
+
+        // 속도 계산
+        float speed = projectileSpeed * speedMultiplier;
+
+        // 초기화
+        projectile.Init(spawnPos, direction, speed, damage, projectileLifetime);
+        projectile.SetTargetLayer(targetLayer);
+    }
+
+    /// <summary>
+    /// 다중 발사체 발사 (부채꼴)
+    /// </summary>
+    protected void ExecuteSpreadAttack(float damage, int projectileCount, float spreadAngle)
+    {
+        Vector3 spawnPos = owner.transform.position;
+        Vector3 baseDir = owner.transform.forward;
+
+        float angleStep = spreadAngle / (projectileCount - 1);
+
+        for (int i = 0; i < projectileCount; i++)
+        {
+            float angle = -spreadAngle / 2f + i * angleStep;
+            Vector3 direction = Quaternion.Euler(0, angle, 0) * baseDir;
+
+            var projectile = PoolManager.Projectile.Get<ArrowProjectile>();
+            if (projectile == null) continue;
+
+            projectile.Init(spawnPos, direction, projectileSpeed, damage, projectileLifetime);
+            projectile.SetTargetLayer(targetLayer);
+        }
+    }
+}

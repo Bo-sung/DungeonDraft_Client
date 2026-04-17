@@ -86,7 +86,7 @@ namespace DungeonDraft.Skill
             if (hasHit) return;
 
             // 범위 내 첫 번째 충돌 검사
-            var targets = SkillHitDetector.DetectDamageablesInSphere(
+            var targets = AttackHitDetector.DetectDamageablesInSphere(
                 transform.position,
                 arrowRadius,
                 targetLayer

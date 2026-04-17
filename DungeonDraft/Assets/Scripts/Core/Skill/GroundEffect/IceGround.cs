@@ -63,7 +63,7 @@ namespace DungeonDraft.Skill
         protected override void ApplyEffect()
         {
             // 범위 내 모든 대상 검사
-            var targets = SkillHitDetector.DetectDamageablesInSphere(
+            var targets = AttackHitDetector.DetectDamageablesInSphere(
                 position,
                 radius,
                 targetLayer

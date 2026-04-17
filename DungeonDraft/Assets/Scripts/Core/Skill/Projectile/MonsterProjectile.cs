@@ -76,7 +76,7 @@ namespace DungeonDraft.Skill
         protected override void CheckCollision()
         {
             // 범위 내 모든 플레이어 검사
-            var targets = SkillHitDetector.DetectDamageablesInSphere(
+            var targets = AttackHitDetector.DetectDamageablesInSphere(
                 transform.position,
                 collisionRadius,
                 playerLayer
