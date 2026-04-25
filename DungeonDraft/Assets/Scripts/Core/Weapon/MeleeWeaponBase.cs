@@ -1,10 +1,14 @@
 using UnityEngine;
-using DungeonDraft.Skill;
 
 public abstract class MeleeWeaponBase : WeaponBase
 {
-    [Header("레이어")]
-    [SerializeField] protected LayerMask targetLayer;
+    protected LayerMask targetLayer;
+
+    // 공격 상태
+    protected bool isPrimaryAttacking;
+    protected bool isSecondaryAttacking;
+    protected float primaryAttackTimer;
+    protected float secondaryAttackTimer;
 
     // 대시 상태
     protected bool isDashing;
@@ -12,36 +16,101 @@ public abstract class MeleeWeaponBase : WeaponBase
     protected Vector3 dashDirection;
 
     protected Rigidbody ownerRb;
+    protected IAttackEffect attackEffect;
+    protected IAttackAuthority attackAuthority;
+
+    // Gizmo 시각화용
+    private Vector3 lastAttackOrigin;
+    private Vector3 lastAttackForward;
+    private float lastAttackRadius;
+    private float lastAttackAngle;
 
     protected override void OnInitialize()
     {
         ownerRb = owner.GetComponent<Rigidbody>();
+        // 소유자의 팀에 따라 타겟 레이어 자동 설정
+        targetLayer = GameConstants.GetTargetLayerForOwner(owner.gameObject.layer);
+        attackEffect = GetComponentInChildren<IAttackEffect>();
+
+        // 공격 판정 담당자 초기화 (리슨 서버 구조)
+        attackAuthority = GetComponent<IAttackAuthority>();
+        if (attackAuthority == null)
+            attackAuthority = gameObject.AddComponent<ListenServerAttackAuthority>();
     }
 
     protected virtual void FixedUpdate()
     {
         if (isDashing)
             UpdateDash();
+
+        // 공격 타이머 갱신
+        if (isPrimaryAttacking)
+        {
+            primaryAttackTimer -= Time.fixedDeltaTime;
+            if (primaryAttackTimer <= 0f)
+            {
+                isPrimaryAttacking = false;
+                Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Primary Attack End - Ready for next");
+                weaponAnimator?.PlayIdle();
+            }
+        }
+
+        if (isSecondaryAttacking)
+        {
+            secondaryAttackTimer -= Time.fixedDeltaTime;
+            if (secondaryAttackTimer <= 0f)
+            {
+                isSecondaryAttacking = false;
+                Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Secondary Attack End - Ready for next");
+                weaponAnimator?.PlayIdle();
+            }
+        }
+    }
+
+    // ── 공격 상태 관리 ─────────────────────────
+
+    protected bool CanPrimaryAttack => !isPrimaryAttacking;
+    protected bool CanSecondaryAttack => !isSecondaryAttacking;
+
+    protected void StartPrimaryAttack(float duration)
+    {
+        isPrimaryAttacking = true;
+        primaryAttackTimer = duration;
+        Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Primary Attack Start (duration: {duration})");
+    }
+
+    protected void StartSecondaryAttack(float duration)
+    {
+        isSecondaryAttacking = true;
+        secondaryAttackTimer = duration;
+        Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Secondary Attack Start (duration: {duration})");
     }
 
     // ── 근접 공격 판정 ─────────────────────────
 
-    protected void ExecuteMeleeAttack(float damage, float radius, float angle)
+    protected void ExecuteMeleeAttack(float damage, float radius, float angle, float duration)
     {
         Vector3 origin = owner.transform.position;
-        var targets = AttackHitDetector.DetectDamageablesInSphere(origin, radius, targetLayer);
+        Vector3 forward = owner.transform.forward;
 
-        foreach (var target in targets)
+        // 공격 판정을 attackAuthority에 위임 (리슨 서버 구조)
+        var request = new AttackRequest
         {
-            var targetEntity = (target as BaseEntity);
-            if (targetEntity == null) continue;
+            origin = origin,
+            forward = forward,
+            damage = damage,
+            radius = radius,
+            angle = angle,
+            duration = duration,
+            targetLayer = targetLayer
+        };
+        attackAuthority.RequestAttack(request);
 
-            Vector3 dir = (targetEntity.transform.position - origin).normalized;
-            float hitAngle = Vector3.Angle(owner.transform.forward, dir);
-
-            if (hitAngle <= angle * 0.5f)
-                target.TakeDamage(damage);
-        }
+        // Gizmo용 저장
+        lastAttackOrigin = origin;
+        lastAttackForward = forward;
+        lastAttackRadius = radius;
+        lastAttackAngle = angle;
     }
 
     // ── 대시 공통 ─────────────────────────────
@@ -67,5 +136,61 @@ public abstract class MeleeWeaponBase : WeaponBase
             isDashing = false;
             ownerRb.linearVelocity = new Vector3(0f, ownerRb.linearVelocity.y, 0f);
         }
+    }
+
+    private void OnDrawGizmos()
+    {
+        if (!Application.isPlaying)
+        {
+            // 에디터: 현재 데이터로 시각화
+            if (data != null)
+            {
+                Vector3 origin = transform.position;
+                Vector3 forward = transform.forward;
+                DrawAttackGizmos(origin, forward, data.primaryRadius, data.primaryAngle, Color.yellow);
+            }
+        }
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (Application.isPlaying)
+        {
+            // 런타임: 마지막 공격 범위 시각화
+            DrawAttackGizmos(lastAttackOrigin, lastAttackForward, lastAttackRadius, lastAttackAngle, Color.red);
+        }
+    }
+
+    private void DrawAttackGizmos(Vector3 origin, Vector3 forward, float radius, float angle, Color color)
+    {
+        // 구 (피격 범위)
+        Gizmos.color = new Color(color.r, color.g, color.b, 0.2f);
+        Gizmos.DrawWireSphere(origin, radius);
+
+        // 부채꼴 (각도 범위)
+        Gizmos.color = color;
+        int segments = 12;
+        for (int i = 0; i <= segments; i++)
+        {
+            float t = i / (float)segments;
+            float currentAngle = -angle * 0.5f + (t * angle);
+            Vector3 dir = Quaternion.AngleAxis(currentAngle, Vector3.up) * forward;
+            Vector3 point = origin + dir * radius;
+
+            if (i == 0)
+                Gizmos.DrawLine(origin, point);
+            else
+            {
+                float prevAngle = -angle * 0.5f + ((i - 1) / (float)segments * angle);
+                Vector3 prevDir = Quaternion.AngleAxis(prevAngle, Vector3.up) * forward;
+                Vector3 prevPoint = origin + prevDir * radius;
+                Gizmos.DrawLine(prevPoint, point);
+            }
+        }
+
+        // 끝점 (좌측)
+        Vector3 leftDir = Quaternion.AngleAxis(-angle * 0.5f, Vector3.up) * forward;
+        Vector3 leftPoint = origin + leftDir * radius;
+        Gizmos.DrawLine(origin, leftPoint);
     }
 }

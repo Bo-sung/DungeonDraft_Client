@@ -1,22 +1,20 @@
 using UnityEngine;
 
-namespace DungeonDraft.Skill
-{
-    /// <summary>
-    /// 보스 발사체
-    ///
-    /// 설명:
-    /// - 보스가 발동하는 특수 발사체
-    /// - 기본 직선 이동 지원
-    /// - 추적(tracking) 옵션 지원
-    /// - 피해: 맞춘 플레이어에게 damage 전달
-    ///
-    /// 확장 가능:
-    /// - 패턴 공격 (복수 발사체)
-    /// - 부채꼴 발사
-    /// - 주기적 회전
-    /// </summary>
-    public class BossProjectile : ProjectileBase
+/// <summary>
+/// 보스 발사체
+///
+/// 설명:
+/// - 보스가 발동하는 특수 발사체
+/// - 기본 직선 이동 지원
+/// - 추적(tracking) 옵션 지원
+/// - 피해: 맞춘 플레이어에게 damage 전달
+///
+/// 확장 가능:
+/// - 패턴 공격 (복수 발사체)
+/// - 부채꼴 발사
+/// - 주기적 회전
+/// </summary>
+public class BossProjectile : ProjectileBase
     {
         // ===== Fields =====
 
@@ -129,4 +127,3 @@ namespace DungeonDraft.Skill
             }
         }
     }
-}

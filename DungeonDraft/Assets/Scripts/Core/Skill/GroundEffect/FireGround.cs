@@ -1,20 +1,18 @@
 using UnityEngine;
 
-namespace DungeonDraft.Skill
-{
-    /// <summary>
-    /// 화염 장판
-    ///
-    /// 설명:
-    /// - 범위 내 적에게 주기적으로 피해
-    /// - 시각적 이펙트는 프리팹에 포함
-    ///
-    /// 사용 예시:
-    /// var fire = pool.Get<FireGround>();
-    /// fire.Init(position, radius, damage, damageInterval, lifetime);
-    /// fire.SetTargetLayer(LayerMask.GetMask("Enemy"));
-    /// </summary>
-    public class FireGround : GroundEffectBase
+/// <summary>
+/// 화염 장판
+///
+/// 설명:
+/// - 범위 내 적에게 주기적으로 피해
+/// - 시각적 이펙트는 프리팹에 포함
+///
+/// 사용 예시:
+/// var fire = pool.Get<FireGround>();
+/// fire.Init(position, radius, damage, damageInterval, lifetime);
+/// fire.SetTargetLayer(LayerMask.GetMask("Enemy"));
+/// </summary>
+public class FireGround : GroundEffectBase
     {
         // ===== Fields =====
 
@@ -87,4 +85,3 @@ namespace DungeonDraft.Skill
             }
         }
     }
-}

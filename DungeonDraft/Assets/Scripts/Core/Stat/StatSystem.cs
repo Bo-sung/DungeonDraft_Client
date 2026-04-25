@@ -42,8 +42,6 @@ public class StatSystem
 
     public void UpdateModifiers(float deltaTime)
     {
-        bool removed = false;
-
         foreach (var modifier in modifiers)
             modifier.Tick(deltaTime);
 

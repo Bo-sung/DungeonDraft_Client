@@ -1,22 +1,20 @@
 using UnityEngine;
 
-namespace DungeonDraft.Skill
-{
-    /// <summary>
-    /// 스킬 발사체
-    ///
-    /// 설명:
-    /// - 스킬에서 발동하는 발사체 (스킬 집행자가 생성)
-    /// - 추적(tracking) 옵션 지원
-    /// - 범위 판정: SkillHitDetector 사용
-    /// - 피해: 맞춘 대상에게 damage 전달
-    ///
-    /// 사용 예시:
-    /// var projectile = skillPool.Get<SkillProjectile>();
-    /// projectile.Init(spawnPos, direction, speed, damage, lifetime);
-    /// projectile.SetTracking(targetTransform, trackingSpeed); // 선택사항
-    /// </summary>
-    public class SkillProjectile : ProjectileBase
+/// <summary>
+/// 스킬 발사체
+///
+/// 설명:
+/// - 스킬에서 발동하는 발사체 (스킬 집행자가 생성)
+/// - 추적(tracking) 옵션 지원
+/// - 범위 판정: SkillHitDetector 사용
+/// - 피해: 맞춘 대상에게 damage 전달
+///
+/// 사용 예시:
+/// var projectile = skillPool.Get<SkillProjectile>();
+/// projectile.Init(spawnPos, direction, speed, damage, lifetime);
+/// projectile.SetTracking(targetTransform, trackingSpeed); // 선택사항
+/// </summary>
+public class SkillProjectile : ProjectileBase
     {
         // ===== Fields =====
 
@@ -35,9 +33,6 @@ namespace DungeonDraft.Skill
         private System.Collections.Generic.HashSet<IDamageable> alreadyHit
             = new System.Collections.Generic.HashSet<IDamageable>();
 
-        /// <summary>프레임당 한 번만 충돌 판정 (성능)</summary>
-        private bool hasHitThisFrame = false;
-
         // ===== Lifecycle =====
 
         public override void OnSpawn()
@@ -45,7 +40,6 @@ namespace DungeonDraft.Skill
             base.OnSpawn();
             trackingTarget = null;
             alreadyHit.Clear();
-            hasHitThisFrame = false;
         }
 
         public override void OnDespawn()
@@ -102,9 +96,6 @@ namespace DungeonDraft.Skill
 
         protected override void CheckCollision()
         {
-            hasHitThisFrame = false;
-
-            // 범위 내 모든 대상 검사
             var targets = AttackHitDetector.DetectDamageablesInSphere(
                 transform.position,
                 skillRadius,
@@ -115,8 +106,17 @@ namespace DungeonDraft.Skill
             foreach (var target in targets)
             {
                 target.TakeDamage(damage);
-                hasHitThisFrame = true;
             }
+
+            // 공격 범위 시각화 (프로토타입)
+            var effect = GetComponentInChildren<IAttackEffect>();
+            effect?.Show(new AttackEffectData
+            {
+                type = AttackEffectType.Sphere,
+                origin = transform.position,
+                radius = skillRadius,
+                duration = 0.2f
+            });
         }
 
         // ===== Debug =====
@@ -130,4 +130,3 @@ namespace DungeonDraft.Skill
             }
         }
     }
-}

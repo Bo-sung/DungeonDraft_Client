@@ -7,6 +7,8 @@ public class PlayerController : MonoBehaviour, IController
     private bool isGamepad;
     private bool dashPending;
     private bool weaponSwitchPending;
+    private bool primaryAttackPending;
+    private bool secondaryAttackPending;
 
     private void Awake()
     {
@@ -18,6 +20,8 @@ public class PlayerController : MonoBehaviour, IController
         actions.Player.Enable();
         actions.Player.Dash.performed += ctx => dashPending = true;
         actions.Player.WeaponSwitch.performed += ctx => weaponSwitchPending = true;
+        actions.Player.AttackPrimary.performed += ctx => primaryAttackPending = true;
+        actions.Player.AttackSecondary.performed += ctx => secondaryAttackPending = true;
         InputSystem.onActionChange += OnActionChange;
     }
 
@@ -44,6 +48,8 @@ public class PlayerController : MonoBehaviour, IController
         Vector2 input = actions.Player.Move.ReadValue<Vector2>();
         if (input == Vector2.zero) return Vector2.zero;
 
+        //Debug.Log($"[Input] Move: {input}");
+
         Transform cam = Camera.main.transform;
 
         Vector3 forward = cam.forward;
@@ -69,6 +75,8 @@ public class PlayerController : MonoBehaviour, IController
             Vector2 stick = actions.Player.Aim.ReadValue<Vector2>();
             if (stick.magnitude <= 0.1f) return Vector2.zero;
 
+            //Debug.Log($"[Input] Aim (Gamepad): {stick}");
+
             // 스틱 입력도 카메라 기준으로 변환
             Transform cam = Camera.main.transform;
 
@@ -86,6 +94,7 @@ public class PlayerController : MonoBehaviour, IController
 
         // 마우스: 스크린 좌표 → XZ 평면 교차점 → 엔티티 기준 방향
         Vector2 screenPos = Mouse.current.position.ReadValue();
+        //Debug.Log($"[Input] Aim (Mouse): {screenPos}");
         Ray ray = Camera.main.ScreenPointToRay(new Vector3(screenPos.x, screenPos.y, 0f));
 
         Plane groundPlane = new Plane(Vector3.up, transform.position); // 엔티티 높이 기준
@@ -102,29 +111,74 @@ public class PlayerController : MonoBehaviour, IController
 
     // 공격 1
     public bool GetAttackPrimaryIsPressed()
-        => actions.Player.AttackPrimary.WasPressedThisFrame();
+    {
+        if (primaryAttackPending)
+        {
+            primaryAttackPending = false;
+            Debug.Log("[Input] Attack Primary: Pressed");
+            return true;
+        }
+        return false;
+    }
 
     public bool GetAttackPrimaryIsHeld()
-        => actions.Player.AttackPrimary.IsPressed();
+    {
+        if (actions.Player.AttackPrimary.IsPressed())
+        {
+            Debug.Log("[Input] Attack Primary: Held");
+            return true;
+        }
+        return false;
+    }
 
     public bool GetAttackPrimaryIsReleased()
-        => actions.Player.AttackPrimary.WasReleasedThisFrame();
+    {
+        if (actions.Player.AttackPrimary.WasReleasedThisFrame())
+        {
+            Debug.Log("[Input] Attack Primary: Released");
+            return true;
+        }
+        return false;
+    }
 
     // 공격 2
     public bool GetAttackSecondaryIsPressed()
-        => actions.Player.AttackSecondary.WasPressedThisFrame();
+    {
+        if (secondaryAttackPending)
+        {
+            secondaryAttackPending = false;
+            Debug.Log("[Input] Attack Secondary: Pressed");
+            return true;
+        }
+        return false;
+    }
 
     public bool GetAttackSecondaryIsHeld()
-        => actions.Player.AttackSecondary.IsPressed();
+    {
+        if (actions.Player.AttackSecondary.IsPressed())
+        {
+            Debug.Log("[Input] Attack Secondary: Held");
+            return true;
+        }
+        return false;
+    }
 
     public bool GetAttackSecondaryIsReleased()
-        => actions.Player.AttackSecondary.WasReleasedThisFrame();
+    {
+        if (actions.Player.AttackSecondary.WasReleasedThisFrame())
+        {
+            Debug.Log("[Input] Attack Secondary: Released");
+            return true;
+        }
+        return false;
+    }
 
     // 대시
     public bool GetDashIsPressed()
     {
         if (!dashPending) return false;
         dashPending = false;
+        Debug.Log("[Input] Dash: Pressed");
         return true;
     }
 
@@ -133,18 +187,40 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (!weaponSwitchPending) return false;
         weaponSwitchPending = false;
+        Debug.Log("[Input] Weapon Switch: Pressed");
         return true;
     }
 
     // 스킬
     public bool GetSkillIsPressed(int slotIndex)
-        => GetSkillAction(slotIndex)?.WasPressedThisFrame() ?? false;
+    {
+        if (GetSkillAction(slotIndex)?.WasPressedThisFrame() ?? false)
+        {
+            Debug.Log($"[Input] Skill {slotIndex}: Pressed");
+            return true;
+        }
+        return false;
+    }
 
     public bool GetSkillIsHeld(int slotIndex)
-        => GetSkillAction(slotIndex)?.IsPressed() ?? false;
+    {
+        if (GetSkillAction(slotIndex)?.IsPressed() ?? false)
+        {
+            Debug.Log($"[Input] Skill {slotIndex}: Held");
+            return true;
+        }
+        return false;
+    }
 
     public bool GetSkillIsReleased(int slotIndex)
-        => GetSkillAction(slotIndex)?.WasReleasedThisFrame() ?? false;
+    {
+        if (GetSkillAction(slotIndex)?.WasReleasedThisFrame() ?? false)
+        {
+            Debug.Log($"[Input] Skill {slotIndex}: Released");
+            return true;
+        }
+        return false;
+    }
 
     private InputAction GetSkillAction(int slotIndex) => slotIndex switch
     {

@@ -3,13 +3,16 @@ using UnityEngine;
 public class GreatSwordWeapon : MeleeWeaponBase
 {
     private float chargeTime;
-    private bool isCharging;
 
     // ── Primary (강타) ─────────────────────────
 
     public override void PrimaryAttack()
     {
-        ExecuteMeleeAttack(data.primaryDamage, data.primaryRadius, data.primaryAngle);
+        if (!CanPrimaryAttack) return;
+
+        StartPrimaryAttack(data.primaryDuration);
+        weaponAnimator?.TriggerAttackPrimary();
+        ExecuteMeleeAttack(data.primaryDamage, data.primaryRadius, data.primaryAngle, data.primaryDuration);
         Debug.Log("[Greatsword] 강타");
     }
 
@@ -20,7 +23,6 @@ public class GreatSwordWeapon : MeleeWeaponBase
 
     public override void SecondaryAttack()
     {
-        isCharging = true;
         chargeTime = 0f;
         Debug.Log("[Greatsword] 차지 시작");
     }
@@ -32,12 +34,17 @@ public class GreatSwordWeapon : MeleeWeaponBase
 
     public override void SecondaryAttackRelease(float holdTime)
     {
-        isCharging = false;
+        if (!CanSecondaryAttack) return;
+
+        StartSecondaryAttack(data.secondaryDuration);
+        weaponAnimator?.TriggerAttackSecondary();
+
         float damageMultiplier = Mathf.Clamp(holdTime, 1f, 3f);
         ExecuteMeleeAttack(
             data.secondaryDamage * damageMultiplier,
             data.secondaryRadius,
-            data.secondaryAngle);
+            data.secondaryAngle,
+            data.secondaryDuration);
         Debug.Log($"[Greatsword] 차지 공격 / 배율: {damageMultiplier}");
     }
 

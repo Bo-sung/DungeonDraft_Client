@@ -1,8 +1,8 @@
+using System;
 using UnityEngine;
 
 public class MinionEntity : PlayerEntity
 {
-    [SerializeField] private Transform playerRef;
     [SerializeField] private float detectRange = 8f;
     [SerializeField] private float attackRange = 1.5f;
 
@@ -17,16 +17,26 @@ public class MinionEntity : PlayerEntity
     private void Start()
     {
         SetController(aiController);
-        aiController.Initialize(playerRef.transform);
-        aiController.ChangeState(
-            new MinionIdleState(aiController, aiController, detectRange, attackRange));
+
+        // GameManager에서 가장 가까운 플레이어 참조 (또는 직접 찾기)
+        var targetPlayer = GameManager.Instance?.GetNearestPlayer(transform.position);
+        if (targetPlayer == null)
+            targetPlayer = FindFirstObjectByType<PlayerEntity>();
+
+        if (targetPlayer == null)
+        {
+            Debug.LogWarning("[MinionEntity] 타겟 플레이어를 찾을 수 없음");
+            return;
+        }
+
+        aiController.Initialize(targetPlayer.transform);
+        aiController.ChangeState(new MinionIdleState(aiController, aiController, detectRange, attackRange));
     }
 
     protected override void Die()
     {
-        base.Die();
         aiController?.ChangeState(new MinionDeadState(aiController, aiController));
+        base.Die();
         Debug.Log("[MinionEntity] 쫄몹 사망");
-        // 추후 드롭 / 오브젝트 풀 반환 연결
     }
 }

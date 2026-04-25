@@ -6,12 +6,19 @@ public abstract class WeaponBase : MonoBehaviour
 
     // 소유 엔티티 참조
     protected BaseEntity owner;
+    protected IWeaponAnimator weaponAnimator;
 
     public WeaponData Data => data;
 
     public void Initialize(BaseEntity owner)
     {
         this.owner = owner;
+        if (!TryGetComponent<IWeaponAnimator>(out weaponAnimator))
+        {
+            weaponAnimator = GetComponentInChildren<IWeaponAnimator>();
+            if (weaponAnimator == null)
+                Debug.LogWarning($"[WeaponBase] {gameObject.name} IWeaponAnimator 없음");
+        }
         OnInitialize();
     }
 

@@ -1,21 +1,19 @@
 using UnityEngine;
 
-namespace DungeonDraft.Skill
-{
-    /// <summary>
-    /// 독 장판
-    ///
-    /// 설명:
-    /// - 범위 내 적에게 주기적으로 피해
-    /// - 지속 피해 (DoT: Damage over Time)
-    /// - 시각적 이펙트는 프리팹에 포함
-    ///
-    /// 사용 예시:
-    /// var poison = pool.Get<PoisonGround>();
-    /// poison.Init(position, radius, damage, damageInterval, lifetime);
-    /// poison.SetTargetLayer(LayerMask.GetMask("Enemy"));
-    /// </summary>
-    public class PoisonGround : GroundEffectBase
+/// <summary>
+/// 독 장판
+///
+/// 설명:
+/// - 범위 내 적에게 주기적으로 피해
+/// - 지속 피해 (DoT: Damage over Time)
+/// - 시각적 이펙트는 프리팹에 포함
+///
+/// 사용 예시:
+/// var poison = pool.Get<PoisonGround>();
+/// poison.Init(position, radius, damage, damageInterval, lifetime);
+/// poison.SetTargetLayer(LayerMask.GetMask("Enemy"));
+/// </summary>
+public class PoisonGround : GroundEffectBase
     {
         // ===== Fields =====
 
@@ -82,4 +80,3 @@ namespace DungeonDraft.Skill
             }
         }
     }
-}

@@ -1,25 +1,23 @@
 using UnityEngine;
 
-namespace DungeonDraft.Skill
-{
-    /// <summary>
-    /// 얼음 장판
-    ///
-    /// 설명:
-    /// - 범위 내 적에게 주기적으로 피해 + 슬로우 효과
-    /// - 지속 피해 (DoT: Damage over Time)
-    /// - 시각적 이펙트는 프리팹에 포함
-    ///
-    /// 확장 가능:
-    /// - 슬로우 스태스 적용 추가
-    /// - 빙결 상태 추가
-    ///
-    /// 사용 예시:
-    /// var ice = pool.Get<IceGround>();
-    /// ice.Init(position, radius, damage, damageInterval, lifetime);
-    /// ice.SetTargetLayer(LayerMask.GetMask("Enemy"));
-    /// </summary>
-    public class IceGround : GroundEffectBase
+/// <summary>
+/// 얼음 장판
+///
+/// 설명:
+/// - 범위 내 적에게 주기적으로 피해 + 슬로우 효과
+/// - 지속 피해 (DoT: Damage over Time)
+/// - 시각적 이펙트는 프리팹에 포함
+///
+/// 확장 가능:
+/// - 슬로우 스태스 적용 추가
+/// - 빙결 상태 추가
+///
+/// 사용 예시:
+/// var ice = pool.Get<IceGround>();
+/// ice.Init(position, radius, damage, damageInterval, lifetime);
+/// ice.SetTargetLayer(LayerMask.GetMask("Enemy"));
+/// </summary>
+public class IceGround : GroundEffectBase
     {
         // ===== Fields =====
 
@@ -87,4 +85,3 @@ namespace DungeonDraft.Skill
             }
         }
     }
-}

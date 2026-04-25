@@ -7,9 +7,6 @@ public class PlayerEntity : BaseEntity
     [SerializeField] private WeaponBase[] weaponSlots;
     private int currentWeaponIndex = 0;
 
-    [Header("기울기")]
-    [SerializeField] private float tiltAmount = 10f;
-    [SerializeField] private float tiltSpeed = 8f;
 
     protected override void Awake()
     {
@@ -28,41 +25,16 @@ public class PlayerEntity : BaseEntity
     {
         Vector3 velocity = new Vector3(input.x, 0f, input.y) * MoveSpeed;
         rb.linearVelocity = new Vector3(velocity.x, rb.linearVelocity.y, velocity.z);
-        UpdateTilt(input);
+
+        characterAnimator?.SetMovement(input);
     }
 
     // ── 조준 ──────────────────────────────────
 
     protected override void HandleAim(Vector2 aimDir)
     {
-        // ── 이동 (게임플레이) ──────────────────
-        if (aimDir != Vector2.zero)
-        {
-            Vector3 lookDir = new Vector3(aimDir.x, 0f, aimDir.y);
-            Quaternion yRotation = Quaternion.LookRotation(lookDir, Vector3.up);
-            Quaternion currentTilt = Quaternion.Euler(
-                transform.eulerAngles.x, 0f, transform.eulerAngles.z);
-            transform.rotation = yRotation * currentTilt;
-        }
-
-        // ── 연출 (비주얼) ──────────────────────
-    }
-
-    // ── 기울기 ────────────────────────────────
-
-    private void UpdateTilt(Vector2 moveInput)
-    {
-        Vector3 worldMoveDir = new Vector3(moveInput.x, 0f, moveInput.y);
-        Vector3 localMoveDir = transform.InverseTransformDirection(worldMoveDir);
-
-        float tiltX = localMoveDir.z * tiltAmount;
-        float tiltZ = -localMoveDir.x * tiltAmount;
-
-        Quaternion yRotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
-        Quaternion tilt = Quaternion.Euler(tiltX, 0f, tiltZ);
-
-        transform.rotation = Quaternion.Lerp(
-            transform.rotation, yRotation * tilt, Time.deltaTime * tiltSpeed);
+        characterAnimator?.SetAim(aimDir);
+        weaponAnimator?.SetAim(aimDir);
     }
 
     // ── 무기 교체 ─────────────────────────────

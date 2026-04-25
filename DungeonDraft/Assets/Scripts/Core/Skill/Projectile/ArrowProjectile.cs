@@ -1,23 +1,21 @@
 using UnityEngine;
 
-namespace DungeonDraft.Skill
-{
-    /// <summary>
-    /// 화살 발사체
-    ///
-    /// 설명:
-    /// - 활 기본공격/차지공격용 화살
-    /// - 극단순: 직선 이동만, 한 번만 피해
-    /// - 충돌 시 첫 대상에게만 피해, 그 후 소멸
-    /// - 추적 없음
-    ///
-    /// 사용 예시:
-    /// var arrow = pool.Get<ArrowProjectile>();
-    /// arrow.Init(spawnPos, direction, speed, damage, lifetime);
-    /// arrow.SetTargetLayer(LayerMask.GetMask("Enemy"));
-    /// // 생명시간 만료 또는 충돌 시 자동으로 풀에 반환
-    /// </summary>
-    public class ArrowProjectile : ProjectileBase
+/// <summary>
+/// 화살 발사체
+///
+/// 설명:
+/// - 활 기본공격/차지공격용 화살
+/// - 극단순: 직선 이동만, 한 번만 피해
+/// - 충돌 시 첫 대상에게만 피해, 그 후 소멸
+/// - 추적 없음
+///
+/// 사용 예시:
+/// var arrow = pool.Get<ArrowProjectile>();
+/// arrow.Init(spawnPos, direction, speed, damage, lifetime);
+/// arrow.SetTargetLayer(LayerMask.GetMask("Enemy"));
+/// // 생명시간 만료 또는 충돌 시 자동으로 풀에 반환
+/// </summary>
+public class ArrowProjectile : ProjectileBase
     {
         // ===== Fields =====
 
@@ -115,4 +113,3 @@ namespace DungeonDraft.Skill
             }
         }
     }
-}

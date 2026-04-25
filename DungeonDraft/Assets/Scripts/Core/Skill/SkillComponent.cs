@@ -6,14 +6,16 @@ public class SkillComponent : MonoBehaviour
     private BaseEntity owner;
     private SkillContext ctx;
 
-    private readonly List<SkillSlot> slots = new();
+    [SerializeField] private List<SkillSlot> slots = new();
     private readonly float[] holdTimes = new float[4];
 
-    [SerializeField] private LayerMask targetLayer;
+    private LayerMask targetLayer;
 
     private void Awake()
     {
         owner = GetComponent<BaseEntity>();
+        // 소유자의 팀에 따라 타겟 레이어 자동 설정
+        targetLayer = GameConstants.GetTargetLayerForOwner(gameObject.layer);
     }
 
     private void Start()

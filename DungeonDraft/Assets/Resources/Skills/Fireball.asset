@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b98c953d92bccd5488702df47596dbe8, type: 3}
+  m_Name: Fireball
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDataAsset
+  data:
+    skillId: 1001
+    skillName: Fireball
+    description: "\uBC94\uC704 \uD654\uC5FC \uACF5\uACA9 - \uBC94\uC704 \uB0B4 \uBAA8\uB4E0
+      \uC801\uC5D0\uAC8C \uD53C\uD574"
+    category: Active
+    activeType: Instant
+    executorType: FireballExecutor
+    manaCost: 20
+    cooldown: 3
+    maxTier: 5
+    tierMultipliers:
+    - 1
+    - 1.2
+    - 1.5
+    - 1.8
+    - 2.2
+    floatParams:
+    - key: damage
+      value: 20
+    - key: speed
+      value: 15
+    - key: radius
+      value: 3
+    - key: lifetime
+      value: 5
+    prefabParams: []
+    audioParams: []

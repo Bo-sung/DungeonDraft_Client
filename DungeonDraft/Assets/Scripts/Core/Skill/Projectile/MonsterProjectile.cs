@@ -1,20 +1,18 @@
 using UnityEngine;
 
-namespace DungeonDraft.Skill
-{
-    /// <summary>
-    /// 몬스터 발사체
-    ///
-    /// 설명:
-    /// - 일반 몬스터가 발동하는 발사체
-    /// - 기본 직선 이동만 지원
-    /// - 피해: 맞춘 플레이어에게 damage 전달
-    ///
-    /// 확장 가능:
-    /// - 추적 지원 추가
-    /// - 특수 효과 추가
-    /// </summary>
-    public class MonsterProjectile : ProjectileBase
+/// <summary>
+/// 몬스터 발사체
+///
+/// 설명:
+/// - 일반 몬스터가 발동하는 발사체
+/// - 기본 직선 이동만 지원
+/// - 피해: 맞춘 플레이어에게 damage 전달
+///
+/// 확장 가능:
+/// - 추적 지원 추가
+/// - 특수 효과 추가
+/// </summary>
+public class MonsterProjectile : ProjectileBase
     {
         // ===== Fields =====
 
@@ -103,4 +101,3 @@ namespace DungeonDraft.Skill
             }
         }
     }
-}

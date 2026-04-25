@@ -20,7 +20,11 @@ public class SpearWeapon : MeleeWeaponBase
 
     public override void PrimaryAttack()
     {
-        ExecuteMeleeAttack(data.primaryDamage, data.primaryRadius, data.primaryAngle);
+        if (!CanPrimaryAttack) return;
+
+        StartPrimaryAttack(data.primaryDuration);
+        weaponAnimator?.TriggerAttackPrimary();
+        ExecuteMeleeAttack(data.primaryDamage, data.primaryRadius, data.primaryAngle, data.primaryDuration);
         Debug.Log("[Spear] 찌르기");
     }
 
@@ -31,10 +35,15 @@ public class SpearWeapon : MeleeWeaponBase
 
     public override void SecondaryAttack()
     {
-        if (isThrsting) return;
+        if (isThrsting || !CanSecondaryAttack) return;
+
         isThrsting = true;
         thrustRemaining = thrustCount;
         thrustTimer = 0f;
+
+        float totalDuration = thrustCount * thrustInterval;
+        StartSecondaryAttack(totalDuration);
+        weaponAnimator?.TriggerAttackSecondary();
         Debug.Log("[Spear] 연속 찌르기 시작");
     }
 
@@ -52,7 +61,8 @@ public class SpearWeapon : MeleeWeaponBase
             ExecuteMeleeAttack(
                 data.secondaryDamage,
                 data.secondaryRadius,
-                data.secondaryAngle);
+                data.secondaryAngle,
+                thrustInterval);
             thrustRemaining--;
             Debug.Log($"[Spear] 찌르기 {thrustCount - thrustRemaining}/{thrustCount}");
 

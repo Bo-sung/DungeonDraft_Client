@@ -3,9 +3,13 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public abstract class BaseEntity : MonoBehaviour, IDamageable
 {
+    public event System.Action onDeath;
     [Header("컴포넌트")]
     [SerializeField] protected Rigidbody rb;
     [SerializeField] protected Collider col;
+
+    protected ICharacterAnimator characterAnimator;
+    protected IWeaponAnimator weaponAnimator;
 
     [Header("스탯 데이터")]
     [SerializeField] private EntityStatData statData;
@@ -36,14 +40,32 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
     private const float DefenseK = 100f;
     private const float MaxDamageReduction = 0.75f;
 
+    public void SetStatData(EntityStatData data)
+    {
+        statData = data;
+    }
+
     protected virtual void Awake()
     {
+        // Rigidbody 고정 설정 (탑뷰 게임)
+        // Y축 위치 고정 (중력만 적용되도록), X/Z축 회전 고정
         rb.constraints = RigidbodyConstraints.FreezePositionY
                        | RigidbodyConstraints.FreezeRotationX
                        | RigidbodyConstraints.FreezeRotationZ;
 
+        CacheAnimators();
         skillComponent = GetComponent<SkillComponent>();
         InitStats();
+    }
+
+    private void CacheAnimators()
+    {
+        if(!TryGetComponent<ICharacterAnimator>(out characterAnimator))
+        {
+            characterAnimator = GetComponentInChildren<ICharacterAnimator>();
+            if (characterAnimator == null)
+                Debug.LogWarning($"[BaseEntity] {gameObject.name} ICharacterAnimator 없음");
+        }
     }
 
     // ── 스탯 초기화 ───────────────────────────
@@ -81,6 +103,9 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
 
         currentWeapon = weapon;
         currentWeapon.Initialize(this);
+        weaponAnimator = weapon.GetComponent<IWeaponAnimator>();
+        if (weaponAnimator == null)
+            weaponAnimator = weapon.GetComponentInChildren<IWeaponAnimator>();
 
         ApplyWeaponStats(weapon.Data);
 
@@ -117,7 +142,10 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
         AddIfNotZero(StatType.ManaRegen, data.bonusManaRegenPerMin);
     }
 
-    protected virtual void OnWeaponEquipped(WeaponBase weapon) { }
+    protected virtual void OnWeaponEquipped(WeaponBase weapon)
+    {
+        CacheAnimators();
+    }
 
     // ── 컨트롤러 ──────────────────────────────
 
@@ -253,6 +281,8 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
                   $"감소율:{reductionRate:P0} 최종:{finalDamage:F1} " +
                   $"남은HP:{currentHp:F1}");
 
+        characterAnimator?.TriggerHit();
+
         if (currentHp <= 0f)
             Die();
     }
@@ -261,6 +291,8 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
     {
         isDead = true;
         rb.linearVelocity = Vector3.zero;
+        characterAnimator?.TriggerDeath();
+        onDeath?.Invoke();
         Debug.Log($"[{gameObject.name}] 사망");
     }
 

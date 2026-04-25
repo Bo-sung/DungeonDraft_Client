@@ -1,5 +1,4 @@
 using UnityEngine;
-using DungeonDraft.Skill;
 
 /// <summary>
 /// 원거리 무기 기본 클래스
@@ -16,9 +15,10 @@ using DungeonDraft.Skill;
 public abstract class RangeWeaponBase : WeaponBase
 {
     [Header("발사체")]
-    [SerializeField] protected LayerMask targetLayer;
     [SerializeField] protected float projectileSpeed = 15f;
     [SerializeField] protected float projectileLifetime = 10f;
+
+    protected LayerMask targetLayer;
 
     // ── 대시 ────────────────────────────────
     protected bool isDashing;
@@ -29,6 +29,8 @@ public abstract class RangeWeaponBase : WeaponBase
     protected override void OnInitialize()
     {
         ownerRb = owner.GetComponent<Rigidbody>();
+        // 소유자의 팀에 따라 타겟 레이어 자동 설정
+        targetLayer = GameConstants.GetTargetLayerForOwner(owner.gameObject.layer);
     }
 
     protected virtual void FixedUpdate()

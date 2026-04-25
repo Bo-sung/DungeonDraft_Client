@@ -21,11 +21,11 @@ using System.IO;
 /// </summary>
 public class GameDataGenerator
 {
-    private const string WeaponFolderPath = "Assets/Resources/Weapons";
-    private const string SkillFolderPath = "Assets/Resources/Skills";
-    private const string ProjectileFolderPath = "Assets/Resources/Projectiles";
-    private const string EffectFolderPath = "Assets/Resources/Effects";
-    private const string EntityStatFolderPath = "Assets/Resources/EntityStats";
+    private static string WeaponFolderPath => GameConstants.FOLDER_WEAPONS;
+    private static string SkillFolderPath => GameConstants.FOLDER_SKILLS;
+    private static string ProjectileFolderPath => GameConstants.FOLDER_PROJECTILES;
+    private static string EffectFolderPath => GameConstants.FOLDER_EFFECTS;
+    private static string EntityStatFolderPath => GameConstants.FOLDER_ENTITY_STATS;
 
     [MenuItem("DungeonDraft/Generate/Initialize All Game Data")]
     public static void GenerateAllData()
@@ -33,10 +33,11 @@ public class GameDataGenerator
         Debug.Log("[GameDataGenerator] 게임 데이터 생성 시작...");
 
         GenerateWeapons();
+        GenerateWeaponPrefabs();
         GenerateSkills();
         GenerateEntityStats();
-        // GenerateProjectilePrefabs();
-        // GenerateGroundEffectPrefabs();
+        GenerateProjectilePrefabs();
+        GenerateGroundEffectPrefabs();
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
@@ -156,6 +157,54 @@ public class GameDataGenerator
         SaveAsset(data, "Bow");
     }
 
+    // ===== Weapon Prefabs =====
+
+    private static void GenerateWeaponPrefabs()
+    {
+        Debug.Log("[GameDataGenerator] 무기 프리펩 생성 중...");
+        EnsureFolder("Assets/Resources/Weapons");
+
+        CreateWeaponPrefab("Greatsword", typeof(GreatSwordWeapon));
+        CreateWeaponPrefab("SwordShield", typeof(SwordShieldWeapon));
+        CreateWeaponPrefab("Spear", typeof(SpearWeapon));
+        CreateWeaponPrefab("Bow", typeof(BowWeapon));
+
+        Debug.Log("[GameDataGenerator] ✓ 무기 프리펩 4개 생성 완료");
+    }
+
+    private static void CreateWeaponPrefab(string weaponName, System.Type weaponType)
+    {
+        var go = new GameObject(weaponName);
+
+        // 무기 컴포넌트 추가
+        var weaponComponent = (WeaponBase)go.AddComponent(weaponType);
+
+        // 시각적 표현 (간단한 Cube)
+        var meshGO = new GameObject("Mesh");
+        meshGO.transform.SetParent(go.transform);
+        var meshFilter = meshGO.AddComponent<MeshFilter>();
+        var meshRenderer = meshGO.AddComponent<MeshRenderer>();
+        meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+        meshRenderer.material = new Material(Shader.Find("Standard"));
+
+        // WeaponData 로드 및 할당
+        var weaponData = Resources.Load<WeaponData>(GameConstants.GetWeaponPath(weaponName));
+        if (weaponData != null)
+        {
+            var dataField = typeof(WeaponBase).GetField("data",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (dataField != null)
+                dataField.SetValue(weaponComponent, weaponData);
+        }
+
+        // 프리펩 저장
+        string prefabPath = $"Assets/Resources/Weapons/{weaponName}.prefab";
+        PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
+        Object.DestroyImmediate(go);
+
+        Debug.Log($"[GameDataGenerator] ✓ 무기 프리펩: {weaponName}");
+    }
+
     // ===== Skills =====
 
     private static void GenerateSkills()
@@ -167,7 +216,37 @@ public class GameDataGenerator
         CreateBowAttackSkill();
         CreateIceBeamSkill();
 
-        Debug.Log("[GameDataGenerator] ✓ 스킬 데이터 3개 생성 완료");
+        // SkillTable 생성
+        CreateSkillTable();
+
+        Debug.Log("[GameDataGenerator] ✓ 스킬 데이터 3개 + SkillTable 생성 완료");
+    }
+
+    private static void CreateSkillTable()
+    {
+        var skillTable = ScriptableObject.CreateInstance<SkillTable>();
+        var skillAssets = new System.Collections.Generic.List<SkillDataAsset>();
+
+        // 폴더에서 생성된 SkillDataAsset 로드
+        string[] skillGuids = AssetDatabase.FindAssets("t:SkillDataAsset", new[] { SkillFolderPath });
+        foreach (var guid in skillGuids)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var asset = AssetDatabase.LoadAssetAtPath<SkillDataAsset>(path);
+            if (asset != null)
+                skillAssets.Add(asset);
+        }
+
+        // SkillTable에 스킬 할당
+        var skillsField = typeof(SkillTable).GetField("skills",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        if (skillsField != null)
+            skillsField.SetValue(skillTable, skillAssets);
+
+        // SkillTable 저장
+        string tablePath = $"{SkillFolderPath}/SkillTable.asset";
+        AssetDatabase.CreateAsset(skillTable, tablePath);
+        Debug.Log($"[GameDataGenerator] SkillTable 생성: {tablePath} ({skillAssets.Count}개 스킬)");
     }
 
     private static void CreateFireballSkill()
@@ -346,11 +425,190 @@ public class GameDataGenerator
         SaveEntityStat(data, "Boss");
     }
 
-    // ===== Projectiles (향후) =====
-    // private static void GenerateProjectilePrefabs() { }
+    // ===== Projectiles =====
 
-    // ===== Effects (향후) =====
-    // private static void GenerateGroundEffectPrefabs() { }
+    private static void GenerateProjectilePrefabs()
+    {
+        Debug.Log("[GameDataGenerator] 발사체 프리팹 생성 중...");
+        EnsureFolder(ProjectileFolderPath);
+
+        CreateSkillProjectilePrefab();
+        CreateArrowProjectilePrefab();
+        CreateMonsterProjectilePrefab();
+        CreateBossProjectilePrefab();
+
+        Debug.Log("[GameDataGenerator] ✓ 발사체 프리팹 4개 생성 완료");
+    }
+
+    private static void CreateSkillProjectilePrefab()
+    {
+        var go = new GameObject("SkillProjectile");
+        go.AddComponent<SphereCollider>().radius = 0.5f;
+        var rb = go.AddComponent<Rigidbody>();
+        rb.isKinematic = true;
+        rb.useGravity = false;
+
+        // Mesh (Sphere)
+        var mesh = new GameObject("Mesh");
+        mesh.transform.SetParent(go.transform);
+        mesh.transform.localPosition = Vector3.zero;
+        mesh.transform.localScale = Vector3.one * 1.0f;
+        var meshFilter = mesh.AddComponent<MeshFilter>();
+        var meshRenderer = mesh.AddComponent<MeshRenderer>();
+        meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+        meshRenderer.material = new Material(Shader.Find("Standard"));
+
+        // VFX
+        var vfx = new GameObject("VFX");
+        vfx.transform.SetParent(go.transform);
+        vfx.transform.localPosition = Vector3.zero;
+        vfx.AddComponent<ParticleSystem>();
+
+        SavePrefab(go, "SkillProjectile");
+    }
+
+    private static void CreateArrowProjectilePrefab()
+    {
+        var go = new GameObject("ArrowProjectile");
+        go.AddComponent<SphereCollider>().radius = 0.3f;
+        var rb = go.AddComponent<Rigidbody>();
+        rb.isKinematic = true;
+        rb.useGravity = false;
+
+        // Mesh (Sphere)
+        var mesh = new GameObject("Mesh");
+        mesh.transform.SetParent(go.transform);
+        mesh.transform.localPosition = Vector3.zero;
+        mesh.transform.localScale = Vector3.one * 0.6f;
+        var meshFilter = mesh.AddComponent<MeshFilter>();
+        var meshRenderer = mesh.AddComponent<MeshRenderer>();
+        meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+        meshRenderer.material = new Material(Shader.Find("Standard"));
+
+        // VFX
+        var vfx = new GameObject("VFX");
+        vfx.transform.SetParent(go.transform);
+        vfx.transform.localPosition = Vector3.zero;
+        vfx.AddComponent<ParticleSystem>();
+
+        SavePrefab(go, "ArrowProjectile");
+    }
+
+    private static void CreateMonsterProjectilePrefab()
+    {
+        var go = new GameObject("MonsterProjectile");
+        go.AddComponent<SphereCollider>().radius = 0.4f;
+        var rb = go.AddComponent<Rigidbody>();
+        rb.isKinematic = true;
+        rb.useGravity = false;
+
+        // Mesh (Sphere)
+        var mesh = new GameObject("Mesh");
+        mesh.transform.SetParent(go.transform);
+        mesh.transform.localPosition = Vector3.zero;
+        mesh.transform.localScale = Vector3.one * 0.8f;
+        var meshFilter = mesh.AddComponent<MeshFilter>();
+        var meshRenderer = mesh.AddComponent<MeshRenderer>();
+        meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+        meshRenderer.material = new Material(Shader.Find("Standard"));
+
+        // VFX
+        var vfx = new GameObject("VFX");
+        vfx.transform.SetParent(go.transform);
+        vfx.transform.localPosition = Vector3.zero;
+        vfx.AddComponent<ParticleSystem>();
+
+        SavePrefab(go, "MonsterProjectile");
+    }
+
+    private static void CreateBossProjectilePrefab()
+    {
+        var go = new GameObject("BossProjectile");
+        go.AddComponent<SphereCollider>().radius = 0.6f;
+        var rb = go.AddComponent<Rigidbody>();
+        rb.isKinematic = true;
+        rb.useGravity = false;
+
+        // Mesh (Sphere)
+        var mesh = new GameObject("Mesh");
+        mesh.transform.SetParent(go.transform);
+        mesh.transform.localPosition = Vector3.zero;
+        mesh.transform.localScale = Vector3.one * 1.2f;
+        var meshFilter = mesh.AddComponent<MeshFilter>();
+        var meshRenderer = mesh.AddComponent<MeshRenderer>();
+        meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+        meshRenderer.material = new Material(Shader.Find("Standard"));
+
+        // VFX
+        var vfx = new GameObject("VFX");
+        vfx.transform.SetParent(go.transform);
+        vfx.transform.localPosition = Vector3.zero;
+        vfx.AddComponent<ParticleSystem>();
+
+        SavePrefab(go, "BossProjectile");
+    }
+
+    // ===== Ground Effects =====
+
+    private static void GenerateGroundEffectPrefabs()
+    {
+        Debug.Log("[GameDataGenerator] 장판 이펙트 프리팹 생성 중...");
+        EnsureFolder(EffectFolderPath);
+
+        CreateFireGroundPrefab();
+        CreatePoisonGroundPrefab();
+        CreateIceGroundPrefab();
+
+        Debug.Log("[GameDataGenerator] ✓ 장판 이펙트 프리팹 3개 생성 완료");
+    }
+
+    private static void CreateFireGroundPrefab()
+    {
+        var go = new GameObject("FireGround");
+        var col = go.AddComponent<SphereCollider>();
+        col.radius = 3f;
+        col.isTrigger = true;
+
+        // VFX
+        var vfx = new GameObject("VFX");
+        vfx.transform.SetParent(go.transform);
+        vfx.transform.localPosition = Vector3.zero;
+        vfx.AddComponent<ParticleSystem>();
+
+        SavePrefab(go, "FireGround", EffectFolderPath);
+    }
+
+    private static void CreatePoisonGroundPrefab()
+    {
+        var go = new GameObject("PoisonGround");
+        var col = go.AddComponent<SphereCollider>();
+        col.radius = 3f;
+        col.isTrigger = true;
+
+        // VFX
+        var vfx = new GameObject("VFX");
+        vfx.transform.SetParent(go.transform);
+        vfx.transform.localPosition = Vector3.zero;
+        vfx.AddComponent<ParticleSystem>();
+
+        SavePrefab(go, "PoisonGround", EffectFolderPath);
+    }
+
+    private static void CreateIceGroundPrefab()
+    {
+        var go = new GameObject("IceGround");
+        var col = go.AddComponent<SphereCollider>();
+        col.radius = 3f;
+        col.isTrigger = true;
+
+        // VFX
+        var vfx = new GameObject("VFX");
+        vfx.transform.SetParent(go.transform);
+        vfx.transform.localPosition = Vector3.zero;
+        vfx.AddComponent<ParticleSystem>();
+
+        SavePrefab(go, "IceGround", EffectFolderPath);
+    }
 
     // ===== Utility =====
 
@@ -388,5 +646,20 @@ public class GameDataGenerator
     {
         string path = $"{EntityStatFolderPath}/{name}.asset";
         AssetDatabase.CreateAsset(data, path);
+    }
+
+    private static void SavePrefab(GameObject go, string name, string folderPath = null)
+    {
+        if (folderPath == null)
+            folderPath = ProjectileFolderPath;
+
+        string path = $"{folderPath}/{name}.prefab";
+        Debug.Log($"[SavePrefab] 저장 경로: {path}");
+
+        bool success = PrefabUtility.SaveAsPrefabAsset(go, path);
+        if (!success)
+            Debug.LogError($"[SavePrefab] 프리펩 저장 실패: {path}");
+
+        Object.DestroyImmediate(go);
     }
 }
