@@ -157,7 +157,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 1
+  m_PresetInfoIsWorld: 0
 --- !u!114 &8365467124558601396
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -188,13 +188,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIWeaponSelect
   titleText: {fileID: 0}
-  weaponListPanel: {fileID: 0}
+  weaponListView: {fileID: 0}
   infoPanel: {fileID: 0}
   infoWeaponName: {fileID: 0}
   infoPrimaryDamage: {fileID: 0}
   infoSecondaryDamage: {fileID: 0}
   infoAttackSpeed: {fileID: 0}
-  weaponCardPrefab: {fileID: 0}
   btnGameStart: {fileID: 0}
   btnBack: {fileID: 0}
 --- !u!1 &4613784164262125133

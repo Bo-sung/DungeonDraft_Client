@@ -1,5 +1,4 @@
 using UnityEngine;
-using TMPro;
 
 public class UIWeaponSelect : UIBase
 {
@@ -13,15 +12,7 @@ public class UIWeaponSelect : UIBase
     [SerializeField]
     private UIElement_weaponListView weaponListView;
     [SerializeField]
-    private Transform infoPanel;
-    [SerializeField]
-    private TMP_Text infoWeaponName;
-    [SerializeField]
-    private TMP_Text infoPrimaryDamage;
-    [SerializeField]
-    private TMP_Text infoSecondaryDamage;
-    [SerializeField]
-    private TMP_Text infoAttackSpeed;
+    private UIElement_weaponInfoPanel weaponInfoPanel;
     [SerializeField]
     private UIElement_button btnGameStart;
     [SerializeField]
@@ -88,15 +79,7 @@ public class UIWeaponSelect : UIBase
 
     // ── 정보 패널 갱신 ────────────────────
 
-    private void UpdateInfoPanel(WeaponData weapon)
-    {
-        if (weapon == null) return;
-
-        infoWeaponName.text = weapon.weaponName;
-        infoPrimaryDamage.text = $"주공격 데미지: {weapon.primaryDamage}";
-        infoSecondaryDamage.text = $"보조공격 데미지: {weapon.secondaryDamage}";
-        infoAttackSpeed.text = $"공격 속도: {weapon.primaryDuration:F1}s";
-    }
+    private void UpdateInfoPanel(WeaponData weapon) => weaponInfoPanel.UpdateInfo(weapon);
 
     // ── 이벤트 ────────────────────────────
 
@@ -119,11 +102,7 @@ public class UIWeaponSelect : UIBase
         base.FillComponents();
         AutoFill(ref titleText, "titleText");
         AutoFill(ref weaponListView, "weaponListView");
-        AutoFill(ref infoPanel, "infoPanel");
-        AutoFill(ref infoWeaponName, "infoWeaponName");
-        AutoFill(ref infoPrimaryDamage, "infoPrimaryDamage");
-        AutoFill(ref infoSecondaryDamage, "infoSecondaryDamage");
-        AutoFill(ref infoAttackSpeed, "infoAttackSpeed");
+        AutoFill(ref weaponInfoPanel, "weaponInfoPanel");
         AutoFill(ref btnGameStart, "btnGameStart");
         AutoFill(ref btnBack, "btnBack");
     }
