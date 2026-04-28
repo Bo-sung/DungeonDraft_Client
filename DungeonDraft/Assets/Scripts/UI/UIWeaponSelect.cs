@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
@@ -12,7 +11,7 @@ public class UIWeaponSelect : UIBase
     [SerializeField]
     private TMP_Text titleText;
     [SerializeField]
-    private Transform weaponListPanel;
+    private UIElement_weaponListView weaponListView;
     [SerializeField]
     private Transform infoPanel;
     [SerializeField]
@@ -24,13 +23,10 @@ public class UIWeaponSelect : UIBase
     [SerializeField]
     private TMP_Text infoAttackSpeed;
     [SerializeField]
-    private UIElement_weaponCard weaponCardPrefab;
-    [SerializeField]
     private UIElement_button btnGameStart;
     [SerializeField]
     private UIElement_button btnBack;
 
-    private List<UIElement_weaponCard> cards = new();
     private WeaponData selectedWeapon;
 
     public override void Init(IUIData data = null)
@@ -39,14 +35,9 @@ public class UIWeaponSelect : UIBase
         if (data is Data weaponData)
         {
             titleText.text = "무기 선택";
-            CreateWeaponCards(weaponData.weapons);
-
-            // 첫 번째 무기 선택
-            if (weaponData.weapons.Length > 0)
-            {
-                SelectWeapon(weaponData.weapons[0]);
-                cards[0].SetSelected(true);
-            }
+            weaponListView.SetItems(weaponData.weapons);
+            weaponListView.onItemSelected += OnWeaponSelected;
+            weaponListView.SelectFirst();
         }
 
         AddEvent();
@@ -68,49 +59,12 @@ public class UIWeaponSelect : UIBase
     {
         base.OnDestroy();
         RemoveEvent();
-        ClearWeaponCards();
-    }
-
-    // ── 무기 카드 생성 ────────────────────
-
-    private void CreateWeaponCards(WeaponData[] weapons)
-    {
-        ClearWeaponCards();
-
-        foreach (var weapon in weapons)
-        {
-            var card = Instantiate(weaponCardPrefab, weaponListPanel);
-            var cardData = new UIElement_weaponCard.Data { weaponData = weapon };
-            card.Initialize(cardData);
-            card.onSelected += OnCardSelected;
-            cards.Add(card);
-        }
-    }
-
-    private void ClearWeaponCards()
-    {
-        foreach (var card in cards)
-        {
-            card.onSelected -= OnCardSelected;
-            Destroy(card.gameObject);
-        }
-        cards.Clear();
+        weaponListView.ClearItems();
     }
 
     // ── 무기 선택 ──────────────────────────
 
-    private void OnCardSelected(WeaponData weapon)
-    {
-        SelectWeapon(weapon);
-
-        // 카드 선택 표시 갱신
-        foreach (var card in cards)
-        {
-            card.SetSelected(card.gameObject.name.Contains(weapon.weaponName));
-        }
-    }
-
-    private void SelectWeapon(WeaponData weapon)
+    private void OnWeaponSelected(WeaponData weapon)
     {
         selectedWeapon = weapon;
         UpdateInfoPanel(weapon);
@@ -164,13 +118,12 @@ public class UIWeaponSelect : UIBase
     {
         base.FillComponents();
         AutoFill(ref titleText, "titleText");
-        AutoFill(ref weaponListPanel, "weaponListPanel");
+        AutoFill(ref weaponListView, "weaponListView");
         AutoFill(ref infoPanel, "infoPanel");
         AutoFill(ref infoWeaponName, "infoWeaponName");
         AutoFill(ref infoPrimaryDamage, "infoPrimaryDamage");
         AutoFill(ref infoSecondaryDamage, "infoSecondaryDamage");
         AutoFill(ref infoAttackSpeed, "infoAttackSpeed");
-        AutoFill(ref weaponCardPrefab, "weaponCardPrefab");
         AutoFill(ref btnGameStart, "btnGameStart");
         AutoFill(ref btnBack, "btnBack");
     }
