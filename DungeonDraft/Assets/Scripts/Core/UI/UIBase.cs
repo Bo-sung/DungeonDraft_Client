@@ -7,7 +7,10 @@ public abstract class UIBase : MonoBehaviour
 
     }
 
-    public virtual void Init(IUIData data = null) { }
+    public virtual void Init(IUIData data = null)
+    {
+        FillComponents();
+    }
     public virtual void OnShow() { }
     public virtual void OnHide() { }
     public virtual void OnDestroy() { }

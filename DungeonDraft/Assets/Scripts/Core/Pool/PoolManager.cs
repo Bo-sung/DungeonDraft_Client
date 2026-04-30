@@ -66,37 +66,34 @@ public class PoolManager : MonoBehaviour
 
     private void RegisterProjectileTypes()
     {
-        // 예시: Resources/Prefabs/ 경로에서 로드
-        // 실제 구현 시 정확한 경로 설정 필요
-
-        var skillPrefab = Resources.Load<GameObject>("Prefabs/Projectiles/SkillProjectile");
+        var skillPrefab = ResourceManager.Instance.LoadProjectile("SkillProjectile");
         if (skillPrefab != null)
             projectilePool.RegisterType<SkillProjectile>(skillPrefab, 20);
 
-        var arrowPrefab = Resources.Load<GameObject>("Prefabs/Projectiles/ArrowProjectile");
+        var arrowPrefab = ResourceManager.Instance.LoadProjectile("ArrowProjectile");
         if (arrowPrefab != null)
             projectilePool.RegisterType<ArrowProjectile>(arrowPrefab, 30);
 
-        var monsterPrefab = Resources.Load<GameObject>("Prefabs/Projectiles/MonsterProjectile");
+        var monsterPrefab = ResourceManager.Instance.LoadProjectile("MonsterProjectile");
         if (monsterPrefab != null)
             projectilePool.RegisterType<MonsterProjectile>(monsterPrefab, 20);
 
-        var bossPrefab = Resources.Load<GameObject>("Prefabs/Projectiles/BossProjectile");
+        var bossPrefab = ResourceManager.Instance.LoadProjectile("BossProjectile");
         if (bossPrefab != null)
             projectilePool.RegisterType<BossProjectile>(bossPrefab, 15);
     }
 
     private void RegisterGroundEffectTypes()
     {
-        var firePrefab = Resources.Load<GameObject>("Prefabs/GroundEffects/FireGround");
+        var firePrefab = ResourceManager.Instance.LoadEffect("FireGround");
         if (firePrefab != null)
             groundEffectPool.RegisterType<FireGround>(firePrefab, 20);
 
-        var poisonPrefab = Resources.Load<GameObject>("Prefabs/GroundEffects/PoisonGround");
+        var poisonPrefab = ResourceManager.Instance.LoadEffect("PoisonGround");
         if (poisonPrefab != null)
             groundEffectPool.RegisterType<PoisonGround>(poisonPrefab, 20);
 
-        var icePrefab = Resources.Load<GameObject>("Prefabs/GroundEffects/IceGround");
+        var icePrefab = ResourceManager.Instance.LoadEffect("IceGround");
         if (icePrefab != null)
             groundEffectPool.RegisterType<IceGround>(icePrefab, 20);
     }

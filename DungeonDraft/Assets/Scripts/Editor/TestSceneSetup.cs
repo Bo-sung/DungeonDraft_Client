@@ -251,7 +251,7 @@ public class TestSceneSetup
 
     private static void CreateMinionPrefab()
     {
-        string prefabPath = "Assets/Prefabs";
+        string prefabPath = GameConstants.FOLDER_CHARACTERS;
         if (!System.IO.Directory.Exists(prefabPath))
             System.IO.Directory.CreateDirectory(prefabPath);
 

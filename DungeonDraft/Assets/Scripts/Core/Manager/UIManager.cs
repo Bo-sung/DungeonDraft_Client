@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 /// <summary>
 /// UI 관리 (모노싱글톤)
@@ -30,14 +31,14 @@ public class UIManager : MonoBehaviour
     // UI 프리팹 경로 (Resources 폴더 기준)
     private readonly Dictionary<UIType, string> uiPrefabPaths = new()
     {
-        { UIType.MainMenu, "UI/UITitle" },
-        { UIType.Settings, "UI/SettingsUI" },
-        { UIType.Inventory, "UI/InventoryUI" },
-        { UIType.Pause, "UI/PauseUI" },
-        { UIType.WeaponSelect, "UI/WeaponSelectUI" },
-        { UIType.RewardSelect, "UI/RewardSelectUI" },
-        { UIType.GameOver, "UI/GameOverUI" },
-        { UIType.HUD, "UI/HUD" }
+        { UIType.MainMenu, "Prefabs/UI/UITitle" },
+        { UIType.Settings, "Prefabs/UI/UISettings" },
+        { UIType.Inventory, "Prefabs/UI/UIInventory" },
+        { UIType.Pause, "Prefabs/UI/UIPause" },
+        { UIType.WeaponSelect, "Prefabs/UI/UIWeaponSelect" },
+        { UIType.RewardSelect, "Prefabs/UI/UIRewardSelect" },
+        { UIType.GameOver, "Prefabs/UI/UIGameOver" },
+        { UIType.HUD, "Prefabs/UI/UIHUD" }
     };
 
     // 생성된 UI 저장소
@@ -57,6 +58,15 @@ public class UIManager : MonoBehaviour
 
         instance = this;
         DontDestroyOnLoad(gameObject);
+
+        // EventSystem 찾기 (없으면 생성)
+        if (FindFirstObjectByType<EventSystem>() == null)
+        {
+            var eventSystemGO = new GameObject("EventSystem");
+            eventSystemGO.AddComponent<EventSystem>();
+            eventSystemGO.AddComponent<StandaloneInputModule>();
+            Debug.Log("[UIManager] EventSystem 생성");
+        }
 
         // Canvas 찾기 (없으면 생성)
         uiCanvas = FindFirstObjectByType<Canvas>();
@@ -91,7 +101,7 @@ public class UIManager : MonoBehaviour
         }
 
         string prefabPath = uiPrefabPaths[uiType];
-        GameObject prefab = Resources.Load<GameObject>(prefabPath);
+        GameObject prefab = ResourceManager.Instance.Load<GameObject>(prefabPath);
 
         if (prefab == null)
         {
@@ -120,10 +130,9 @@ public class UIManager : MonoBehaviour
         if (!activeUIs.ContainsKey(uiType))
         {
             CreateUI(uiType);
-            return;
         }
 
-        GameObject uiGO = activeUIs[uiType];
+        GameObject uiGO = activeUIs.TryGetValue(uiType, out var go) ? go : null;
         if (uiGO != null)
         {
             uiGO.SetActive(true);
@@ -133,6 +142,8 @@ public class UIManager : MonoBehaviour
             {
                 if (data != null)
                     controller.Init(data);
+                else
+                    controller.Init();
                 controller.OnShow();
             }
 

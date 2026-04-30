@@ -29,7 +29,7 @@ public static class GameConstants
     public const string FOLDER_PROJECTILES = "Assets/Resources/Projectiles";
     public const string FOLDER_EFFECTS = "Assets/Resources/Effects";
     public const string FOLDER_ENTITY_STATS = "Assets/Resources/EntityStats";
-    public const string FOLDER_PREFABS = "Assets/Prefabs";
+    public const string FOLDER_CHARACTERS = "Assets/Resources/Characters";
 
     // ===== Resource Paths (Runtime) =====
     // Weapons
@@ -45,9 +45,10 @@ public static class GameConstants
     public const string PATH_STAT_TROLL = "EntityStats/Troll";
     public const string PATH_STAT_BOSS = "EntityStats/Boss";
 
-    // Skills
-    public const string PATH_WEAPON_TABLE = "Tables/WeaponTable";
-    public const string PATH_SKILL_TABLE = "Tables/SkillTable";
+    // Tables
+    public const string PATH_WEAPON_TABLE = "GameData/Weapons/WeaponTable";
+    public const string PATH_SKILL_TABLE = "GameData/Skills/SkillTable";
+    public const string PATH_ENTITY_STATS_TABLE = "GameData/EntityStats/EntityStatsTable";
 
     // Projectiles
     public const string PATH_PROJECTILE_SKILL = "Projectiles/SkillProjectile";
@@ -60,8 +61,9 @@ public static class GameConstants
     public const string PATH_EFFECT_POISON = "Effects/PoisonGround";
     public const string PATH_EFFECT_ICE = "Effects/IceGround";
 
-    // Prefabs
-    public const string PATH_PREFAB_MINION = "Assets/Prefabs/Minion.prefab";
+    // Characters
+    public const string PATH_CHARACTER_MINION = "Characters/Minion";
+    public const string PATH_CHARACTER_PLAYER = "Characters/Player";
 
     // ===== Convenience Methods =====
     public static LayerMask GetTeamMask(int teamNumber)
@@ -83,21 +85,21 @@ public static class GameConstants
     // Path builders
     public static string GetWeaponPath(string weaponName)
     {
-        return $"Weapons/{weaponName}";
+        return $"GameData/Weapons/Elements/{weaponName}";
     }
 
     public static string GetEntityStatPath(string entityName)
     {
-        return $"EntityStats/{entityName}";
+        return $"GameData/EntityStats/Elements/{entityName}";
     }
 
     public static string GetProjectilePath(string projectileName)
     {
-        return $"Projectiles/{projectileName}";
+        return $"Prefabs/Projectiles/{projectileName}";
     }
 
     public static string GetEffectPath(string effectName)
     {
-        return $"Effects/{effectName}";
+        return $"Prefabs/GroundEffects/{effectName}";
     }
 }

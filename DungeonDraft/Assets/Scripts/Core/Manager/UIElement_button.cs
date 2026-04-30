@@ -66,15 +66,27 @@ public class UIElement_button : UIElement_base
 
     public System.Action onClicked;
 
-    public void Initialize(Data data)
+    public override void Initialize(IUIElementData data)
     {
-        this.text.text = data.btnText;
-        base.Initialize(null);
+        Debug.Log($"[UIElement_button] Initialize called on {gameObject.name}");
+        if (data is Data buttonData)
+        {
+            this.text.text = buttonData.btnText;
+            Debug.Log($"[UIElement_button] Set text to {buttonData.btnText}");
+        }
+        base.Initialize(data);
     }
 
     protected override void AddEvent()
     {
-        button.onClick.AddListener(OnClickedEvent);
+        Debug.Log($"[UIElement_button] AddEvent called on {gameObject.name}, button={button}");
+        if (button == null)
+            Debug.LogError($"[UIElement_button] Button is null on {gameObject.name}!");
+        else
+        {
+            Debug.Log($"[UIElement_button] Button interactable={button.interactable}, gameObject active={gameObject.activeInHierarchy}");
+            button.onClick.AddListener(OnClickedEvent);
+        }
     }
 
     protected override void RemoveEvent()
@@ -84,6 +96,7 @@ public class UIElement_button : UIElement_base
 
     private void OnClickedEvent()
     {
+        Debug.Log($"[UIElement_button] OnClickedEvent called on {gameObject.name}");
         onClicked?.Invoke();
     }
 }

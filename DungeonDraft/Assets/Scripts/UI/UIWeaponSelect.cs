@@ -1,10 +1,19 @@
+using TMPro;
 using UnityEngine;
 
 public class UIWeaponSelect : UIBase
 {
+    public interface IPresenter
+    {
+        void OnWeaponSelected(WeaponData weapon);
+        void OnGameStartClicked();
+        void OnBackClicked();
+    }
+
     public class Data : IUIData
     {
         public WeaponData[] weapons;
+        public IPresenter presenter;
     }
 
     [SerializeField]
@@ -19,18 +28,27 @@ public class UIWeaponSelect : UIBase
     private UIElement_button btnBack;
 
     private WeaponData selectedWeapon;
+    private IPresenter presenter;
 
     public override void Init(IUIData data = null)
     {
         base.Init(data);
+
+        weaponInfoPanel.Initialize(null);
+        btnGameStart.Initialize(null);
+        btnBack.Initialize(null);
+
         if (data is Data weaponData)
         {
+            presenter = weaponData.presenter;
             titleText.text = "무기 선택";
             weaponListView.SetItems(weaponData.weapons);
             weaponListView.onItemSelected += OnWeaponSelected;
             weaponListView.SelectFirst();
         }
 
+        // 기존 이벤트 지우고 재등록
+        RemoveEvent();
         AddEvent();
     }
 
@@ -57,24 +75,10 @@ public class UIWeaponSelect : UIBase
 
     private void OnWeaponSelected(WeaponData weapon)
     {
+        Debug.Log($"[UIWeaponSelect] OnWeaponSelected called with weapon={weapon.weaponName}");
         selectedWeapon = weapon;
         UpdateInfoPanel(weapon);
-
-        // 선택한 무기에 해당하는 WeaponBase 찾아서 GameFlowManager에 알림
-        var weaponBase = FindWeaponBase(weapon);
-        if (weaponBase != null)
-            GameFlowManager.Instance?.OnWeaponSelected(weaponBase);
-    }
-
-    private WeaponBase FindWeaponBase(WeaponData weaponData)
-    {
-        var allWeapons = FindObjectsByType<WeaponBase>(FindObjectsSortMode.None);
-        foreach (var weapon in allWeapons)
-        {
-            if (weapon.Data == weaponData)
-                return weapon;
-        }
-        return null;
+        presenter?.OnWeaponSelected(weapon);
     }
 
     // ── 정보 패널 갱신 ────────────────────
@@ -85,16 +89,16 @@ public class UIWeaponSelect : UIBase
 
     private void AddEvent()
     {
-        if (GameFlowManager.Instance == null) return;
-        btnGameStart.onClicked += GameFlowManager.Instance.OnWeaponSelectGameStartButtonClicked;
-        btnBack.onClicked += GameFlowManager.Instance.OnWeaponSelectBackButtonClicked;
+        if (presenter == null) return;
+        btnGameStart.onClicked += presenter.OnGameStartClicked;
+        btnBack.onClicked      += presenter.OnBackClicked;
     }
 
     private void RemoveEvent()
     {
-        if (GameFlowManager.Instance == null) return;
-        btnGameStart.onClicked -= GameFlowManager.Instance.OnWeaponSelectGameStartButtonClicked;
-        btnBack.onClicked -= GameFlowManager.Instance.OnWeaponSelectBackButtonClicked;
+        if (presenter == null) return;
+        btnGameStart.onClicked -= presenter.OnGameStartClicked;
+        btnBack.onClicked      -= presenter.OnBackClicked;
     }
 
     protected override void FillComponents()

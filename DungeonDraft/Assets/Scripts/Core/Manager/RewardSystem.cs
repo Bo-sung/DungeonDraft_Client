@@ -25,7 +25,7 @@ public class RewardSystem : MonoBehaviour
     private void Awake()
     {
         if (skillTable == null)
-            skillTable = Resources.Load<SkillTable>(GameConstants.PATH_SKILL_TABLE);
+            skillTable = ResourceManager.Instance.Table.GetSkillTable();
 
         if (skillTable == null)
             Debug.LogError("[RewardSystem] SkillTable을 찾을 수 없음");

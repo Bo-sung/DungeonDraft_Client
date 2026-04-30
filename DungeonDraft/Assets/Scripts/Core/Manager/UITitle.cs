@@ -2,9 +2,17 @@ using UnityEngine;
 
 public class UITitle : UIBase
 {
+    public interface IPresenter
+    {
+        void OnStartClicked();
+        void OnSettingClicked();
+        void OnExitClicked();
+    }
+
     public class Data : IUIData
     {
         public string titleText;
+        public IPresenter presenter;
     }
 
     [SerializeField]
@@ -16,14 +24,20 @@ public class UITitle : UIBase
     [SerializeField]
     private UIElement_button btnExit;
 
+    private IPresenter presenter;
+
     override public void Init(IUIData data = null)
     {
         base.Init(data);
         if (data is Data titleData)
         {
+            presenter = titleData.presenter;
             titleText.text = titleData.titleText;
         }
 
+        btnStart.Initialize(new UIElement_button.Data { btnText = "게임 시작" });
+        btnSetting.Initialize(new UIElement_button.Data { btnText = "설정" });
+        btnExit.Initialize(new UIElement_button.Data { btnText = "종료" });
         AddEvent();
     }
 
@@ -47,18 +61,21 @@ public class UITitle : UIBase
 
     private void AddEvent()
     {
-        if (GameFlowManager.Instance == null) return;
-        btnStart.onClicked += GameFlowManager.Instance.OnTitleStartButtonClicked;
-        btnSetting.onClicked += GameFlowManager.Instance.OnTitleSettingButtonClicked;
-        btnExit.onClicked += GameFlowManager.Instance.OnTitleExitButtonClicked;
+        if (presenter == null) return;
+        btnStart.onClicked   -= presenter.OnStartClicked;
+        btnSetting.onClicked -= presenter.OnSettingClicked;
+        btnExit.onClicked    -= presenter.OnExitClicked;
+        btnStart.onClicked   += presenter.OnStartClicked;
+        btnSetting.onClicked += presenter.OnSettingClicked;
+        btnExit.onClicked    += presenter.OnExitClicked;
     }
 
     private void RemoveEvent()
     {
-        if (GameFlowManager.Instance == null) return;
-        btnStart.onClicked -= GameFlowManager.Instance.OnTitleStartButtonClicked;
-        btnSetting.onClicked -= GameFlowManager.Instance.OnTitleSettingButtonClicked;
-        btnExit.onClicked -= GameFlowManager.Instance.OnTitleExitButtonClicked;
+        if (presenter == null) return;
+        btnStart.onClicked   -= presenter.OnStartClicked;
+        btnSetting.onClicked -= presenter.OnSettingClicked;
+        btnExit.onClicked    -= presenter.OnExitClicked;
     }
 
     override protected void FillComponents()

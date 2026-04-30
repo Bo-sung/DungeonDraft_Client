@@ -2,14 +2,14 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 게임 전체 플로우 관리 (모노싱글톤)
+/// 게임 전체 플로우 관리 (순수 C# 싱글톤)
 ///
 /// 역할:
 /// - 앱 전체 상태 관리 (Title → WeaponSelect → Game → Reward → ...)
-/// - Presenter 역할 (TitlePresenter, WeaponSelectPresenter)
+/// - 게임 흐름 API 제공
 /// - 씬 전환 관리
 /// </summary>
-public class GameFlowManager : MonoBehaviour
+public class GameFlowManager
 {
     public enum FlowState
     {
@@ -21,28 +21,24 @@ public class GameFlowManager : MonoBehaviour
     }
 
     private static GameFlowManager instance;
-    public static GameFlowManager Instance => instance;
+    public static GameFlowManager Instance => instance ??= new GameFlowManager();
 
     private FlowState flowState = FlowState.Title;
-    private WeaponBase selectedWeapon;
 
     private GameManager gameManager;
     private UIManager uiManager;
     private PlayerManager playerManager;
     private RoomManager roomManager;
 
-    private void Awake()
+    private GameFlowManager()
     {
-        if (instance != null && instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
+        Debug.Log("[GameFlowManager] 싱글톤 인스턴스 생성");
+    }
 
-        instance = this;
-        DontDestroyOnLoad(gameObject);
-
-        gameManager = FindFirstObjectByType<GameManager>();
+    /// <summary>GameManager, UIManager 등 의존성 초기화</summary>
+    public void Initialize(GameManager gameManager)
+    {
+        this.gameManager = gameManager;
         uiManager = UIManager.Instance;
         playerManager = gameManager?.GetComponent<PlayerManager>();
         roomManager = gameManager?.GetComponent<RoomManager>();
@@ -50,91 +46,13 @@ public class GameFlowManager : MonoBehaviour
         Debug.Log("[GameFlowManager] 초기화 완료");
     }
 
-    // ── Title 화면 (IUITitlePresenter 구현) ────
+    // ── Title 화면 ────
 
-    /// <summary>타이틀 - 게임 시작 버튼</summary>
-    public void OnTitleStartButtonClicked()
+    /// <summary>TitleScene 로드 완료</summary>
+    public void OnTitleSceneLoaded()
     {
-        Debug.Log("[GameFlowManager] 게임 시작 클릭 → 무기 선택");
-        flowState = FlowState.WeaponSelect;
-
-        // 무기 목록 가져오기
-        var weapons = GetAvailableWeapons();
-
-        // UI 전환 (무기 데이터 전달)
-        uiManager.Hide(UIManager.UIType.MainMenu);
-        uiManager.Show(UIManager.UIType.WeaponSelect,
-            new UIWeaponSelect.Data { weapons = weapons });
-    }
-
-    /// <summary>선택 가능한 무기 목록 조회</summary>
-    private WeaponData[] GetAvailableWeapons()
-    {
-        // TODO: 실제 게임에서는 WeaponTable이나 UnlockManager에서 조회
-        // 지금은 씬에 있는 모든 WeaponBase에서 WeaponData 추출
-        var weaponBases = FindObjectsByType<WeaponBase>(FindObjectsSortMode.None);
-        var weaponDatas = new WeaponData[weaponBases.Length];
-
-        for (int i = 0; i < weaponBases.Length; i++)
-        {
-            if (weaponBases[i].Data != null)
-                weaponDatas[i] = weaponBases[i].Data;
-        }
-
-        return weaponDatas;
-    }
-
-    /// <summary>타이틀 - 설정 버튼</summary>
-    public void OnTitleSettingButtonClicked()
-    {
-        Debug.Log("[GameFlowManager] 설정 열기");
-        uiManager.Show(UIManager.UIType.Settings);
-    }
-
-    /// <summary>타이틀 - 종료 버튼</summary>
-    public void OnTitleExitButtonClicked()
-    {
-        Debug.Log("[GameFlowManager] 게임 종료");
-        Application.Quit();
-    }
-
-    // ── WeaponSelect 화면 (IWeaponSelectPresenter 구현) ────
-
-    /// <summary>무기 선택</summary>
-    public void OnWeaponSelected(WeaponBase weapon)
-    {
-        selectedWeapon = weapon;
-        Debug.Log($"[GameFlowManager] 무기 선택: {weapon.Data.weaponName}");
-    }
-
-    /// <summary>무기 선택 - 게임 시작 버튼</summary>
-    public void OnWeaponSelectGameStartButtonClicked()
-    {
-        if (selectedWeapon == null)
-        {
-            Debug.LogWarning("[GameFlowManager] 무기가 선택되지 않음");
-            return;
-        }
-
-        Debug.Log("[GameFlowManager] 게임 시작");
-        flowState = FlowState.Game;
-
-        // GameManager에서 게임 시작
-        if (gameManager != null)
-            gameManager.StartGame(selectedWeapon);
-
-        // TestScene으로 이동
-        SceneManager.LoadScene("TestScene");
-    }
-
-    /// <summary>무기 선택 - 뒤로 버튼</summary>
-    public void OnWeaponSelectBackButtonClicked()
-    {
-        Debug.Log("[GameFlowManager] 무기 선택 취소 → 타이틀");
-        flowState = FlowState.Title;
-
-        uiManager.Hide(UIManager.UIType.WeaponSelect);
-        uiManager.Show(UIManager.UIType.MainMenu);
+        uiManager.Show(UIManager.UIType.MainMenu,
+            new UITitle.Data { titleText = "DungeonDraft", presenter = new TitlePresenter() });
     }
 
     // ── Game 화면 ────
@@ -167,6 +85,15 @@ public class GameFlowManager : MonoBehaviour
         flowState = FlowState.Game;
 
         gameManager?.OnSkillSelected();
+    }
+
+    // ── 상태 관리 ────
+
+    /// <summary>게임 흐름 상태 변경</summary>
+    public void SetFlowState(FlowState state)
+    {
+        flowState = state;
+        Debug.Log($"[GameFlowManager] 흐름 상태 변경: {state}");
     }
 
     // ── 상태 조회 ────

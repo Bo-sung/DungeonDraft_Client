@@ -45,6 +45,28 @@ public class GameDataGenerator
         Debug.Log("[GameDataGenerator] ✅ 모든 게임 데이터 생성 완료!");
     }
 
+    [MenuItem("DungeonDraft/Generate/Entity Stats Table")]
+    public static void GenerateEntityStatsTableOnly()
+    {
+        Debug.Log("[GameDataGenerator] EntityStatsTable 생성 중...");
+        GenerateEntityStatsTable();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("[GameDataGenerator] ✅ EntityStatsTable 생성 완료!");
+    }
+
+    [MenuItem("DungeonDraft/Generate/Weapon Table")]
+    public static void GenerateWeaponTableOnly()
+    {
+        Debug.Log("[GameDataGenerator] WeaponTable 생성 중...");
+        CreateWeaponTable();
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+
+        Debug.Log("[GameDataGenerator] ✅ WeaponTable 생성 완료!");
+    }
+
     // ===== Weapons =====
 
     private static void GenerateWeapons()
@@ -57,7 +79,10 @@ public class GameDataGenerator
         CreateSpear();
         CreateBow();
 
-        Debug.Log("[GameDataGenerator] ✓ 무기 데이터 4개 생성 완료");
+        // WeaponTable 생성
+        CreateWeaponTable();
+
+        Debug.Log("[GameDataGenerator] ✓ 무기 데이터 4개 + WeaponTable 생성 완료");
     }
 
     private static void CreateGreatsword()
@@ -155,6 +180,34 @@ public class GameDataGenerator
         data.dashCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
         data.dashStaminaCost = 0.8f;
         SaveAsset(data, "Bow");
+    }
+
+    private static void CreateWeaponTable()
+    {
+        var weaponTable = ScriptableObject.CreateInstance<WeaponTable>();
+        var weaponAssets = new System.Collections.Generic.List<WeaponData>();
+
+        // 폴더에서 생성된 WeaponData 로드
+        string[] weaponGuids = AssetDatabase.FindAssets("t:WeaponData", new[] { WeaponFolderPath });
+        foreach (var guid in weaponGuids)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var asset = AssetDatabase.LoadAssetAtPath<WeaponData>(path);
+            if (asset != null)
+                weaponAssets.Add(asset);
+        }
+
+        // WeaponTable에 무기 할당
+        var weaponsField = typeof(WeaponTable).GetField("weapons",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        if (weaponsField != null)
+            weaponsField.SetValue(weaponTable, weaponAssets.ToArray());
+
+        // WeaponTable 저장 (Resources/Data 폴더)
+        EnsureFolder("Assets/Resources/Data");
+        string tablePath = "Assets/Resources/Data/WeaponTable.asset";
+        AssetDatabase.CreateAsset(weaponTable, tablePath);
+        Debug.Log($"[GameDataGenerator] WeaponTable 생성: {tablePath} ({weaponAssets.Count}개 무기)");
     }
 
     // ===== Weapon Prefabs =====
@@ -343,6 +396,40 @@ public class GameDataGenerator
         CreateBossStats();
 
         Debug.Log("[GameDataGenerator] ✓ 엔티티 스텟 데이터 5개 생성 완료");
+
+        // EntityStatsTable 생성
+        GenerateEntityStatsTable();
+    }
+
+    private static void GenerateEntityStatsTable()
+    {
+        Debug.Log("[GameDataGenerator] EntityStatsTable 생성 중...");
+
+        var entityStatsTable = ScriptableObject.CreateInstance<EntityStatsTable>();
+        var entities = new System.Collections.Generic.List<EntityStatData>();
+
+        // Elements 폴더에서 모든 EntityStatData 로드
+        string elementsFolderPath = "Assets/Resources/GameData/EntityStats/Elements";
+        string[] statGuids = AssetDatabase.FindAssets("t:EntityStatData", new[] { elementsFolderPath });
+        foreach (var guid in statGuids)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var asset = AssetDatabase.LoadAssetAtPath<EntityStatData>(path);
+            if (asset != null)
+                entities.Add(asset);
+        }
+
+        // EntityStatsTable에 엔티티 할당
+        var entitiesField = typeof(EntityStatsTable).GetField("entities",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        if (entitiesField != null)
+            entitiesField.SetValue(entityStatsTable, entities.ToArray());
+
+        // EntityStatsTable 저장
+        EnsureFolder("Assets/Resources/GameData/EntityStats");
+        string tablePath = "Assets/Resources/GameData/EntityStats/EntityStatsTable.asset";
+        AssetDatabase.CreateAsset(entityStatsTable, tablePath);
+        Debug.Log($"[GameDataGenerator] EntityStatsTable 생성: {tablePath} ({entities.Count}개 엔티티)");
     }
 
     private static void CreatePlayerStats()

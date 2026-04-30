@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6926e391bf303904a918d37ecdb806e4, type: 3}
   m_Name: SwordShield
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
-  weaponName: Sword & Shield
+  weaponName: SwordShield
   weaponType: 0
   bonusHp: 20
   bonusAttack: 10

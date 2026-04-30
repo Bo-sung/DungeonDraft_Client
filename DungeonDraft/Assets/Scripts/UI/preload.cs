@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -27,8 +28,19 @@ public class Preloader : MonoBehaviour
         // 3. 매니저 초기화 확인
         InitializeManagers();
 
-        // 4. TitleScene으로 전환
+        // 4. 씬 로드 이벤트 등록
+        SceneManager.sceneLoaded += OnSceneLoaded;
+
+        // 5. TitleScene으로 전환
         LoadTitleScene();
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == "TitleScene")
+        {
+            GameFlowManager.Instance?.OnTitleSceneLoaded();
+        }
     }
 
     // ── GameManager 생성 ────────────────────
@@ -56,25 +68,13 @@ public class Preloader : MonoBehaviour
     {
         Log("게임 데이터 로드 중...");
 
-        // SkillTable 로드
-        var skillTable = Resources.Load<SkillTable>(GameConstants.PATH_SKILL_TABLE);
-        if (skillTable != null)
-        {
-            Log("✓ SkillTable 로드 완료");
-        }
-        else
-        {
-            LogWarning("✗ SkillTable 로드 실패");
-        }
-
-        // WeaponTable 로드 (아직 미구현)
-        // TODO: WeaponTable 생성 및 로드
-        // var weaponTable = Resources.Load<WeaponTable>(GameConstants.PATH_WEAPON_TABLE);
+        // ResourceManager 초기화 (테이블 로드 포함)
+        ResourceManager.Instance.Initialize();
+        Log("✓ 리소스 및 테이블 로드 완료");
 
         // 필요한 다른 데이터들도 여기서 로드
         // - 설정값 (음량, 해상도 등)
         // - 플레이어 저장 데이터
-        // - 각종 테이블
 
         Log("게임 데이터 로드 완료");
     }
@@ -83,52 +83,26 @@ public class Preloader : MonoBehaviour
 
     private void InitializeManagers()
     {
-        Log("매니저 초기화 확인 중...");
+        Log("매니저 초기화 중...");
 
-        // GameManager 확인
-        var gameManager = FindFirstObjectByType<GameManager>();
+        // GameManager 초기화 (자신의 컴포넌트들 확인 포함)
+        var gameManager = GameManager.Instance;
         if (gameManager != null)
-            Log("✓ GameManager 준비 완료");
+        {
+            gameManager.Initialize();
+            Log("✓ GameManager 초기화 완료");
+        }
         else
         {
             LogError("✗ GameManager를 찾을 수 없음");
             return;
         }
 
-        // UIManager 확인
-        if (UIManager.Instance != null)
-            Log("✓ UIManager 준비 완료");
-        else
-            LogWarning("✗ UIManager를 찾을 수 없음");
+        // GameFlowManager 초기화
+        GameFlowManager.Instance.Initialize(gameManager);
+        Log("✓ GameFlowManager 초기화 완료");
 
-        // GameFlowManager 확인
-        if (GameFlowManager.Instance != null)
-            Log("✓ GameFlowManager 준비 완료");
-        else
-            LogWarning("✗ GameFlowManager를 찾을 수 없음");
-
-        // PlayerManager 확인
-        var playerManager = gameManager.GetComponent<PlayerManager>();
-        if (playerManager != null)
-            Log("✓ PlayerManager 준비 완료");
-        else
-            LogWarning("✗ PlayerManager를 찾을 수 없음");
-
-        // RoomManager 확인
-        var roomManager = gameManager.GetComponent<RoomManager>();
-        if (roomManager != null)
-            Log("✓ RoomManager 준비 완료");
-        else
-            LogWarning("✗ RoomManager를 찾을 수 없음");
-
-        // RewardSystem 확인
-        var rewardSystem = gameManager.GetComponent<RewardSystem>();
-        if (rewardSystem != null)
-            Log("✓ RewardSystem 준비 완료");
-        else
-            LogWarning("✗ RewardSystem을 찾을 수 없음");
-
-        Log("모든 매니저 초기화 확인 완료");
+        Log("모든 매니저 초기화 완료");
     }
 
     // ── 씬 전환 ────────────────────────────

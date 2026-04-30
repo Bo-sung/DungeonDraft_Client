@@ -38,14 +38,60 @@ public class GameManager : MonoBehaviour
         roomManager = GetComponent<RoomManager>();
     }
 
+    /// <summary>매니저 초기화 및 상태 확인</summary>
+    public void Initialize()
+    {
+        Debug.Log("[GameManager] 매니저 초기화 확인 중...");
+
+        // 자신의 컴포넌트들 확인
+        if (playerManager != null)
+            Debug.Log("[GameManager] ✓ PlayerManager 준비 완료");
+        else
+            Debug.LogWarning("[GameManager] ✗ PlayerManager를 찾을 수 없음");
+
+        if (rewardSystem != null)
+            Debug.Log("[GameManager] ✓ RewardSystem 준비 완료");
+        else
+            Debug.LogWarning("[GameManager] ✗ RewardSystem을 찾을 수 없음");
+
+        if (roomManager != null)
+            Debug.Log("[GameManager] ✓ RoomManager 준비 완료");
+        else
+            Debug.LogWarning("[GameManager] ✗ RoomManager를 찾을 수 없음");
+
+        // 싱글톤 매니저들 확인
+        if (UIManager.Instance != null)
+            Debug.Log("[GameManager] ✓ UIManager 준비 완료");
+        else
+            Debug.LogWarning("[GameManager] ✗ UIManager를 찾을 수 없음");
+
+        if (GameFlowManager.Instance != null)
+            Debug.Log("[GameManager] ✓ GameFlowManager 준비 완료");
+        else
+            Debug.LogWarning("[GameManager] ✗ GameFlowManager를 찾을 수 없음");
+
+        if (ResourceManager.Instance != null)
+            Debug.Log("[GameManager] ✓ ResourceManager 준비 완료");
+        else
+            Debug.LogWarning("[GameManager] ✗ ResourceManager를 찾을 수 없음");
+
+        Debug.Log("[GameManager] 매니저 초기화 완료");
+    }
+
     // ── 게임 시작 ──────────────────────────
 
     /// <summary>무기 선택 후 게임 시작</summary>
-    public void StartGame(WeaponBase weapon)
+    public void StartGame(WeaponData weaponData)
     {
         if (playerManager == null)
         {
             Debug.LogError("[GameManager] PlayerManager를 찾을 수 없음");
+            return;
+        }
+
+        if (weaponData == null)
+        {
+            Debug.LogError("[GameManager] WeaponData가 null");
             return;
         }
 
@@ -61,6 +107,17 @@ public class GameManager : MonoBehaviour
             Debug.LogError("[GameManager] 플레이어 생성 실패");
             return;
         }
+
+        // 무기 프리펩 로드 및 인스턴스화
+        var weaponPrefab = ResourceManager.Instance.LoadWeapon(weaponData.weaponName);
+        if (weaponPrefab == null)
+        {
+            Debug.LogError($"[GameManager] 무기 프리펩을 찾을 수 없음: {weaponData.weaponName}");
+            return;
+        }
+
+        var weapon = Instantiate(weaponPrefab, player.transform);
+        Debug.Log($"[GameManager] 무기 인스턴스화: {weaponData.weaponName}");
 
         // 무기 장착
         player.EquipWeapon(weapon);

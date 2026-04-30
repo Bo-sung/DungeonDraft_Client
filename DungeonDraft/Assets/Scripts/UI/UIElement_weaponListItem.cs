@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+[RequireComponent(typeof(Button))]
 public class UIElement_weaponListItem : UIElement_listItem<WeaponData>
 {
     [SerializeField] private Button button;

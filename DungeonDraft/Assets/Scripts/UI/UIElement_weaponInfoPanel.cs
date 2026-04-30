@@ -13,11 +13,11 @@ public class UIElement_weaponInfoPanel : UIElement_base
     [SerializeField] private TMP_Text infoSecondaryDamage;
     [SerializeField] private TMP_Text infoAttackSpeed;
 
-    public void Initialize(Data data)
+    public override void Initialize(IUIElementData data)
     {
-        if (data?.weaponData == null) return;
-        UpdateInfo(data.weaponData);
-        base.Initialize(null);
+        if (data is Data infoData && infoData.weaponData != null)
+            UpdateInfo(infoData.weaponData);
+        base.Initialize(data);
     }
 
     public void UpdateInfo(WeaponData weapon)
