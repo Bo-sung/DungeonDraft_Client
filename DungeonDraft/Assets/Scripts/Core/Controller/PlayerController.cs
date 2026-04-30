@@ -13,6 +13,7 @@ public class PlayerController : MonoBehaviour, IController
     private void Awake()
     {
         actions = new PlayerInputActions();
+        Debug.Log("[PlayerController] PlayerInputActions created");
     }
 
     private void OnEnable()
@@ -23,6 +24,7 @@ public class PlayerController : MonoBehaviour, IController
         actions.Player.AttackPrimary.performed += ctx => primaryAttackPending = true;
         actions.Player.AttackSecondary.performed += ctx => secondaryAttackPending = true;
         InputSystem.onActionChange += OnActionChange;
+        Debug.Log("[PlayerController] OnEnable - PlayerController enabled and actions initialized");
     }
 
     private void OnDisable()
@@ -46,9 +48,15 @@ public class PlayerController : MonoBehaviour, IController
     public Vector2 GetMoveInput()
     {
         Vector2 input = actions.Player.Move.ReadValue<Vector2>();
+        Debug.Log($"[PlayerController] Move input (raw): {input}");
+
         if (input == Vector2.zero) return Vector2.zero;
 
-        //Debug.Log($"[Input] Move: {input}");
+        if (Camera.main == null)
+        {
+            Debug.LogWarning("[PlayerController] Camera.main is null!");
+            return Vector2.zero;
+        }
 
         Transform cam = Camera.main.transform;
 

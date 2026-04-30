@@ -41,6 +41,15 @@ public class Preloader : MonoBehaviour
         {
             GameFlowManager.Instance?.OnTitleSceneLoaded();
         }
+        else if (scene.name == "TestScene")
+        {
+            Log("TestScene 로드 완료 - 게임 시작");
+            GameManager gameManager = GameManager.Instance;
+            if (gameManager != null)
+            {
+                gameManager.StartGame(null);
+            }
+        }
     }
 
     // ── GameManager 생성 ────────────────────

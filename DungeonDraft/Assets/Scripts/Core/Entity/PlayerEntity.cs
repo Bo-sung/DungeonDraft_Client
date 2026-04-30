@@ -12,10 +12,12 @@ public class PlayerEntity : BaseEntity
     {
         base.Awake();
         var controller = GetComponent<IController>();
+        if (controller == null)
+            Debug.LogError($"[PlayerEntity] {gameObject.name} - PlayerController not found! Player will not respond to input.");
         SetController(controller);
 
-        // 첫 번째 무기 장착
-        if (weaponSlots != null && weaponSlots.Length > 0)
+        // 첫 번째 무기 장착 (에디터에서 할당된 경우만)
+        if (weaponSlots != null && weaponSlots.Length > 0 && weaponSlots[currentWeaponIndex] != null)
             EquipWeapon(weaponSlots[currentWeaponIndex]);
     }
 
@@ -23,6 +25,11 @@ public class PlayerEntity : BaseEntity
 
     protected override void HandleMovement(Vector2 input)
     {
+        if (input != Vector2.zero)
+        {
+            Debug.Log($"[PlayerEntity] 입력: {input}, MoveSpeed: {MoveSpeed}, 위치: {transform.position}");
+        }
+
         Vector3 velocity = new Vector3(input.x, 0f, input.y) * MoveSpeed;
         rb.linearVelocity = new Vector3(velocity.x, rb.linearVelocity.y, velocity.z);
 

@@ -243,6 +243,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponAnimator
   ani: {fileID: 4121447510584965876}
+  attackAnimationSpeed: 1.5
   idleClip: {fileID: -203655887218126122, guid: dcfd427ce4e683c4dbf0d07250ae86e9, type: 3}
   attackPrimaryClip: {fileID: -203655887218126122, guid: c175c18fb6f02354188c8a1a7bbc78c1, type: 3}
   attackSecondaryClip: {fileID: -203655887218126122, guid: a583fceb6afb3a44ba71ccaa4203f830, type: 3}

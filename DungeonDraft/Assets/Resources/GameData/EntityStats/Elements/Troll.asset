@@ -16,7 +16,7 @@ MonoBehaviour:
   hpRegenPerMin: 2
   attack: 12
   defense: 6
-  moveSpeed: 3
+  moveSpeed: 8
   maxStamina: 3
   staminaRegenPerMin: 15
   maxMana: 0

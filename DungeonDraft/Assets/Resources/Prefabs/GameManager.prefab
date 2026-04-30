@@ -79,9 +79,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomManager
   minionPrefab: {fileID: 6171774081593871369, guid: b9d15ea26d155784f850126265c74b2c, type: 3}
   spawnPositions:
-  - {x: -4, y: 0, z: -4}
-  - {x: 4, y: 0, z: -4}
-  - {x: 0, y: 4, z: 0}
+  - {x: -4, y: 1, z: -4}
+  - {x: 4, y: 1, z: -4}
+  - {x: 0, y: 1, z: 4}
 --- !u!114 &6747052219616759309
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -95,7 +95,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerManager
   playerPrefab: {fileID: 6027595218894290789, guid: 06efbe718e222c5449bd23b425023f4e, type: 3}
-  spawnPosition: {x: 0, y: 0, z: 0}
+  spawnPosition: {x: 0, y: 1, z: 0}
 --- !u!114 &-4949549216862691909
 MonoBehaviour:
   m_ObjectHideFlags: 0

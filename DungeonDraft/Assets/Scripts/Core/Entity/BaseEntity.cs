@@ -7,6 +7,8 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
     [Header("컴포넌트")]
     [SerializeField] protected Rigidbody rb;
     [SerializeField] protected Collider col;
+    // 무기 메시 장착될 트렌스폼
+    [SerializeField] protected Transform weaponMountPoint;
 
     protected ICharacterAnimator characterAnimator;
     protected IWeaponAnimator weaponAnimator;
@@ -102,6 +104,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
             statSystem.RemoveModifiersBySource(currentWeapon.Data);
 
         currentWeapon = weapon;
+        currentWeapon.transform.SetParent(weaponMountPoint, false);
         currentWeapon.Initialize(this);
         weaponAnimator = weapon.GetComponent<IWeaponAnimator>();
         if (weaponAnimator == null)
@@ -152,6 +155,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
     public void SetController(IController controller)
     {
         this.controller = controller;
+        Debug.Log($"[BaseEntity] {gameObject.name} SetController called: {(controller != null ? "Success" : "FAILED - controller is null")}");
     }
 
     // ── Update ────────────────────────────────
@@ -166,7 +170,13 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
 
     protected virtual void FixedUpdate()
     {
-        if (isDead || controller == null) return;
+        if (isDead) return;
+
+        if (controller == null)
+        {
+            Debug.LogWarning($"[BaseEntity] {gameObject.name} - Controller is null in FixedUpdate!");
+            return;
+        }
 
         HandleMovement(controller.GetMoveInput());
         HandleAim(controller.GetAimInput());

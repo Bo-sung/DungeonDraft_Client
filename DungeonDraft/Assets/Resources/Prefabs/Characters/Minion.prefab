@@ -28,8 +28,7 @@ Transform:
   m_LocalPosition: {x: 0, y: -2, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 6116216213641487530}
+  m_Children: []
   m_Father: {fileID: 8695837808000697370}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6515946830841541643
@@ -252,9 +251,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinionEntity
   rb: {fileID: 2535091937538461444}
   col: {fileID: 5120383838043594323}
+  weaponMountPoint: {fileID: 4395353897101104852}
   statData: {fileID: 11400000, guid: cea0036b0ff62834e8d9d103689c43b9, type: 2}
-  weaponSlots:
-  - {fileID: 8089871944323916738}
+  weaponSlots: []
   detectRange: 8
   attackRange: 1.5
 --- !u!114 &3019543184160082416
@@ -270,76 +269,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillComponent
   slots: []
---- !u!1001 &6210103418639975196
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 4395353897101104852}
-    m_Modifications:
-    - target: {fileID: 202541129863554998, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 202541129863554998, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 202541129863554998, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 202541129863554998, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 202541129863554998, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 202541129863554998, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 202541129863554998, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 202541129863554998, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 202541129863554998, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 202541129863554998, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4749289064849941524, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
-      propertyPath: m_Name
-      value: SwordShield
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
---- !u!4 &6116216213641487530 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 202541129863554998, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
-  m_PrefabInstance: {fileID: 6210103418639975196}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &8089871944323916738 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2768103552188080350, guid: f060be6dd4369084db45b8f4c393ff9a, type: 3}
-  m_PrefabInstance: {fileID: 6210103418639975196}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f7823ecb1cebef44aa339c35fc7b2f07, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SwordShieldWeapon

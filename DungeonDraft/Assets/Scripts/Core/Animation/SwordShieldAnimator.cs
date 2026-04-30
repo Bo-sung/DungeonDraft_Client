@@ -7,9 +7,10 @@ public class SwordShieldAnimator : WeaponAnimator
     [SerializeField] public Transform shieldBone;
 
     [Header("공격 애니메이션")]
-    [SerializeField] private float primaryAttackDuration = 0.5f;
-    [SerializeField] private float secondaryAttackDuration = 0.6f;
-    [SerializeField] private float returnDuration = 0.3f;
+    [SerializeField] private float animationSpeed = 1.0f;
+    private float primaryAttackDuration = 0.5f;
+    private float secondaryAttackDuration = 0.6f;
+    private float returnDuration = 0.3f;
 
     private Quaternion swordIdleRot;
     private Quaternion shieldIdleRot;
@@ -19,6 +20,10 @@ public class SwordShieldAnimator : WeaponAnimator
     private void Awake()
     {
         CacheIdleRotations();
+        // animationSpeed에 따라 Duration 조정
+        primaryAttackDuration = 0.5f / animationSpeed;
+        secondaryAttackDuration = 0.6f / animationSpeed;
+        returnDuration = 0.3f / animationSpeed;
     }
 
     public void CacheIdleRotations()

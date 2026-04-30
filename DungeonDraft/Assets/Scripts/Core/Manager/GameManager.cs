@@ -21,6 +21,10 @@ public class GameManager : MonoBehaviour
     private PlayerManager playerManager;
     private RewardSystem rewardSystem;
     private RoomManager roomManager;
+    private WeaponData pendingWeapon;
+    private UIManager uIManager;
+    private GameFlowManager gameFlowManager;
+    private ResourceManager resourceManager;
 
     private void Awake()
     {
@@ -36,6 +40,16 @@ public class GameManager : MonoBehaviour
         playerManager = GetComponent<PlayerManager>();
         rewardSystem = GetComponent<RewardSystem>();
         roomManager = GetComponent<RoomManager>();
+        uIManager = UIManager.Instance;
+        gameFlowManager = GameFlowManager.Instance;
+        resourceManager = ResourceManager.Instance;
+    }
+
+    /// <summary>선택된 무기 저장</summary>
+    public void SetSelectedWeapon(WeaponData weaponData)
+    {
+        pendingWeapon = weaponData;
+        Debug.Log($"[GameManager] 무기 선택 저장: {weaponData.weaponName}");
     }
 
     /// <summary>매니저 초기화 및 상태 확인</summary>
@@ -60,17 +74,17 @@ public class GameManager : MonoBehaviour
             Debug.LogWarning("[GameManager] ✗ RoomManager를 찾을 수 없음");
 
         // 싱글톤 매니저들 확인
-        if (UIManager.Instance != null)
+        if (uIManager != null)
             Debug.Log("[GameManager] ✓ UIManager 준비 완료");
         else
             Debug.LogWarning("[GameManager] ✗ UIManager를 찾을 수 없음");
 
-        if (GameFlowManager.Instance != null)
+        if (gameFlowManager != null)
             Debug.Log("[GameManager] ✓ GameFlowManager 준비 완료");
         else
             Debug.LogWarning("[GameManager] ✗ GameFlowManager를 찾을 수 없음");
 
-        if (ResourceManager.Instance != null)
+        if (resourceManager != null)
             Debug.Log("[GameManager] ✓ ResourceManager 준비 완료");
         else
             Debug.LogWarning("[GameManager] ✗ ResourceManager를 찾을 수 없음");
@@ -89,14 +103,27 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        // weaponData가 null이면 pendingWeapon 사용
+        if (weaponData == null)
+        {
+            weaponData = pendingWeapon;
+        }
+
         if (weaponData == null)
         {
             Debug.LogError("[GameManager] WeaponData가 null");
             return;
         }
 
-        // 플레이어 스폰 (또는 기존 플레이어 조회)
+        // 플레이어 스폰 (TestScene에서는 항상 새로 생성)
+        // 이전 씬의 파괴된 플레이어 제거
         var player = playerManager.GetPlayer();
+        if (player != null && !player.gameObject.scene.isLoaded)
+        {
+            playerManager.UnregisterPlayer(player);
+            player = null;
+        }
+
         if (player == null)
         {
             player = playerManager.SpawnPlayer();

@@ -78,6 +78,9 @@ public class PlayerManager : MonoBehaviour
     /// <summary>가장 가까운 플레이어 반환</summary>
     public PlayerEntity GetNearestPlayer(Vector3 position)
     {
+        // 파괴된 플레이어 제거
+        allPlayers.RemoveAll(p => p == null);
+
         if (allPlayers.Count == 0) return null;
         if (allPlayers.Count == 1) return allPlayers[0];
 
@@ -86,6 +89,7 @@ public class PlayerManager : MonoBehaviour
 
         for (int i = 1; i < allPlayers.Count; i++)
         {
+            if (allPlayers[i] == null) continue;
             float distance = Vector3.Distance(position, allPlayers[i].transform.position);
             if (distance < minDistance)
             {

@@ -26,7 +26,7 @@ public class WeaponSelectPresenter : UIWeaponSelect.IPresenter
         }
 
         gameFlowManager.SetFlowState(GameFlowManager.FlowState.Game);
-        gameManager.StartGame(selectedWeapon);
+        gameManager.SetSelectedWeapon(selectedWeapon);
         uIManager.Hide(UIManager.UIType.WeaponSelect);
         SceneManager.LoadScene("TestScene");
     }

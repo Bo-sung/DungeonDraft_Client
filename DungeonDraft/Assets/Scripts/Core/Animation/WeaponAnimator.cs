@@ -3,6 +3,7 @@ using UnityEngine;
 public class WeaponAnimator : MonoBehaviour, IWeaponAnimator
 {
     [SerializeField] private Animation ani;
+    [SerializeField] private float attackAnimationSpeed = 1.5f;
 
     [SerializeField] private AnimationClip idleClip;
     [SerializeField] private AnimationClip attackPrimaryClip;
@@ -87,8 +88,17 @@ public class WeaponAnimator : MonoBehaviour, IWeaponAnimator
             return;
         }
 
-        // 실행할 에니메이션 로그 출력 (타임스탬프 포함)
-        Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [WeaponAnimator] {gameObject.name} Play Animation: '{clipName}'");
+        // 공격 애니메이션에만 배속 적용
+        if (clipName == "AttackPrimary" || clipName == "AttackSecondary")
+        {
+            ani[clipName].speed = attackAnimationSpeed;
+        }
+        else
+        {
+            ani[clipName].speed = 1f;
+        }
+
+        Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [WeaponAnimator] {gameObject.name} Play Animation: '{clipName}' (speed: {ani[clipName].speed})");
         ani.Play(clipName, PlayMode.StopSameLayer);
     }
 }
