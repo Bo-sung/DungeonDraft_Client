@@ -10,6 +10,13 @@ public abstract class WeaponBase : MonoBehaviour
 
     public WeaponData Data => data;
 
+    /// <summary>런타임에 데이터 설정 (프리펩 로드 시 null인 경우 대비)</summary>
+    public void SetWeaponData(WeaponData weaponData)
+    {
+        if (data == null && weaponData != null)
+            data = weaponData;
+    }
+
     public void Initialize(BaseEntity owner)
     {
         this.owner = owner;

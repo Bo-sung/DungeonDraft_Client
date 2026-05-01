@@ -21,21 +21,24 @@ using System.IO;
 /// </summary>
 public class GameDataGenerator
 {
-    private static string WeaponFolderPath => GameConstants.FOLDER_WEAPONS;
-    private static string SkillFolderPath => GameConstants.FOLDER_SKILLS;
-    private static string ProjectileFolderPath => GameConstants.FOLDER_PROJECTILES;
-    private static string EffectFolderPath => GameConstants.FOLDER_EFFECTS;
-    private static string EntityStatFolderPath => GameConstants.FOLDER_ENTITY_STATS;
+    private const System.Reflection.BindingFlags PrivateFlags =
+        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
 
-    [MenuItem("DungeonDraft/Generate/Initialize All Game Data")]
+    // ===== 메인 메뉴 =====
+
+    [MenuItem("DungeonDraft/Generate/All")]
     public static void GenerateAllData()
     {
         Debug.Log("[GameDataGenerator] 게임 데이터 생성 시작...");
 
-        GenerateWeapons();
+        GenerateWeaponData();
         GenerateWeaponPrefabs();
-        GenerateSkills();
-        GenerateEntityStats();
+        GenerateSkillData();
+        GenerateEntityStatData();
+        GenerateWeaponTable();
+        GenerateSkillTable();
+        GenerateEntityStatTable();
+        GenerateEnemyTable();
         GenerateProjectilePrefabs();
         GenerateGroundEffectPrefabs();
 
@@ -45,44 +48,45 @@ public class GameDataGenerator
         Debug.Log("[GameDataGenerator] ✅ 모든 게임 데이터 생성 완료!");
     }
 
-    [MenuItem("DungeonDraft/Generate/Entity Stats Table")]
-    public static void GenerateEntityStatsTableOnly()
-    {
-        Debug.Log("[GameDataGenerator] EntityStatsTable 생성 중...");
-        GenerateEntityStatsTable();
-        AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh();
-        Debug.Log("[GameDataGenerator] ✅ EntityStatsTable 생성 완료!");
-    }
+    // ===== Data 메뉴 =====
 
-    [MenuItem("DungeonDraft/Generate/Weapon Table")]
-    public static void GenerateWeaponTableOnly()
-    {
-        Debug.Log("[GameDataGenerator] WeaponTable 생성 중...");
-        CreateWeaponTable();
+    [MenuItem("DungeonDraft/Generate/Data/Weapons")]
+    public static void GenerateWeaponDataOnly() => ExecuteGeneration("무기 데이터", GenerateWeaponData);
 
-        AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh();
+    [MenuItem("DungeonDraft/Generate/Data/Skills")]
+    public static void GenerateSkillDataOnly() => ExecuteGeneration("스킬 데이터", GenerateSkillData);
 
-        Debug.Log("[GameDataGenerator] ✅ WeaponTable 생성 완료!");
-    }
+    [MenuItem("DungeonDraft/Generate/Data/Entity Stats")]
+    public static void GenerateEntityStatDataOnly() => ExecuteGeneration("엔티티 스탯 데이터", GenerateEntityStatData);
+
+    // ===== Table 메뉴 =====
+
+    [MenuItem("DungeonDraft/Generate/Table/Weapon Table")]
+    public static void GenerateWeaponTableOnly() => ExecuteGeneration("WeaponTable", GenerateWeaponTable);
+
+    [MenuItem("DungeonDraft/Generate/Table/Skill Table")]
+    public static void GenerateSkillTableOnly() => ExecuteGeneration("SkillTable", GenerateSkillTable);
+
+    [MenuItem("DungeonDraft/Generate/Table/Entity Stats Table")]
+    public static void GenerateEntityStatTableOnly() => ExecuteGeneration("EntityStatsTable", GenerateEntityStatTable);
+
+    [MenuItem("DungeonDraft/Generate/Table/Enemy Table")]
+    public static void GenerateEnemyTableOnly() => ExecuteGeneration("EnemyTable", GenerateEnemyTable);
 
     // ===== Weapons =====
 
-    private static void GenerateWeapons()
+    private static void GenerateWeaponData()
     {
-        Debug.Log("[GameDataGenerator] 무기 데이터 생성 중...");
-        EnsureFolder(WeaponFolderPath);
-
+        EnsureFolder(GameConstants.FOLDER_WEAPONS_ELEMENTS);
         CreateGreatsword();
         CreateSwordShield();
         CreateSpear();
         CreateBow();
+    }
 
-        // WeaponTable 생성
+    private static void GenerateWeaponTable()
+    {
         CreateWeaponTable();
-
-        Debug.Log("[GameDataGenerator] ✓ 무기 데이터 4개 + WeaponTable 생성 완료");
     }
 
     private static void CreateGreatsword()
@@ -185,44 +189,27 @@ public class GameDataGenerator
     private static void CreateWeaponTable()
     {
         var weaponTable = ScriptableObject.CreateInstance<WeaponTable>();
-        var weaponAssets = new System.Collections.Generic.List<WeaponData>();
+        var weaponAssets = LoadAssetsFromFolder<WeaponData>(GameConstants.FOLDER_WEAPONS_ELEMENTS, "t:WeaponData");
 
-        // 폴더에서 생성된 WeaponData 로드
-        string[] weaponGuids = AssetDatabase.FindAssets("t:WeaponData", new[] { WeaponFolderPath });
-        foreach (var guid in weaponGuids)
-        {
-            string path = AssetDatabase.GUIDToAssetPath(guid);
-            var asset = AssetDatabase.LoadAssetAtPath<WeaponData>(path);
-            if (asset != null)
-                weaponAssets.Add(asset);
-        }
+        SetPrivateField(weaponTable, "weapons", weaponAssets.ToArray());
 
-        // WeaponTable에 무기 할당
-        var weaponsField = typeof(WeaponTable).GetField("weapons",
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        if (weaponsField != null)
-            weaponsField.SetValue(weaponTable, weaponAssets.ToArray());
-
-        // WeaponTable 저장 (Resources/Data 폴더)
-        EnsureFolder("Assets/Resources/Data");
-        string tablePath = "Assets/Resources/Data/WeaponTable.asset";
+        EnsureFolder(GameConstants.FOLDER_WEAPONS);
+        string tablePath = $"{GameConstants.FOLDER_WEAPONS}/WeaponTable.asset";
         AssetDatabase.CreateAsset(weaponTable, tablePath);
-        Debug.Log($"[GameDataGenerator] WeaponTable 생성: {tablePath} ({weaponAssets.Count}개 무기)");
     }
 
     // ===== Weapon Prefabs =====
 
+    [MenuItem("DungeonDraft/Generate/Prefabs/Weapon Prefabs")]
+    public static void GenerateWeaponPrefabsOnly() => ExecuteGeneration("무기 프리펩", GenerateWeaponPrefabs);
+
     private static void GenerateWeaponPrefabs()
     {
-        Debug.Log("[GameDataGenerator] 무기 프리펩 생성 중...");
-        EnsureFolder("Assets/Resources/Weapons");
-
+        EnsureFolder(GameConstants.FOLDER_WEAPONS_PREFABS);
         CreateWeaponPrefab("Greatsword", typeof(GreatSwordWeapon));
         CreateWeaponPrefab("SwordShield", typeof(SwordShieldWeapon));
         CreateWeaponPrefab("Spear", typeof(SpearWeapon));
         CreateWeaponPrefab("Bow", typeof(BowWeapon));
-
-        Debug.Log("[GameDataGenerator] ✓ 무기 프리펩 4개 생성 완료");
     }
 
     private static void CreateWeaponPrefab(string weaponName, System.Type weaponType)
@@ -247,11 +234,22 @@ public class GameDataGenerator
             var dataField = typeof(WeaponBase).GetField("data",
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             if (dataField != null)
+            {
                 dataField.SetValue(weaponComponent, weaponData);
+                Debug.Log($"[GameDataGenerator] {weaponName}: data 필드 할당 완료 (via reflection)");
+            }
+            else
+            {
+                Debug.LogError($"[GameDataGenerator] {weaponName}: data 필드를 찾을 수 없음");
+            }
+        }
+        else
+        {
+            Debug.LogError($"[GameDataGenerator] {weaponName}: WeaponData를 로드할 수 없음");
         }
 
         // 프리펩 저장
-        string prefabPath = $"Assets/Resources/Weapons/{weaponName}.prefab";
+        string prefabPath = $"{GameConstants.FOLDER_WEAPONS_PREFABS}/{weaponName}.prefab";
         PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
         Object.DestroyImmediate(go);
 
@@ -260,46 +258,29 @@ public class GameDataGenerator
 
     // ===== Skills =====
 
-    private static void GenerateSkills()
+    private static void GenerateSkillData()
     {
-        Debug.Log("[GameDataGenerator] 스킬 데이터 생성 중...");
-        EnsureFolder(SkillFolderPath);
-
+        EnsureFolder(GameConstants.FOLDER_SKILLS_ELEMENTS);
         CreateFireballSkill();
         CreateBowAttackSkill();
         CreateIceBeamSkill();
+    }
 
-        // SkillTable 생성
+    private static void GenerateSkillTable()
+    {
         CreateSkillTable();
-
-        Debug.Log("[GameDataGenerator] ✓ 스킬 데이터 3개 + SkillTable 생성 완료");
     }
 
     private static void CreateSkillTable()
     {
         var skillTable = ScriptableObject.CreateInstance<SkillTable>();
-        var skillAssets = new System.Collections.Generic.List<SkillDataAsset>();
+        var skillAssets = LoadAssetsFromFolder<SkillDataAsset>(GameConstants.FOLDER_SKILLS_ELEMENTS, "t:SkillDataAsset");
 
-        // 폴더에서 생성된 SkillDataAsset 로드
-        string[] skillGuids = AssetDatabase.FindAssets("t:SkillDataAsset", new[] { SkillFolderPath });
-        foreach (var guid in skillGuids)
-        {
-            string path = AssetDatabase.GUIDToAssetPath(guid);
-            var asset = AssetDatabase.LoadAssetAtPath<SkillDataAsset>(path);
-            if (asset != null)
-                skillAssets.Add(asset);
-        }
+        SetPrivateField(skillTable, "skills", skillAssets);
 
-        // SkillTable에 스킬 할당
-        var skillsField = typeof(SkillTable).GetField("skills",
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        if (skillsField != null)
-            skillsField.SetValue(skillTable, skillAssets);
-
-        // SkillTable 저장
-        string tablePath = $"{SkillFolderPath}/SkillTable.asset";
+        EnsureFolder(GameConstants.FOLDER_SKILLS);
+        string tablePath = $"{GameConstants.FOLDER_SKILLS}/SkillTable.asset";
         AssetDatabase.CreateAsset(skillTable, tablePath);
-        Debug.Log($"[GameDataGenerator] SkillTable 생성: {tablePath} ({skillAssets.Count}개 스킬)");
     }
 
     private static void CreateFireballSkill()
@@ -384,52 +365,92 @@ public class GameDataGenerator
 
     // ===== Entity Stats =====
 
-    private static void GenerateEntityStats()
+    private static void GenerateEntityStatData()
     {
-        Debug.Log("[GameDataGenerator] 엔티티 스텟 데이터 생성 중...");
-        EnsureFolder(EntityStatFolderPath);
-
+        EnsureFolder(GameConstants.FOLDER_ENTITY_STATS_ELEMENTS);
         CreatePlayerStats();
         CreateGoblinStats();
         CreateOrcStats();
         CreateTrollStats();
         CreateBossStats();
+    }
 
-        Debug.Log("[GameDataGenerator] ✓ 엔티티 스텟 데이터 5개 생성 완료");
-
-        // EntityStatsTable 생성
+    private static void GenerateEntityStatTable()
+    {
         GenerateEntityStatsTable();
     }
 
     private static void GenerateEntityStatsTable()
     {
-        Debug.Log("[GameDataGenerator] EntityStatsTable 생성 중...");
-
         var entityStatsTable = ScriptableObject.CreateInstance<EntityStatsTable>();
-        var entities = new System.Collections.Generic.List<EntityStatData>();
+        var entities = LoadAssetsFromFolder<EntityStatData>(GameConstants.FOLDER_ENTITY_STATS_ELEMENTS, "t:EntityStatData");
 
-        // Elements 폴더에서 모든 EntityStatData 로드
-        string elementsFolderPath = "Assets/Resources/GameData/EntityStats/Elements";
-        string[] statGuids = AssetDatabase.FindAssets("t:EntityStatData", new[] { elementsFolderPath });
-        foreach (var guid in statGuids)
+        SetPrivateField(entityStatsTable, "entities", entities.ToArray());
+
+        EnsureFolder(GameConstants.FOLDER_ENTITY_STATS);
+        string tablePath = $"{GameConstants.FOLDER_ENTITY_STATS}/EntityStatsTable.asset";
+        AssetDatabase.CreateAsset(entityStatsTable, tablePath);
+    }
+
+    // ===== Enemy Table =====
+
+    private static void GenerateEnemyTable()
+    {
+        var weaponTable = Resources.Load<WeaponTable>(GameConstants.PATH_WEAPON_TABLE);
+        if (weaponTable == null)
         {
-            string path = AssetDatabase.GUIDToAssetPath(guid);
-            var asset = AssetDatabase.LoadAssetAtPath<EntityStatData>(path);
-            if (asset != null)
-                entities.Add(asset);
+            Debug.LogError("[GameDataGenerator] WeaponTable을 찾을 수 없음. 먼저 무기를 생성하세요.");
+            return;
         }
 
-        // EntityStatsTable에 엔티티 할당
-        var entitiesField = typeof(EntityStatsTable).GetField("entities",
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        if (entitiesField != null)
-            entitiesField.SetValue(entityStatsTable, entities.ToArray());
+        // 엔티티 스탯 테이블 로드
+        var entityStatsTable = Resources.Load<EntityStatsTable>(GameConstants.PATH_ENTITY_STATS_TABLE);
+        if (entityStatsTable == null)
+        {
+            Debug.LogError("[GameDataGenerator] EntityStatsTable을 찾을 수 없음. 먼저 엔티티 스탯을 생성하세요.");
+            return;
+        }
 
-        // EntityStatsTable 저장
-        EnsureFolder("Assets/Resources/GameData/EntityStats");
-        string tablePath = "Assets/Resources/GameData/EntityStats/EntityStatsTable.asset";
-        AssetDatabase.CreateAsset(entityStatsTable, tablePath);
-        Debug.Log($"[GameDataGenerator] EntityStatsTable 생성: {tablePath} ({entities.Count}개 엔티티)");
+        var enemies = new System.Collections.Generic.List<Enemy>
+        {
+            CreateEnemyData("Goblin", "Goblin", weaponTable, entityStatsTable, "Greatsword"),
+            CreateEnemyData("Orc", "Orc", weaponTable, entityStatsTable, "Spear"),
+            CreateEnemyData("Troll", "Troll", weaponTable, entityStatsTable, "Sword & Shield"),
+            CreateEnemyData("Boss", "Boss", weaponTable, entityStatsTable, "Bow")
+        };
+
+        // EnemyTable 생성
+        var enemyTable = ScriptableObject.CreateInstance<EnemyTable>();
+        var enemiesField = typeof(EnemyTable).GetField("enemies",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        if (enemiesField != null)
+            enemiesField.SetValue(enemyTable, enemies.ToArray());
+
+        // EnemyTable 저장
+        EnsureFolder(GameConstants.FOLDER_ENEMIES);
+        string tablePath = $"{GameConstants.FOLDER_ENEMIES}/EnemyTable.asset";
+        AssetDatabase.CreateAsset(enemyTable, tablePath);
+        Debug.Log($"[GameDataGenerator] EnemyTable 생성: {tablePath} ({enemies.Count}개 적)");
+    }
+
+    private static Enemy CreateEnemyData(string enemyName, string statName, WeaponTable weaponTable, EntityStatsTable entityStatsTable, string weaponName)
+    {
+        var statData = entityStatsTable.GetEntityStats(statName);
+        var weaponData = weaponTable.GetWeapon(weaponName);
+
+        if (statData == null)
+        {
+            Debug.LogError($"[GameDataGenerator] {statName} 스탯을 찾을 수 없음");
+            return null;
+        }
+
+        if (weaponData == null)
+        {
+            Debug.LogError($"[GameDataGenerator] {weaponName} 무기를 찾을 수 없음");
+            return null;
+        }
+
+        return new Enemy(enemyName, statData, weaponData);
     }
 
     private static void CreatePlayerStats()
@@ -514,190 +535,120 @@ public class GameDataGenerator
 
     // ===== Projectiles =====
 
+    [MenuItem("DungeonDraft/Generate/Prefabs/Projectile Prefabs")]
+    public static void GenerateProjectilePrefabsOnly() => ExecuteGeneration("발사체 프리팹", GenerateProjectilePrefabs);
+
     private static void GenerateProjectilePrefabs()
     {
-        Debug.Log("[GameDataGenerator] 발사체 프리팹 생성 중...");
-        EnsureFolder(ProjectileFolderPath);
-
-        CreateSkillProjectilePrefab();
-        CreateArrowProjectilePrefab();
-        CreateMonsterProjectilePrefab();
-        CreateBossProjectilePrefab();
-
-        Debug.Log("[GameDataGenerator] ✓ 발사체 프리팹 4개 생성 완료");
+        EnsureFolder(GameConstants.FOLDER_PROJECTILES_PREFABS);
+        CreateProjectilePrefab("SkillProjectile", 0.5f);
+        CreateProjectilePrefab("ArrowProjectile", 0.3f);
+        CreateProjectilePrefab("MonsterProjectile", 0.4f);
+        CreateProjectilePrefab("BossProjectile", 0.6f);
     }
 
-    private static void CreateSkillProjectilePrefab()
+    private static void CreateProjectilePrefab(string projectileName, float colliderRadius)
     {
-        var go = new GameObject("SkillProjectile");
-        go.AddComponent<SphereCollider>().radius = 0.5f;
+        var go = new GameObject(projectileName);
+
+        // Collider (구체)
+        go.AddComponent<SphereCollider>().radius = colliderRadius;
+
+        // Rigidbody (키네마틱)
         var rb = go.AddComponent<Rigidbody>();
         rb.isKinematic = true;
         rb.useGravity = false;
 
         // Mesh (Sphere)
-        var mesh = new GameObject("Mesh");
-        mesh.transform.SetParent(go.transform);
-        mesh.transform.localPosition = Vector3.zero;
-        mesh.transform.localScale = Vector3.one * 1.0f;
-        var meshFilter = mesh.AddComponent<MeshFilter>();
-        var meshRenderer = mesh.AddComponent<MeshRenderer>();
+        var meshGO = new GameObject("Mesh");
+        meshGO.transform.SetParent(go.transform);
+        meshGO.transform.localScale = Vector3.one * (colliderRadius * 2f);
+
+        var meshFilter = meshGO.AddComponent<MeshFilter>();
+        var meshRenderer = meshGO.AddComponent<MeshRenderer>();
         meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
         meshRenderer.material = new Material(Shader.Find("Standard"));
 
-        // VFX
-        var vfx = new GameObject("VFX");
-        vfx.transform.SetParent(go.transform);
-        vfx.transform.localPosition = Vector3.zero;
-        vfx.AddComponent<ParticleSystem>();
+        // VFX (ParticleSystem)
+        var vfxGO = new GameObject("VFX");
+        vfxGO.transform.SetParent(go.transform);
+        vfxGO.AddComponent<ParticleSystem>();
 
-        SavePrefab(go, "SkillProjectile");
-    }
+        // 프리팹 저장
+        string prefabPath = $"{GameConstants.FOLDER_PROJECTILES_PREFABS}/{projectileName}.prefab";
+        PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
+        Object.DestroyImmediate(go);
 
-    private static void CreateArrowProjectilePrefab()
-    {
-        var go = new GameObject("ArrowProjectile");
-        go.AddComponent<SphereCollider>().radius = 0.3f;
-        var rb = go.AddComponent<Rigidbody>();
-        rb.isKinematic = true;
-        rb.useGravity = false;
-
-        // Mesh (Sphere)
-        var mesh = new GameObject("Mesh");
-        mesh.transform.SetParent(go.transform);
-        mesh.transform.localPosition = Vector3.zero;
-        mesh.transform.localScale = Vector3.one * 0.6f;
-        var meshFilter = mesh.AddComponent<MeshFilter>();
-        var meshRenderer = mesh.AddComponent<MeshRenderer>();
-        meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
-        meshRenderer.material = new Material(Shader.Find("Standard"));
-
-        // VFX
-        var vfx = new GameObject("VFX");
-        vfx.transform.SetParent(go.transform);
-        vfx.transform.localPosition = Vector3.zero;
-        vfx.AddComponent<ParticleSystem>();
-
-        SavePrefab(go, "ArrowProjectile");
-    }
-
-    private static void CreateMonsterProjectilePrefab()
-    {
-        var go = new GameObject("MonsterProjectile");
-        go.AddComponent<SphereCollider>().radius = 0.4f;
-        var rb = go.AddComponent<Rigidbody>();
-        rb.isKinematic = true;
-        rb.useGravity = false;
-
-        // Mesh (Sphere)
-        var mesh = new GameObject("Mesh");
-        mesh.transform.SetParent(go.transform);
-        mesh.transform.localPosition = Vector3.zero;
-        mesh.transform.localScale = Vector3.one * 0.8f;
-        var meshFilter = mesh.AddComponent<MeshFilter>();
-        var meshRenderer = mesh.AddComponent<MeshRenderer>();
-        meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
-        meshRenderer.material = new Material(Shader.Find("Standard"));
-
-        // VFX
-        var vfx = new GameObject("VFX");
-        vfx.transform.SetParent(go.transform);
-        vfx.transform.localPosition = Vector3.zero;
-        vfx.AddComponent<ParticleSystem>();
-
-        SavePrefab(go, "MonsterProjectile");
-    }
-
-    private static void CreateBossProjectilePrefab()
-    {
-        var go = new GameObject("BossProjectile");
-        go.AddComponent<SphereCollider>().radius = 0.6f;
-        var rb = go.AddComponent<Rigidbody>();
-        rb.isKinematic = true;
-        rb.useGravity = false;
-
-        // Mesh (Sphere)
-        var mesh = new GameObject("Mesh");
-        mesh.transform.SetParent(go.transform);
-        mesh.transform.localPosition = Vector3.zero;
-        mesh.transform.localScale = Vector3.one * 1.2f;
-        var meshFilter = mesh.AddComponent<MeshFilter>();
-        var meshRenderer = mesh.AddComponent<MeshRenderer>();
-        meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
-        meshRenderer.material = new Material(Shader.Find("Standard"));
-
-        // VFX
-        var vfx = new GameObject("VFX");
-        vfx.transform.SetParent(go.transform);
-        vfx.transform.localPosition = Vector3.zero;
-        vfx.AddComponent<ParticleSystem>();
-
-        SavePrefab(go, "BossProjectile");
+        Debug.Log($"[GameDataGenerator] ✓ 발사체 프리팹: {projectileName}");
     }
 
     // ===== Ground Effects =====
 
+    [MenuItem("DungeonDraft/Generate/Prefabs/Ground Effect Prefabs")]
+    public static void GenerateGroundEffectPrefabsOnly() => ExecuteGeneration("장판 이펙트 프리팹", GenerateGroundEffectPrefabs);
+
     private static void GenerateGroundEffectPrefabs()
     {
-        Debug.Log("[GameDataGenerator] 장판 이펙트 프리팹 생성 중...");
-        EnsureFolder(EffectFolderPath);
-
-        CreateFireGroundPrefab();
-        CreatePoisonGroundPrefab();
-        CreateIceGroundPrefab();
-
-        Debug.Log("[GameDataGenerator] ✓ 장판 이펙트 프리팹 3개 생성 완료");
+        EnsureFolder(GameConstants.FOLDER_EFFECTS_PREFABS);
+        CreateGroundEffectPrefab("FireGround");
+        CreateGroundEffectPrefab("PoisonGround");
+        CreateGroundEffectPrefab("IceGround");
     }
 
-    private static void CreateFireGroundPrefab()
+    private static void CreateGroundEffectPrefab(string effectName)
     {
-        var go = new GameObject("FireGround");
-        var col = go.AddComponent<SphereCollider>();
-        col.radius = 3f;
-        col.isTrigger = true;
+        var go = new GameObject(effectName);
 
-        // VFX
-        var vfx = new GameObject("VFX");
-        vfx.transform.SetParent(go.transform);
-        vfx.transform.localPosition = Vector3.zero;
-        vfx.AddComponent<ParticleSystem>();
+        // Collider (Trigger)
+        var collider = go.AddComponent<SphereCollider>();
+        collider.radius = 3f;
+        collider.isTrigger = true;
 
-        SavePrefab(go, "FireGround", EffectFolderPath);
-    }
+        // VFX (ParticleSystem)
+        var vfxGO = new GameObject("VFX");
+        vfxGO.transform.SetParent(go.transform);
+        vfxGO.AddComponent<ParticleSystem>();
 
-    private static void CreatePoisonGroundPrefab()
-    {
-        var go = new GameObject("PoisonGround");
-        var col = go.AddComponent<SphereCollider>();
-        col.radius = 3f;
-        col.isTrigger = true;
+        // 프리팹 저장
+        string prefabPath = $"{GameConstants.FOLDER_EFFECTS_PREFABS}/{effectName}.prefab";
+        PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
+        Object.DestroyImmediate(go);
 
-        // VFX
-        var vfx = new GameObject("VFX");
-        vfx.transform.SetParent(go.transform);
-        vfx.transform.localPosition = Vector3.zero;
-        vfx.AddComponent<ParticleSystem>();
-
-        SavePrefab(go, "PoisonGround", EffectFolderPath);
-    }
-
-    private static void CreateIceGroundPrefab()
-    {
-        var go = new GameObject("IceGround");
-        var col = go.AddComponent<SphereCollider>();
-        col.radius = 3f;
-        col.isTrigger = true;
-
-        // VFX
-        var vfx = new GameObject("VFX");
-        vfx.transform.SetParent(go.transform);
-        vfx.transform.localPosition = Vector3.zero;
-        vfx.AddComponent<ParticleSystem>();
-
-        SavePrefab(go, "IceGround", EffectFolderPath);
+        Debug.Log($"[GameDataGenerator] ✓ 장판 프리팹: {effectName}");
     }
 
     // ===== Utility =====
+
+    private static void ExecuteGeneration(string name, System.Action generateAction)
+    {
+        Debug.Log($"[GameDataGenerator] {name} 생성 중...");
+        generateAction?.Invoke();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log($"[GameDataGenerator] ✅ {name} 생성 완료!");
+    }
+
+    private static void SetPrivateField<T>(object obj, string fieldName, T value)
+    {
+        var field = obj.GetType().GetField(fieldName, PrivateFlags);
+        if (field != null)
+            field.SetValue(obj, value);
+    }
+
+    private static System.Collections.Generic.List<T> LoadAssetsFromFolder<T>(string folderPath, string searchFilter)
+        where T : UnityEngine.Object
+    {
+        var assets = new System.Collections.Generic.List<T>();
+        string[] guids = AssetDatabase.FindAssets(searchFilter, new[] { folderPath });
+        foreach (var guid in guids)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null)
+                assets.Add(asset);
+        }
+        return assets;
+    }
 
     private static void EnsureFolder(string folderPath)
     {
@@ -716,37 +667,25 @@ public class GameDataGenerator
 
     private static void SaveAsset(WeaponData data, string name)
     {
-        string path = $"{WeaponFolderPath}/{name}.asset";
+        EnsureFolder(GameConstants.FOLDER_WEAPONS_ELEMENTS);
+        string path = $"{GameConstants.FOLDER_WEAPONS_ELEMENTS}/{name}.asset";
         AssetDatabase.CreateAsset(data, path);
     }
 
     private static void SaveSkillAsset(SkillData data, string name)
     {
-        // SkillData는 ScriptableObject가 아니므로 래퍼 사용
         var asset = ScriptableObject.CreateInstance<SkillDataAsset>();
         asset.data = data;
-        string path = $"{SkillFolderPath}/{name}.asset";
+        EnsureFolder(GameConstants.FOLDER_SKILLS_ELEMENTS);
+        string path = $"{GameConstants.FOLDER_SKILLS_ELEMENTS}/{name}.asset";
         AssetDatabase.CreateAsset(asset, path);
     }
 
     private static void SaveEntityStat(EntityStatData data, string name)
     {
-        string path = $"{EntityStatFolderPath}/{name}.asset";
+        EnsureFolder(GameConstants.FOLDER_ENTITY_STATS_ELEMENTS);
+        string path = $"{GameConstants.FOLDER_ENTITY_STATS_ELEMENTS}/{name}.asset";
         AssetDatabase.CreateAsset(data, path);
     }
 
-    private static void SavePrefab(GameObject go, string name, string folderPath = null)
-    {
-        if (folderPath == null)
-            folderPath = ProjectileFolderPath;
-
-        string path = $"{folderPath}/{name}.prefab";
-        Debug.Log($"[SavePrefab] 저장 경로: {path}");
-
-        bool success = PrefabUtility.SaveAsPrefabAsset(go, path);
-        if (!success)
-            Debug.LogError($"[SavePrefab] 프리펩 저장 실패: {path}");
-
-        Object.DestroyImmediate(go);
-    }
 }

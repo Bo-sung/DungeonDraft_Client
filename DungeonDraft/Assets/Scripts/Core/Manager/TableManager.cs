@@ -12,6 +12,8 @@ public class TableManager
 {
     private WeaponTable weaponTable;
     private SkillTable skillTable;
+    private EntityStatsTable entityStatsTable;
+    private EnemyTable enemyTable;
 
     public TableManager()
     {
@@ -55,6 +57,12 @@ public class TableManager
         if (!TryLoadTable(GameConstants.PATH_SKILL_TABLE, out skillTable))
             Debug.LogError("[TableManager] 스킬 테이블 로드 실패");
 
+        if (!TryLoadTable(GameConstants.PATH_ENTITY_STATS_TABLE, out entityStatsTable))
+            Debug.LogError("[TableManager] 엔티티 스탯 테이블 로드 실패");
+
+        if (!TryLoadTable(GameConstants.PATH_ENEMY_TABLE, out enemyTable))
+            Debug.LogError("[TableManager] 적 테이블 로드 실패");
+
         Debug.Log("[TableManager] 테이블 초기화 완료");
     }
 
@@ -62,4 +70,6 @@ public class TableManager
 
     public WeaponTable GetWeaponTable() => weaponTable;
     public SkillTable GetSkillTable() => skillTable;
+    public EntityStatsTable GetEntityStatsTable() => entityStatsTable;
+    public EnemyTable GetEnemyTable() => enemyTable;
 }

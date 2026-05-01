@@ -15,10 +15,6 @@ public class PlayerEntity : BaseEntity
         if (controller == null)
             Debug.LogError($"[PlayerEntity] {gameObject.name} - PlayerController not found! Player will not respond to input.");
         SetController(controller);
-
-        // 첫 번째 무기 장착 (에디터에서 할당된 경우만)
-        if (weaponSlots != null && weaponSlots.Length > 0 && weaponSlots[currentWeaponIndex] != null)
-            EquipWeapon(weaponSlots[currentWeaponIndex]);
     }
 
     // ── 이동 ──────────────────────────────────

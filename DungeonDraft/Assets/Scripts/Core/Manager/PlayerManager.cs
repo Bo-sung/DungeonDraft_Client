@@ -9,7 +9,7 @@ using UnityEngine;
 /// - 플레이어 정보 조회/관리
 /// - 플레이어 등록/해제
 /// </summary>
-public class PlayerManager : MonoBehaviour
+public class PlayerManager : BaseSubGameManager
 {
     [SerializeField] private PlayerEntity playerPrefab;
     [SerializeField] private Vector3 spawnPosition = Vector3.zero;
@@ -17,8 +17,9 @@ public class PlayerManager : MonoBehaviour
     private PlayerEntity player;
     private List<PlayerEntity> allPlayers = new();
 
-    private void Awake()
+    protected override void Awake()
     {
+        base.Awake();
         // 씬에 이미 있는 플레이어 찾기
         player = FindFirstObjectByType<PlayerEntity>();
         if (player != null)

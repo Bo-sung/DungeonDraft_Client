@@ -33,6 +33,7 @@ public class GameFlowManager
     private GameFlowManager()
     {
         Debug.Log("[GameFlowManager] 싱글톤 인스턴스 생성");
+        SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     /// <summary>GameManager, UIManager 등 의존성 초기화</summary>
@@ -44,6 +45,15 @@ public class GameFlowManager
         roomManager = gameManager?.GetComponent<RoomManager>();
 
         Debug.Log("[GameFlowManager] 초기화 완료");
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == "TestScene" && flowState == FlowState.Game)
+        {
+            Debug.Log("[GameFlowManager] TestScene 로드 완료 → GameManager.StartGame() 호출");
+            gameManager?.StartGame(null);
+        }
     }
 
     // ── Title 화면 ────

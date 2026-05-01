@@ -24,31 +24,55 @@ public static class GameConstants
     public const string TAG_GAME_MANAGER = "GameManager";
 
     // ===== Resource Folders (Editor) =====
-    public const string FOLDER_WEAPONS = "Assets/Resources/Weapons";
-    public const string FOLDER_SKILLS = "Assets/Resources/Skills";
-    public const string FOLDER_PROJECTILES = "Assets/Resources/Projectiles";
-    public const string FOLDER_EFFECTS = "Assets/Resources/Effects";
-    public const string FOLDER_ENTITY_STATS = "Assets/Resources/EntityStats";
+    // 데이터 저장 폴더 (GameDataGenerator에서 사용)
+    public const string FOLDER_GAMEDATA = "Assets/Resources/GameData";
+
+    // Weapons
+    public const string FOLDER_WEAPONS = "Assets/Resources/GameData/Weapons";
+    public const string FOLDER_WEAPONS_ELEMENTS = "Assets/Resources/GameData/Weapons/Elements";
+    public const string FOLDER_WEAPONS_PREFABS = "Assets/Resources/GameData/Weapons/Prefabs";
+
+    // Skills
+    public const string FOLDER_SKILLS = "Assets/Resources/GameData/Skills";
+    public const string FOLDER_SKILLS_ELEMENTS = "Assets/Resources/GameData/Skills/Elements";
+
+    // Entity Stats
+    public const string FOLDER_ENTITY_STATS = "Assets/Resources/GameData/EntityStats";
+    public const string FOLDER_ENTITY_STATS_ELEMENTS = "Assets/Resources/GameData/EntityStats/Elements";
+
+    // Enemies
+    public const string FOLDER_ENEMIES = "Assets/Resources/GameData/Enemies";
+
+    // Projectiles
+    public const string FOLDER_PROJECTILES = "Assets/Resources/GameData/Projectiles";
+    public const string FOLDER_PROJECTILES_PREFABS = "Assets/Resources/GameData/Projectiles/Prefabs";
+
+    // Ground Effects
+    public const string FOLDER_EFFECTS = "Assets/Resources/GameData/GroundEffects";
+    public const string FOLDER_EFFECTS_PREFABS = "Assets/Resources/GameData/GroundEffects/Prefabs";
+
+    // Characters
     public const string FOLDER_CHARACTERS = "Assets/Resources/Characters";
 
     // ===== Resource Paths (Runtime) =====
-    // Weapons
-    public const string PATH_WEAPON_SWORD_SHIELD = "Weapons/SwordShield";
-    public const string PATH_WEAPON_GREATSWORD = "Weapons/Greatsword";
-    public const string PATH_WEAPON_SPEAR = "Weapons/Spear";
-    public const string PATH_WEAPON_BOW = "Weapons/Bow";
+    // Weapons (Elements 폴더)
+    public const string PATH_WEAPON_SWORD_SHIELD = "GameData/Weapons/Elements/SwordShield";
+    public const string PATH_WEAPON_GREATSWORD = "GameData/Weapons/Elements/Greatsword";
+    public const string PATH_WEAPON_SPEAR = "GameData/Weapons/Elements/Spear";
+    public const string PATH_WEAPON_BOW = "GameData/Weapons/Elements/Bow";
 
-    // Entity Stats
-    public const string PATH_STAT_PLAYER = "EntityStats/Player";
-    public const string PATH_STAT_GOBLIN = "EntityStats/Goblin";
-    public const string PATH_STAT_ORC = "EntityStats/Orc";
-    public const string PATH_STAT_TROLL = "EntityStats/Troll";
-    public const string PATH_STAT_BOSS = "EntityStats/Boss";
+    // Entity Stats (Elements 폴더)
+    public const string PATH_STAT_PLAYER = "GameData/EntityStats/Elements/Player";
+    public const string PATH_STAT_GOBLIN = "GameData/EntityStats/Elements/Goblin";
+    public const string PATH_STAT_ORC = "GameData/EntityStats/Elements/Orc";
+    public const string PATH_STAT_TROLL = "GameData/EntityStats/Elements/Troll";
+    public const string PATH_STAT_BOSS = "GameData/EntityStats/Elements/Boss";
 
     // Tables
     public const string PATH_WEAPON_TABLE = "GameData/Weapons/WeaponTable";
     public const string PATH_SKILL_TABLE = "GameData/Skills/SkillTable";
     public const string PATH_ENTITY_STATS_TABLE = "GameData/EntityStats/EntityStatsTable";
+    public const string PATH_ENEMY_TABLE = "GameData/Enemies/EnemyTable";
 
     // Projectiles
     public const string PATH_PROJECTILE_SKILL = "Projectiles/SkillProjectile";
@@ -76,7 +100,6 @@ public static class GameConstants
         return teamNumber == 1 ? LAYER_TEAM1_INT : LAYER_TEAM2_INT;
     }
 
-    // 소유자의 팀에 따라 반대 팀을 타겟 레이어로 반환
     public static LayerMask GetTargetLayerForOwner(int ownerLayer)
     {
         return ownerLayer == LAYER_TEAM1_INT ? MASK_TEAM2 : MASK_TEAM1;
@@ -95,11 +118,11 @@ public static class GameConstants
 
     public static string GetProjectilePath(string projectileName)
     {
-        return $"Prefabs/Projectiles/{projectileName}";
+        return $"Projectiles/{projectileName}";
     }
 
     public static string GetEffectPath(string effectName)
     {
-        return $"Prefabs/GroundEffects/{effectName}";
+        return $"Effects/{effectName}";
     }
 }

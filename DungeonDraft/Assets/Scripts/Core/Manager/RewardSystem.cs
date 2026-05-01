@@ -10,7 +10,7 @@ using UnityEngine;
 /// - 플레이어 스킬 할당
 /// - 연패 보정
 /// </summary>
-public class RewardSystem : MonoBehaviour
+public class RewardSystem : BaseSubGameManager
 {
     [SerializeField] private SkillTable skillTable;
     [SerializeField] private int choiceCount = 3;
@@ -22,15 +22,19 @@ public class RewardSystem : MonoBehaviour
     private PlayerEntity player;
     private SkillComponent skillComponent;
 
-    private void Awake()
+    protected override void Awake()
+    {
+        base.Awake();
+        rerollsRemaining = initialRerolls;
+    }
+
+    protected override void OnInitialize()
     {
         if (skillTable == null)
             skillTable = ResourceManager.Instance.Table.GetSkillTable();
 
         if (skillTable == null)
             Debug.LogError("[RewardSystem] SkillTable을 찾을 수 없음");
-
-        rerollsRemaining = initialRerolls;
     }
 
     // ── 보상 UI 표시 ────────────────────────
@@ -38,7 +42,7 @@ public class RewardSystem : MonoBehaviour
     /// <summary>보상 UI 활성화</summary>
     public void ShowRewardUI()
     {
-        player = GameManager.Instance.GetPlayer();
+        player = GameManager.GetPlayer();
         if (player == null) return;
 
         skillComponent = player.GetComponent<SkillComponent>();
@@ -100,7 +104,7 @@ public class RewardSystem : MonoBehaviour
         Debug.Log($"[RewardSystem] {selectedSkill.skillName} 획득");
 
         // 다음 방 진행
-        GameManager.Instance.OnSkillSelected();
+        GameManager.NotifySkillSelected();
     }
 
     // ── 리롤 ──────────────────────────────
@@ -142,4 +146,11 @@ public class RewardSystem : MonoBehaviour
 
     public SkillData[] CurrentChoices => currentChoices;
     public int RerollsRemaining => rerollsRemaining;
+
+    // ── 게임 상태 훅 ────────────────────
+
+    public override void OnRoomClear()
+    {
+        ShowRewardUI();
+    }
 }

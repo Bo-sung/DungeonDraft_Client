@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3399d2680beb25a4da64a4468b85488f, type: 3}
+  m_Name: EnemyTable
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyTable
+  enemies:
+  - enemyName: Goblin
+    entityStatData: {fileID: 11400000, guid: cea0036b0ff62834e8d9d103689c43b9, type: 2}
+    weaponData: {fileID: 11400000, guid: 2733d3ed6cabe6944b576630447021b3, type: 2}
+  - enemyName: Orc
+    entityStatData: {fileID: 11400000, guid: 2f99846844e4f4c43aa0d32cd09e3a4b, type: 2}
+    weaponData: {fileID: 11400000, guid: 8622143b8172f2648b7233e7da6c052d, type: 2}
+  - enemyName: Troll
+    entityStatData: {fileID: 11400000, guid: e14831c57dd2ad24da0fc9e6576f37ac, type: 2}
+    weaponData: {fileID: 11400000, guid: 9343c9bedb22a154290e744541fc9058, type: 2}
+  - enemyName: Boss
+    entityStatData: {fileID: 11400000, guid: 38e656a965cf07946abff2e5b1e522da, type: 2}
+    weaponData: {fileID: 11400000, guid: 8b570a161896ece4eb52403181097533, type: 2}

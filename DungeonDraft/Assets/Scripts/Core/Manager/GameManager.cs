@@ -21,6 +21,7 @@ public class GameManager : MonoBehaviour
     private PlayerManager playerManager;
     private RewardSystem rewardSystem;
     private RoomManager roomManager;
+    private BaseSubGameManager[] subManagers;
     private WeaponData pendingWeapon;
     private UIManager uIManager;
     private GameFlowManager gameFlowManager;
@@ -40,6 +41,15 @@ public class GameManager : MonoBehaviour
         playerManager = GetComponent<PlayerManager>();
         rewardSystem = GetComponent<RewardSystem>();
         roomManager = GetComponent<RoomManager>();
+
+        // 하위 매니저 배열 구성 (Initialize 호출 시 사용)
+        subManagers = new BaseSubGameManager[]
+        {
+            playerManager,
+            roomManager,
+            rewardSystem
+        };
+
         uIManager = UIManager.Instance;
         gameFlowManager = GameFlowManager.Instance;
         resourceManager = ResourceManager.Instance;
@@ -52,44 +62,19 @@ public class GameManager : MonoBehaviour
         Debug.Log($"[GameManager] 무기 선택 저장: {weaponData.weaponName}");
     }
 
-    /// <summary>매니저 초기화 및 상태 확인</summary>
+    /// <summary>하위 매니저들 초기화 (Preloader에서 ResourceManager.Initialize() 후 호출)</summary>
     public void Initialize()
     {
-        Debug.Log("[GameManager] 매니저 초기화 확인 중...");
+        Debug.Log("[GameManager] 하위 매니저 초기화 중...");
 
-        // 자신의 컴포넌트들 확인
-        if (playerManager != null)
-            Debug.Log("[GameManager] ✓ PlayerManager 준비 완료");
-        else
-            Debug.LogWarning("[GameManager] ✗ PlayerManager를 찾을 수 없음");
+        // 하위 매니저들 순차 초기화
+        foreach (var mgr in subManagers)
+        {
+            if (mgr != null)
+                mgr.Initialize(this);
+        }
 
-        if (rewardSystem != null)
-            Debug.Log("[GameManager] ✓ RewardSystem 준비 완료");
-        else
-            Debug.LogWarning("[GameManager] ✗ RewardSystem을 찾을 수 없음");
-
-        if (roomManager != null)
-            Debug.Log("[GameManager] ✓ RoomManager 준비 완료");
-        else
-            Debug.LogWarning("[GameManager] ✗ RoomManager를 찾을 수 없음");
-
-        // 싱글톤 매니저들 확인
-        if (uIManager != null)
-            Debug.Log("[GameManager] ✓ UIManager 준비 완료");
-        else
-            Debug.LogWarning("[GameManager] ✗ UIManager를 찾을 수 없음");
-
-        if (gameFlowManager != null)
-            Debug.Log("[GameManager] ✓ GameFlowManager 준비 완료");
-        else
-            Debug.LogWarning("[GameManager] ✗ GameFlowManager를 찾을 수 없음");
-
-        if (resourceManager != null)
-            Debug.Log("[GameManager] ✓ ResourceManager 준비 완료");
-        else
-            Debug.LogWarning("[GameManager] ✗ ResourceManager를 찾을 수 없음");
-
-        Debug.Log("[GameManager] 매니저 초기화 완료");
+        Debug.Log("[GameManager] 하위 매니저 초기화 완료");
     }
 
     // ── 게임 시작 ──────────────────────────
@@ -152,35 +137,49 @@ public class GameManager : MonoBehaviour
         currentState = GameState.Playing;
         Debug.Log("[GameManager] 게임 시작");
 
-        // 방 시작 - 미니언 스폰
-        if (roomManager != null)
-            roomManager.StartRoom();
+        // 하위 매니저에 게임 시작 브로드캐스트 (RoomManager.OnGameStart()에서 StartRoom() 호출)
+        foreach (var mgr in subManagers)
+            mgr?.OnGameStart();
     }
 
     // ── 상태 전환 ──────────────────────────
 
-    /// <summary>방 클리어 → 보상 상태</summary>
-    public void OnRoomClear()
+    /// <summary>RoomManager가 클리어 감지 시 호출 (단방향 통지)</summary>
+    public void NotifyRoomClear()
     {
         if (currentState != GameState.Playing) return;
 
         currentState = GameState.Reward;
         Debug.Log("[GameManager] 방 클리어 → 보상 단계");
 
-        // 보상 시스템 활성화
-        if (rewardSystem != null)
-            rewardSystem.ShowRewardUI();
+        // 하위 매니저에 클리어 브로드캐스트
+        foreach (var mgr in subManagers)
+            mgr?.OnRoomClear();
     }
 
-    /// <summary>스킬 선택 완료 → 다음 방</summary>
-    public void OnSkillSelected()
+    /// <summary>방 클리어 → 보상 상태 (GameFlowManager 호환성)</summary>
+    public void OnRoomClear()
+    {
+        NotifyRoomClear();
+    }
+
+    /// <summary>RewardSystem이 스킬 선택 완료 시 호출 (단방향 통지)</summary>
+    public void NotifySkillSelected()
     {
         if (currentState != GameState.Reward) return;
 
         currentState = GameState.Playing;
         Debug.Log("[GameManager] 스킬 선택 완료 → 다음 방 진행");
 
-        // 다음 방 로드 (향후 구현)
+        // 하위 매니저에 다음 라운드 브로드캐스트
+        foreach (var mgr in subManagers)
+            mgr?.OnNextRound();
+    }
+
+    /// <summary>스킬 선택 완료 → 다음 방 (GameFlowManager 호환성)</summary>
+    public void OnSkillSelected()
+    {
+        NotifySkillSelected();
     }
 
     /// <summary>플레이어 사망</summary>
