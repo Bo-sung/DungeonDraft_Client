@@ -9,6 +9,7 @@ public abstract class MeleeWeaponBase : WeaponBase
     protected bool isSecondaryAttacking;
     protected float primaryAttackTimer;
     protected float secondaryAttackTimer;
+    protected Vector3 primaryAttackDirection;  // 공격 시작 시 저장
 
     // 대시 상태
     protected bool isDashing;
@@ -76,6 +77,7 @@ public abstract class MeleeWeaponBase : WeaponBase
     {
         isPrimaryAttacking = true;
         primaryAttackTimer = duration;
+        primaryAttackDirection = transform.forward;  // weapon 자신의 forward 사용 (owner가 회전하지 않으므로)
         Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Primary Attack Start (duration: {duration})");
     }
 
@@ -91,7 +93,9 @@ public abstract class MeleeWeaponBase : WeaponBase
     protected void ExecuteMeleeAttack(float damage, float radius, float angle, float duration)
     {
         Vector3 origin = owner.transform.position;
-        Vector3 forward = owner.transform.forward;
+        Vector3 forward = primaryAttackDirection;  // 공격 시작 시 저장한 방향 사용
+
+        Debug.Log($"[MeleeWeapon] ExecuteMeleeAttack - forward: {forward}, angle: {Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg}°");
 
         // 공격 판정을 attackAuthority에 위임 (리슨 서버 구조)
         var request = new AttackRequest
@@ -150,13 +154,18 @@ public abstract class MeleeWeaponBase : WeaponBase
                 DrawAttackGizmos(origin, forward, data.primaryRadius, data.primaryAngle, Color.yellow);
             }
         }
+        else if (isPrimaryAttacking)
+        {
+            // 런타임: 공격 중일 때 저장된 방향으로 시각화
+            DrawAttackGizmos(lastAttackOrigin, primaryAttackDirection, lastAttackRadius, lastAttackAngle, Color.red);
+        }
     }
 
     private void OnDrawGizmosSelected()
     {
-        if (Application.isPlaying)
+        if (Application.isPlaying && !isPrimaryAttacking)
         {
-            // 런타임: 마지막 공격 범위 시각화
+            // 런타임: 공격 중이 아닐 때만 마지막 공격 범위 시각화
             DrawAttackGizmos(lastAttackOrigin, lastAttackForward, lastAttackRadius, lastAttackAngle, Color.red);
         }
     }

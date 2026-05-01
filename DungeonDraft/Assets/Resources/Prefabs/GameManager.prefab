@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 6747052219616759309}
   - component: {fileID: -4949549216862691909}
   - component: {fileID: 4710256593248638168}
+  - component: {fileID: 4568879210919985631}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -142,6 +143,25 @@ MonoBehaviour:
   m_PointerBehavior: 0
   m_CursorLockBehavior: 0
   m_ScrollDeltaPerTick: 6
+--- !u!114 &4568879210919985631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1612789134316112376}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a83a1069d8018b45b3a84fb49a5e66d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackRangeRenderer
+  effectMaterial: {fileID: 0}
+  warningColor: {r: 1, g: 0, b: 0, a: 0.5}
+  preAttackColor: {r: 1, g: 0.5, b: 0, a: 0.7}
+  blinkSpeed: 3
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 256
 --- !u!1001 &7482273356355524456
 PrefabInstance:
   m_ObjectHideFlags: 0

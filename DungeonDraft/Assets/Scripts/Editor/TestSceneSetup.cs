@@ -34,7 +34,7 @@ public class TestSceneSetup
         // 기존 오브젝트 정리
         ClearExistingSetup();
 
-        // 1. GameManager 생성
+        // 1. GameManager 생성 (AttackRangeRenderer 컴포넌트 포함)
         var gameManagerGO = CreateGameManager();
 
         // 2. Player 생성
@@ -150,7 +150,7 @@ public class TestSceneSetup
     {
         var existingGM = Object.FindFirstObjectByType<GameManager>();
         if (existingGM != null)
-            Object.DestroyImmediate(existingGM.gameObject);
+            Object.DestroyImmediate(existingGM.gameObject);  // AttackRangeRenderer도 함께 정리됨
 
         var existingPlayer = Object.FindFirstObjectByType<PlayerEntity>();
         if (existingPlayer != null && existingPlayer.name == "Player")
@@ -164,7 +164,10 @@ public class TestSceneSetup
     private static GameObject CreateGameManager()
     {
         var go = new GameObject("GameManager");
-        go.tag = "GameManager";
+
+        // 태그가 존재하면 설정
+        try { go.tag = "GameManager"; }
+        catch { /* 태그 없으면 무시 */ }
 
         var gm = go.AddComponent<GameManager>();
         var rewardSys = go.AddComponent<RewardSystem>();
@@ -431,4 +434,5 @@ public class TestSceneSetup
 
         Debug.Log("[TestSceneSetup] ✓ 미니언 3개 배치됨");
     }
+
 }

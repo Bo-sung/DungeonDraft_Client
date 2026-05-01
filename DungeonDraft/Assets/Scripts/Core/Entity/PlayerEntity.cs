@@ -27,7 +27,7 @@ public class PlayerEntity : BaseEntity
     {
         if (input != Vector2.zero)
         {
-            Debug.Log($"[PlayerEntity] 입력: {input}, MoveSpeed: {MoveSpeed}, 위치: {transform.position}");
+            //Debug.Log($"[PlayerEntity] 입력: {input}, MoveSpeed: {MoveSpeed}, 위치: {transform.position}");
         }
 
         Vector3 velocity = new Vector3(input.x, 0f, input.y) * MoveSpeed;

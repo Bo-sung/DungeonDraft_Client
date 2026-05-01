@@ -48,7 +48,7 @@ public class PlayerController : MonoBehaviour, IController
     public Vector2 GetMoveInput()
     {
         Vector2 input = actions.Player.Move.ReadValue<Vector2>();
-        Debug.Log($"[PlayerController] Move input (raw): {input}");
+        //Debug.Log($"[PlayerController] Move input (raw): {input}");
 
         if (input == Vector2.zero) return Vector2.zero;
 
@@ -123,7 +123,7 @@ public class PlayerController : MonoBehaviour, IController
         if (primaryAttackPending)
         {
             primaryAttackPending = false;
-            Debug.Log("[Input] Attack Primary: Pressed");
+            //Debug.Log("[Input] Attack Primary: Pressed");
             return true;
         }
         return false;
@@ -133,7 +133,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (actions.Player.AttackPrimary.IsPressed())
         {
-            Debug.Log("[Input] Attack Primary: Held");
+            //Debug.Log("[Input] Attack Primary: Held");
             return true;
         }
         return false;
@@ -143,7 +143,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (actions.Player.AttackPrimary.WasReleasedThisFrame())
         {
-            Debug.Log("[Input] Attack Primary: Released");
+            //Debug.Log("[Input] Attack Primary: Released");
             return true;
         }
         return false;
@@ -155,7 +155,7 @@ public class PlayerController : MonoBehaviour, IController
         if (secondaryAttackPending)
         {
             secondaryAttackPending = false;
-            Debug.Log("[Input] Attack Secondary: Pressed");
+            //Debug.Log("[Input] Attack Secondary: Pressed");
             return true;
         }
         return false;
@@ -165,7 +165,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (actions.Player.AttackSecondary.IsPressed())
         {
-            Debug.Log("[Input] Attack Secondary: Held");
+            //Debug.Log("[Input] Attack Secondary: Held");
             return true;
         }
         return false;
@@ -175,7 +175,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (actions.Player.AttackSecondary.WasReleasedThisFrame())
         {
-            Debug.Log("[Input] Attack Secondary: Released");
+            //Debug.Log("[Input] Attack Secondary: Released");
             return true;
         }
         return false;
@@ -186,7 +186,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (!dashPending) return false;
         dashPending = false;
-        Debug.Log("[Input] Dash: Pressed");
+        //Debug.Log("[Input] Dash: Pressed");
         return true;
     }
 
@@ -195,7 +195,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (!weaponSwitchPending) return false;
         weaponSwitchPending = false;
-        Debug.Log("[Input] Weapon Switch: Pressed");
+        //Debug.Log("[Input] Weapon Switch: Pressed");
         return true;
     }
 
@@ -204,7 +204,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (GetSkillAction(slotIndex)?.WasPressedThisFrame() ?? false)
         {
-            Debug.Log($"[Input] Skill {slotIndex}: Pressed");
+            //Debug.Log($"[Input] Skill {slotIndex}: Pressed");
             return true;
         }
         return false;
@@ -214,7 +214,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (GetSkillAction(slotIndex)?.IsPressed() ?? false)
         {
-            Debug.Log($"[Input] Skill {slotIndex}: Held");
+            //Debug.Log($"[Input] Skill {slotIndex}: Held");
             return true;
         }
         return false;
@@ -224,7 +224,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (GetSkillAction(slotIndex)?.WasReleasedThisFrame() ?? false)
         {
-            Debug.Log($"[Input] Skill {slotIndex}: Released");
+            //Debug.Log($"[Input] Skill {slotIndex}: Released");
             return true;
         }
         return false;
