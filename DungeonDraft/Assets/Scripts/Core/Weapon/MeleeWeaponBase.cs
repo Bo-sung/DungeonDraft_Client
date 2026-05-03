@@ -10,6 +10,11 @@ public abstract class MeleeWeaponBase : WeaponBase
     protected float primaryAttackTimer;
     protected float secondaryAttackTimer;
     protected Vector3 primaryAttackDirection;  // 공격 시작 시 저장
+    protected Vector3 secondaryAttackDirection;  // 공격2 시작 시 저장
+
+    // 공격2 중 이동/방향 가능 여부 (무기별 설정)
+    protected bool canMoveWhileSecondaryAttacking = false;
+    protected bool canRotateWhileSecondaryAttacking = false;
 
     // 대시 상태
     protected bool isDashing;
@@ -70,6 +75,10 @@ public abstract class MeleeWeaponBase : WeaponBase
 
     // ── 공격 상태 관리 ─────────────────────────
 
+    public override bool IsPrimaryAttacking => isPrimaryAttacking;
+    public override bool IsSecondaryAttacking => isSecondaryAttacking;
+    public override bool CanMoveWhileSecondaryAttacking => canMoveWhileSecondaryAttacking;
+
     protected bool CanPrimaryAttack => !isPrimaryAttacking;
     protected bool CanSecondaryAttack => !isSecondaryAttacking;
 
@@ -85,6 +94,7 @@ public abstract class MeleeWeaponBase : WeaponBase
     {
         isSecondaryAttacking = true;
         secondaryAttackTimer = duration;
+        secondaryAttackDirection = transform.forward;
         Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Secondary Attack Start (duration: {duration})");
     }
 
@@ -201,5 +211,23 @@ public abstract class MeleeWeaponBase : WeaponBase
         Vector3 leftDir = Quaternion.AngleAxis(-angle * 0.5f, Vector3.up) * forward;
         Vector3 leftPoint = origin + leftDir * radius;
         Gizmos.DrawLine(origin, leftPoint);
+    }
+
+    // ── 대시 ──────────────────────────────────
+
+    public override void Dash(Vector2 direction)
+    {
+        // 대시 시 진행 중인 공격 취소
+        if (isPrimaryAttacking || isSecondaryAttacking)
+        {
+            isPrimaryAttacking = false;
+            isSecondaryAttacking = false;
+            primaryAttackTimer = 0f;
+            secondaryAttackTimer = 0f;
+            Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Dash used - Attack cancelled");
+            weaponAnimator?.PlayIdle();
+        }
+
+        StartDash(direction);
     }
 }

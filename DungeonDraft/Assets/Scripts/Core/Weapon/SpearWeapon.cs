@@ -10,6 +10,14 @@ public class SpearWeapon : MeleeWeaponBase
     private int thrustRemaining;
     private bool isThrsting;
 
+    protected override void OnInitialize()
+    {
+        base.OnInitialize();
+        // 연속 찌르기는 자리 고정
+        canMoveWhileSecondaryAttacking = false;
+        canRotateWhileSecondaryAttacking = false;
+    }
+
     protected override void FixedUpdate()
     {
         base.FixedUpdate();
@@ -76,6 +84,21 @@ public class SpearWeapon : MeleeWeaponBase
     public override void Dash(Vector2 direction)
     {
         if (isDashing) return;
+
+        // 공격 중이면 취소
+        if (isPrimaryAttacking || isSecondaryAttacking)
+        {
+            isPrimaryAttacking = false;
+            isSecondaryAttacking = false;
+            isThrsting = false;
+            primaryAttackTimer = 0f;
+            secondaryAttackTimer = 0f;
+            thrustTimer = 0f;
+            thrustRemaining = 0;
+            weaponAnimator?.PlayIdle();
+            Debug.Log("[Spear] 대시 - 공격 취소");
+        }
+
         StartDash(direction);
         Debug.Log("[Spear] 앞으로 돌진");
     }

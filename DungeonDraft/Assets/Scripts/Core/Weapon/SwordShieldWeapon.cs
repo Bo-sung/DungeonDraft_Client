@@ -5,6 +5,14 @@ public class SwordShieldWeapon : MeleeWeaponBase
     // 방패 막기 상태
     private bool isBlocking;
 
+    protected override void OnInitialize()
+    {
+        base.OnInitialize();
+        // 방패 막기는 이동/방향 가능
+        canMoveWhileSecondaryAttacking = true;
+        canRotateWhileSecondaryAttacking = true;
+    }
+
     // ── Primary (기본 베기) ────────────────────
 
     public override void PrimaryAttack()
@@ -59,6 +67,19 @@ public class SwordShieldWeapon : MeleeWeaponBase
     public override void Dash(Vector2 direction)
     {
         if (isDashing) return;
+
+        // 공격 중이면 취소
+        if (isPrimaryAttacking || isSecondaryAttacking)
+        {
+            isPrimaryAttacking = false;
+            isSecondaryAttacking = false;
+            isBlocking = false;
+            primaryAttackTimer = 0f;
+            secondaryAttackTimer = 0f;
+            weaponAnimator?.PlayIdle();
+            Debug.Log("[SwordShield] 대시 - 공격 취소");
+        }
+
         weaponAnimator?.TriggerDash();
         StartDash(direction);
         Debug.Log("[SwordShield] 앞으로 구르기");

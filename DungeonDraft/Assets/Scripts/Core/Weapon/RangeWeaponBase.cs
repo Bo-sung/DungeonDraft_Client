@@ -20,11 +20,20 @@ public abstract class RangeWeaponBase : WeaponBase
 
     protected LayerMask targetLayer;
 
+    // 공격 상태
+    protected bool isPrimaryAttacking;
+    protected bool isSecondaryAttacking;
+
     // ── 대시 ────────────────────────────────
     protected bool isDashing;
     protected float dashTimer;
     protected Vector3 dashDirection;
     protected Rigidbody ownerRb;
+
+    // 공격 상태 확인
+    public override bool IsPrimaryAttacking => isPrimaryAttacking;
+    public override bool IsSecondaryAttacking => isSecondaryAttacking;
+    public override bool CanMoveWhileSecondaryAttacking => false;  // 원거리 무기는 차지 중 이동 불가
 
     protected override void OnInitialize()
     {

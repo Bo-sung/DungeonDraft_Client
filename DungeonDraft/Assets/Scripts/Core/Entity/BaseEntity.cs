@@ -178,15 +178,38 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
             return;
         }
 
-        HandleMovement(controller.GetMoveInput());
+        // 공격 중 이동 제한 처리
+        Vector2 moveInput = controller.GetMoveInput();
+        if (currentWeapon != null)
+        {
+            // 공격1 중: 이동 불가
+            if (currentWeapon.IsPrimaryAttacking)
+                moveInput = Vector2.zero;
+            // 공격2 중: 무기별로 결정
+            else if (currentWeapon.IsSecondaryAttacking && !currentWeapon.CanMoveWhileSecondaryAttacking)
+                moveInput = Vector2.zero;
+        }
+
+        HandleMovement(moveInput);
         HandleAim(controller.GetAimInput());
 
-        // 대시
+        // 대시 (항상 가능, 공격 취소)
         if (controller.GetDashIsPressed())
         {
             Vector2 dashDir = controller.GetMoveInput().normalized;
             if (dashDir == Vector2.zero)
                 dashDir = new Vector2(transform.forward.x, transform.forward.z);
+
+            // 대시 시 공격 상태 초기화
+            if (currentWeapon is MeleeWeaponBase meleeWeapon)
+            {
+                if (meleeWeapon.IsPrimaryAttacking || meleeWeapon.IsSecondaryAttacking)
+                {
+                    // 무기 애니메이터도 리셋
+                    weaponAnimator?.PlayIdle();
+                }
+            }
+
             currentWeapon?.Dash(dashDir);
         }
 

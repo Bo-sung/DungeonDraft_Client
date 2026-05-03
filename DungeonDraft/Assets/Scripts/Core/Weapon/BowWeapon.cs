@@ -32,6 +32,7 @@ public class BowWeapon : RangeWeaponBase
     public override void SecondaryAttack()
     {
         isCharging = true;
+        isSecondaryAttacking = true;
         chargeTime = 0f;
         Debug.Log("[Bow] 차지 시작");
     }
@@ -44,6 +45,7 @@ public class BowWeapon : RangeWeaponBase
     public override void SecondaryAttackRelease(float holdTime)
     {
         isCharging = false;
+        isSecondaryAttacking = false;
         // 차지 비율에 따라 속도 증가 (1.0 ~ 2.0배)
         float chargeRatio = Mathf.Clamp01(holdTime / maxChargeTime);
         float speedMultiplier = Mathf.Lerp(1f, 2f, chargeRatio);
@@ -57,6 +59,16 @@ public class BowWeapon : RangeWeaponBase
     public override void Dash(Vector2 direction)
     {
         if (isDashing) return;
+
+        // 차지 중이면 취소
+        if (isCharging)
+        {
+            isCharging = false;
+            isSecondaryAttacking = false;
+            chargeTime = 0f;
+            weaponAnimator?.PlayIdle();
+            Debug.Log("[Bow] 대시 - 차지 취소");
+        }
 
         // 좌우만 반응
         Vector3 dashDir = new Vector3(direction.x, 0f, 0f);

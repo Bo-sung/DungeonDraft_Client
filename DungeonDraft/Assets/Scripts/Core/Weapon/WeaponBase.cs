@@ -10,6 +10,11 @@ public abstract class WeaponBase : MonoBehaviour
 
     public WeaponData Data => data;
 
+    // 공격 상태 확인 (자식 클래스에서 오버라이드 가능)
+    public virtual bool IsPrimaryAttacking => false;
+    public virtual bool IsSecondaryAttacking => false;
+    public virtual bool CanMoveWhileSecondaryAttacking => false;
+
     /// <summary>런타임에 데이터 설정 (프리펩 로드 시 null인 경우 대비)</summary>
     public void SetWeaponData(WeaponData weaponData)
     {
