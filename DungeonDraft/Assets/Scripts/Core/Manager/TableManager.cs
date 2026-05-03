@@ -24,9 +24,9 @@ public class TableManager
     {
         var table = Resources.Load<T>(path);
         if (table != null)
-            Debug.Log($"[TableManager] ✓ {typeof(T).Name} 로드 완료");
+            DLog.I($"[TableManager] ✓ {typeof(T).Name} 로드 완료");
         else
-            Debug.LogWarning($"[TableManager] ✗ {typeof(T).Name} 로드 실패");
+            DLog.W($"[TableManager] ✗ {typeof(T).Name} 로드 실패");
         return table;
     }
 
@@ -36,12 +36,12 @@ public class TableManager
 
         if (table != null)
         {
-            Debug.Log($"[TableManager] ✓ {typeof(T).Name} 로드 완료");
+            DLog.I($"[TableManager] ✓ {typeof(T).Name} 로드 완료");
             return true;
         }
         else
         {
-            Debug.LogWarning($"[TableManager] ✗ {typeof(T).Name} 로드 실패");
+            DLog.W($"[TableManager] ✗ {typeof(T).Name} 로드 실패");
             return false;
         }
     }
@@ -49,21 +49,21 @@ public class TableManager
     /// <summary>모든 테이블 로드</summary>
     public void Initialize()
     {
-        Debug.Log("[TableManager] 테이블 초기화 중...");
+        DLog.I("[TableManager] 테이블 초기화 중...");
 
         if (!TryLoadTable(GameConstants.PATH_WEAPON_TABLE, out weaponTable))
-            Debug.LogError("[TableManager] 무기 테이블 로드 실패");
+            DLog.E("[TableManager] 무기 테이블 로드 실패");
 
         if (!TryLoadTable(GameConstants.PATH_SKILL_TABLE, out skillTable))
-            Debug.LogError("[TableManager] 스킬 테이블 로드 실패");
+            DLog.E("[TableManager] 스킬 테이블 로드 실패");
 
         if (!TryLoadTable(GameConstants.PATH_ENTITY_STATS_TABLE, out entityStatsTable))
-            Debug.LogError("[TableManager] 엔티티 스탯 테이블 로드 실패");
+            DLog.E("[TableManager] 엔티티 스탯 테이블 로드 실패");
 
         if (!TryLoadTable(GameConstants.PATH_ENEMY_TABLE, out enemyTable))
-            Debug.LogError("[TableManager] 적 테이블 로드 실패");
+            DLog.E("[TableManager] 적 테이블 로드 실패");
 
-        Debug.Log("[TableManager] 테이블 초기화 완료");
+        DLog.I("[TableManager] 테이블 초기화 완료");
     }
 
     // ── 테이블 조회 ────

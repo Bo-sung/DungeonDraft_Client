@@ -30,7 +30,7 @@ public class RoomManager : BaseSubGameManager
         enemyTable = ResourceManager.Instance.Table.GetEnemyTable();
         if (enemyTable == null)
         {
-            Debug.LogError("[RoomManager] EnemyTable을 로드할 수 없음");
+            DLog.E("[RoomManager] EnemyTable을 로드할 수 없음");
         }
     }
 
@@ -49,20 +49,20 @@ public class RoomManager : BaseSubGameManager
 
         if (minionPrefab == null)
         {
-            Debug.LogError("[RoomManager] ✗ minionPrefab이 설정되지 않음");
+            DLog.E("[RoomManager] ✗ minionPrefab이 설정되지 않음");
             return;
         }
 
         if (spawnPositions == null || spawnPositions.Length == 0)
         {
-            Debug.LogError($"[RoomManager] ✗ spawnPositions이 설정되지 않음 (null: {spawnPositions == null}, length: {spawnPositions?.Length ?? 0})");
+            DLog.E($"[RoomManager] ✗ spawnPositions이 설정되지 않음 (null: {spawnPositions == null}, length: {spawnPositions?.Length ?? 0})");
             return;
         }
 
         if (enemyTable == null)
         {
-            Debug.LogError("[RoomManager] ✗ enemyTable을 로드할 수 없음");
-            Debug.LogError("[RoomManager] ResourceManager.Instance.Table.GetEnemyTable() = null");
+            DLog.E("[RoomManager] ✗ enemyTable을 로드할 수 없음");
+            DLog.E("[RoomManager] ResourceManager.Instance.Table.GetEnemyTable() = null");
             return;
         }
 
@@ -86,7 +86,7 @@ public class RoomManager : BaseSubGameManager
         var enemyData = enemyTable.GetEnemy(enemyName);
         if (enemyData == null)
         {
-            Debug.LogError($"[RoomManager] {enemyName} 데이터를 찾을 수 없음");
+            DLog.E($"[RoomManager] {enemyName} 데이터를 찾을 수 없음");
             return;
         }
 
