@@ -16,7 +16,7 @@ public class EntityStatsTable : ScriptableObject
                 return entity;
         }
 
-        Debug.LogWarning($"[EntityStatsTable] {entityName}을 찾을 수 없음");
+        DLog.Warning($"[EntityStatsTable] {entityName}을 찾을 수 없음");
         return null;
     }
 

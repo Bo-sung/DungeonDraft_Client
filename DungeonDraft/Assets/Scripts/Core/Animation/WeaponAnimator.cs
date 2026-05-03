@@ -18,7 +18,7 @@ public class WeaponAnimator : MonoBehaviour, IWeaponAnimator
                 ani = GetComponentInChildren<Animation>();
 
             if (ani == null)
-                Debug.LogWarning($"[WeaponAnimator] {gameObject.name} Animation 컴포넌트 없음");
+                DLog.Warning($"[WeaponAnimator] {gameObject.name} Animation 컴포넌트 없음");
         }
 
         // 클립들을 동적으로 추가
@@ -71,19 +71,19 @@ public class WeaponAnimator : MonoBehaviour, IWeaponAnimator
     {
         if (ani == null)
         {
-            Debug.LogWarning($"[WeaponAnimator] {gameObject.name} Animation 컴포넌트 없음");
+            DLog.Warning($"[WeaponAnimator] {gameObject.name} Animation 컴포넌트 없음");
             return;
         }
 
         if (string.IsNullOrEmpty(clipName))
         {
-            Debug.LogWarning($"[WeaponAnimator] {gameObject.name} 클립명이 설정되지 않음");
+            DLog.Warning($"[WeaponAnimator] {gameObject.name} 클립명이 설정되지 않음");
             return;
         }
 
         if (ani[clipName] == null)
         {
-            Debug.LogWarning($"[WeaponAnimator] {gameObject.name} '{clipName}' 클립을 찾을 수 없음. " +
+            DLog.Warning($"[WeaponAnimator] {gameObject.name} '{clipName}' 클립을 찾을 수 없음. " +
                            $"Animation 컴포넌트의 Animations 리스트에 해당 클립이 등록되어 있는지 확인하세요.");
             return;
         }
@@ -98,7 +98,7 @@ public class WeaponAnimator : MonoBehaviour, IWeaponAnimator
             ani[clipName].speed = 1f;
         }
 
-        Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [WeaponAnimator] {gameObject.name} Play Animation: '{clipName}' (speed: {ani[clipName].speed})");
+        DLog.Info($"[{System.DateTime.Now:HH:mm:ss.fff}] [WeaponAnimator] {gameObject.name} Play Animation: '{clipName}' (speed: {ani[clipName].speed})");
         ani.Play(clipName, PlayMode.StopSameLayer);
     }
 }

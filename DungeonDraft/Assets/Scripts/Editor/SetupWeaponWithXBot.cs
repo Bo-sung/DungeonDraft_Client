@@ -26,7 +26,7 @@ public class SetupWeaponWithXBot
         {
             SetupInternal(prefabInstance);
             PrefabUtility.SaveAsPrefabAsset(prefabInstance, assetPath);
-            Debug.Log($"[SetupWeaponWithXBot] ✅ {selectedGO.name} 설정 완료!");
+            DLog.Info($"[SetupWeaponWithXBot] ✅ {selectedGO.name} 설정 완료!");
         }
         finally
         {
@@ -36,13 +36,13 @@ public class SetupWeaponWithXBot
 
     private static void SetupInternal(GameObject weaponGO)
     {
-        Debug.Log("[SetupWeaponWithXBot] 투명한 X Bot 캐릭터 추가 중...");
+        DLog.Info("[SetupWeaponWithXBot] 투명한 X Bot 캐릭터 추가 중...");
 
         // X Bot FBX 로드
         var xbotPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Animations/Weapons/SwordShield/X Bot.fbx");
         if (xbotPrefab == null)
         {
-            Debug.LogError("[SetupWeaponWithXBot] X Bot.fbx를 찾을 수 없음");
+            DLog.Error("[SetupWeaponWithXBot] X Bot.fbx를 찾을 수 없음");
             return;
         }
 
@@ -61,7 +61,7 @@ public class SetupWeaponWithXBot
 
         // X Bot 메시 투명화
         MakeTransparent(xbotInstance);
-        Debug.Log("[SetupWeaponWithXBot] ✓ X Bot 투명화 완료");
+        DLog.Info("[SetupWeaponWithXBot] ✓ X Bot 투명화 완료");
 
         // Animator 설정
         var animator = xbotInstance.GetComponent<Animator>();
@@ -76,7 +76,7 @@ public class SetupWeaponWithXBot
         {
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;
-            Debug.Log("[SetupWeaponWithXBot] ✓ Animator Controller 할당됨");
+            DLog.Info("[SetupWeaponWithXBot] ✓ Animator Controller 할당됨");
         }
 
         // 손 본 찾기
@@ -92,7 +92,7 @@ public class SetupWeaponWithXBot
             swordMesh.transform.SetParent(rightHand.transform);
             swordMesh.transform.localPosition = Vector3.zero;
             swordMesh.transform.localRotation = Quaternion.identity;
-            Debug.Log("[SetupWeaponWithXBot] ✓ SwordMesh를 RightHand에 연결");
+            DLog.Info("[SetupWeaponWithXBot] ✓ SwordMesh를 RightHand에 연결");
         }
 
         if (leftHand != null && shieldMesh != null)
@@ -100,7 +100,7 @@ public class SetupWeaponWithXBot
             shieldMesh.transform.SetParent(leftHand.transform);
             shieldMesh.transform.localPosition = Vector3.zero;
             shieldMesh.transform.localRotation = Quaternion.identity;
-            Debug.Log("[SetupWeaponWithXBot] ✓ ShieldMesh를 LeftHand에 연결");
+            DLog.Info("[SetupWeaponWithXBot] ✓ ShieldMesh를 LeftHand에 연결");
         }
 
         // WeaponAnimator만 유지
@@ -115,10 +115,10 @@ public class SetupWeaponWithXBot
         if (swordShieldAnimator != null)
         {
             Object.DestroyImmediate(swordShieldAnimator);
-            Debug.Log("[SetupWeaponWithXBot] ✓ SwordShieldAnimator 제거");
+            DLog.Info("[SetupWeaponWithXBot] ✓ SwordShieldAnimator 제거");
         }
 
-        Debug.Log("[SetupWeaponWithXBot] ✓ 설정 완료");
+        DLog.Info("[SetupWeaponWithXBot] ✓ 설정 완료");
     }
 
     private static void MakeTransparent(GameObject gameObject)

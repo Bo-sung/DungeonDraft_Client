@@ -51,7 +51,7 @@ namespace DungeonDraft.Skill
 
             if (prefabs.ContainsKey(type))
             {
-                DLog.W($"[GroundEffectPool] Type {type.Name} already registered!");
+                DLog.Warning($"[GroundEffectPool] Type {type.Name} already registered!");
                 return;
             }
 
@@ -76,7 +76,7 @@ namespace DungeonDraft.Skill
 
             if (!pools.ContainsKey(type))
             {
-                DLog.E($"[GroundEffectPool] Type {type.Name} not registered! Call RegisterType<{type.Name}>() first.");
+                DLog.Error($"[GroundEffectPool] Type {type.Name} not registered! Call RegisterType<{type.Name}>() first.");
                 return null;
             }
 
@@ -109,7 +109,7 @@ namespace DungeonDraft.Skill
 
             if (!pools.ContainsKey(type))
             {
-                DLog.W($"[GroundEffectPool] Trying to return unregistered type {type.Name}");
+                DLog.Warning($"[GroundEffectPool] Trying to return unregistered type {type.Name}");
                 return;
             }
 
@@ -125,7 +125,7 @@ namespace DungeonDraft.Skill
         {
             if (!prefabs.ContainsKey(type))
             {
-                DLog.E($"[GroundEffectPool] No prefab registered for type {type.Name}");
+                DLog.Error($"[GroundEffectPool] No prefab registered for type {type.Name}");
                 return null;
             }
 
@@ -135,7 +135,7 @@ namespace DungeonDraft.Skill
 
             if (effect == null)
             {
-                DLog.E($"[GroundEffectPool] Prefab doesn't have {type.Name} component!");
+                DLog.Error($"[GroundEffectPool] Prefab doesn't have {type.Name} component!");
                 Destroy(instance);
                 return null;
             }
@@ -168,7 +168,7 @@ namespace DungeonDraft.Skill
         /// <summary>풀 상태 로깅 (디버깅용)</summary>
         public void LogPoolStatus()
         {
-            DLog.I("[GroundEffectPool] === Pool Status ===");
+            DLog.Info("[GroundEffectPool] === Pool Status ===");
             foreach (var kvp in pools)
             {
                 int pooled = kvp.Value.Count;
@@ -179,7 +179,7 @@ namespace DungeonDraft.Skill
                         active++;
                 }
                 int created = createdCounts[kvp.Key];
-                Debug.Log($"  {kvp.Key.Name}: Created={created}, Pooled={pooled}, Active={active}");
+                DLog.Info($"  {kvp.Key.Name}: Created={created}, Pooled={pooled}, Active={active}");
             }
         }
 

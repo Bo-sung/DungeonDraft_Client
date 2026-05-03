@@ -77,13 +77,13 @@ public class SwordShieldWeapon : MeleeWeaponBase
             primaryAttackTimer = 0f;
             secondaryAttackTimer = 0f;
             weaponAnimator?.PlayIdle();
-            Debug.Log("[SwordShield] 대시 - 공격 취소");
+            DLog.Info("[SwordShield] 대시 - 공격 취소");
         }
 
-        weaponAnimator?.TriggerDash();
-        StartDash(direction);
-        Debug.Log("[SwordShield] 앞으로 구르기");
-    }
+        Vector3 dashDir = new Vector3(direction.x, 0f, direction.y);
+        if (dashDir.magnitude < 0.1f) return;
 
-    public bool IsBlocking => isBlocking;
+        StartDash(dashDir.normalized);
+        DLog.Info("[SwordShield] 구르기");
+    }
 }

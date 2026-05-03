@@ -94,7 +94,7 @@ public class RenameWeaponAnimationClips
                             string newName = $"{weaponPrefix}_{mapping.Value}";
                             if (clip.name != newName)
                             {
-                                Debug.Log($"Renaming {assetPath}: '{clip.name}' → '{newName}'");
+                                DLog.Info($"Renaming {assetPath}: '{clip.name}' → '{newName}'");
                                 clip.name = newName;
                                 changed = true;
                                 changedCount++;

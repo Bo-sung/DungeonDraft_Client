@@ -25,7 +25,7 @@ public class MinionEntity : PlayerEntity
 
         if (targetPlayer == null)
         {
-            DLog.W("[MinionEntity] 타겟 플레이어를 찾을 수 없음");
+            DLog.Warning("[MinionEntity] 타겟 플레이어를 찾을 수 없음");
             return;
         }
 
@@ -38,7 +38,7 @@ public class MinionEntity : PlayerEntity
     {
         if (enemyData?.entityStatData == null)
         {
-            DLog.E("[MinionEntity] enemyData 또는 entityStatData가 null");
+            DLog.Error("[MinionEntity] enemyData 또는 entityStatData가 null");
             return;
         }
 
@@ -46,14 +46,14 @@ public class MinionEntity : PlayerEntity
 
         if (enemyData.weaponData == null)
         {
-            DLog.E("[MinionEntity] weaponData가 null");
+            DLog.Error("[MinionEntity] weaponData가 null");
             return;
         }
 
         var weaponPrefab = ResourceManager.Instance.LoadWeapon(enemyData.weaponData.weaponName);
         if (weaponPrefab == null)
         {
-            DLog.E($"[MinionEntity] 무기 프리팹을 찾을 수 없음: {enemyData.weaponData.weaponName}");
+            DLog.Error($"[MinionEntity] 무기 프리팹을 찾을 수 없음: {enemyData.weaponData.weaponName}");
             return;
         }
 
@@ -69,13 +69,13 @@ public class MinionEntity : PlayerEntity
 
         EquipWeapon(weapon);
 
-        Debug.Log($"[MinionEntity] {enemyData.enemyName} 초기화 완료 - 무기: {enemyData.weaponData.weaponName}");
+        DLog.Info($"[MinionEntity] {enemyData.enemyName} 초기화 완료 - 무기: {enemyData.weaponData.weaponName}");
     }
 
     protected override void Die()
     {
         aiController?.ChangeState(new MinionDeadState(aiController, aiController));
         base.Die();
-        Debug.Log("[MinionEntity] 쫄몹 사망");
+        DLog.Info("[MinionEntity] 쫄몹 사망");
     }
 }

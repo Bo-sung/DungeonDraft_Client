@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public abstract class UIBase : MonoBehaviour
 {
@@ -39,16 +39,16 @@ public abstract class UIBase : MonoBehaviour
 
     }
 
-    /// <summary>제네릭 컴포넌트 자동 할당 (현재 오브젝트 우선, 자식은 이름 매칭)</summary>
+    /// <summary>?쒕꽕由?而댄룷?뚰듃 ?먮룞 ?좊떦 (?꾩옱 ?ㅻ툕?앺듃 ?곗꽑, ?먯떇? ?대쫫 留ㅼ묶)</summary>
     protected void AutoFill<T>(ref T component, string fieldName = "") where T : Component
     {
         if (component == null)
         {
-            // 1. 현재 오브젝트에서 찾기 (이름 상관없이)
+            // 1. ?꾩옱 ?ㅻ툕?앺듃?먯꽌 李얘린 (?대쫫 ?곴??놁씠)
             if (TryGetComponent<T>(out component))
                 return;
 
-            // 2. 자식에서 찾기 (필드명과 오브젝트 이름이 같은 경우만)
+            // 2. ?먯떇?먯꽌 李얘린 (?꾨뱶紐낃낵 ?ㅻ툕?앺듃 ?대쫫??媛숈? 寃쎌슦留?
             if (!string.IsNullOrEmpty(fieldName))
             {
                 var children = GetComponentsInChildren<T>();
@@ -57,15 +57,16 @@ public abstract class UIBase : MonoBehaviour
                     if (child.gameObject.name == fieldName)
                     {
                         component = child;
-                        DLog.W($"{fieldName} component is not assigned in {gameObject.name}, but found in children with matching name. Auto-assigning.");
+                        DLog.Warning($"{fieldName} component is not assigned in {gameObject.name}, but found in children with matching name. Auto-assigning.");
                         return;
                     }
                 }
             }
 
-            // 찾지 못한 경우
+            // 李얠? 紐삵븳 寃쎌슦
             if (component == null && !string.IsNullOrEmpty(fieldName))
-                DLog.W($"{fieldName} component could not be found in {gameObject.name} or its children with matching name.");
+                DLog.Warning($"{fieldName} component could not be found in {gameObject.name} or its children with matching name.");
         }
     }
 }
+

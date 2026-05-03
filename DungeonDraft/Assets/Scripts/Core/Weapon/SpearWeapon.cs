@@ -33,7 +33,7 @@ public class SpearWeapon : MeleeWeaponBase
         StartPrimaryAttack(data.primaryDuration);
         weaponAnimator?.TriggerAttackPrimary();
         ExecuteMeleeAttack(data.primaryDamage, data.primaryRadius, data.primaryAngle, data.primaryDuration);
-        Debug.Log("[Spear] 찌르기");
+        DLog.Info("[Spear] 찌르기");
     }
 
     public override void PrimaryAttackHeld(float holdTime) { }
@@ -52,7 +52,7 @@ public class SpearWeapon : MeleeWeaponBase
         float totalDuration = thrustCount * thrustInterval;
         StartSecondaryAttack(totalDuration);
         weaponAnimator?.TriggerAttackSecondary();
-        Debug.Log("[Spear] 연속 찌르기 시작");
+        DLog.Info("[Spear] 연속 찌르기 시작");
     }
 
     public override void SecondaryAttackHeld(float holdTime) { }
@@ -72,7 +72,7 @@ public class SpearWeapon : MeleeWeaponBase
                 data.secondaryAngle,
                 thrustInterval);
             thrustRemaining--;
-            Debug.Log($"[Spear] 찌르기 {thrustCount - thrustRemaining}/{thrustCount}");
+            DLog.Info($"[Spear] 찌르기 {thrustCount - thrustRemaining}/{thrustCount}");
 
             if (thrustRemaining <= 0)
                 isThrsting = false;
@@ -96,10 +96,13 @@ public class SpearWeapon : MeleeWeaponBase
             thrustTimer = 0f;
             thrustRemaining = 0;
             weaponAnimator?.PlayIdle();
-            Debug.Log("[Spear] 대시 - 공격 취소");
+            DLog.Info("[Spear] 대시 - 공격 취소");
         }
 
-        StartDash(direction);
-        Debug.Log("[Spear] 앞으로 돌진");
+        Vector3 dashDir = new Vector3(0f, 0f, direction.y);
+        if (dashDir.magnitude < 0.1f) return;
+
+        StartDash(dashDir.normalized);
+        DLog.Info("[Spear] 돌진");
     }
 }

@@ -21,7 +21,7 @@ public class WeaponSelectPresenter : UIWeaponSelect.IPresenter
     {
         if (selectedWeapon == null)
         {
-            Debug.LogWarning("[WeaponSelectPresenter] 무기가 선택되지 않음");
+            DLog.Warning("[WeaponSelectPresenter] 무기가 선택되지 않음");
             return;
         }
 

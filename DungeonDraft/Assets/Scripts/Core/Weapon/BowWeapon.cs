@@ -21,7 +21,7 @@ public class BowWeapon : RangeWeaponBase
     public override void PrimaryAttack()
     {
         ExecuteRangeAttack(data.primaryDamage);
-        Debug.Log("[Bow] 화살 발사");
+        DLog.Info("[Bow] 화살 발사");
     }
 
     public override void PrimaryAttackHeld(float holdTime) { }
@@ -34,7 +34,7 @@ public class BowWeapon : RangeWeaponBase
         isCharging = true;
         isSecondaryAttacking = true;
         chargeTime = 0f;
-        Debug.Log("[Bow] 차지 시작");
+        DLog.Info("[Bow] 차지 시작");
     }
 
     public override void SecondaryAttackHeld(float holdTime)
@@ -51,7 +51,7 @@ public class BowWeapon : RangeWeaponBase
         float speedMultiplier = Mathf.Lerp(1f, 2f, chargeRatio);
 
         ExecuteRangeAttack(data.secondaryDamage, speedMultiplier);
-        Debug.Log($"[Bow] 차지 발사 / 배율: {speedMultiplier:F2}");
+        DLog.Info($"[Bow] 차지 발사 / 배율: {speedMultiplier:F2}");
     }
 
     // ── Dash (좌우 구르기) ─────────────────────
@@ -67,7 +67,7 @@ public class BowWeapon : RangeWeaponBase
             isSecondaryAttacking = false;
             chargeTime = 0f;
             weaponAnimator?.PlayIdle();
-            Debug.Log("[Bow] 대시 - 차지 취소");
+            DLog.Info("[Bow] 대시 - 차지 취소");
         }
 
         // 좌우만 반응
@@ -75,8 +75,6 @@ public class BowWeapon : RangeWeaponBase
         if (dashDir.magnitude < 0.1f) return;
 
         StartDash(dashDir.normalized);
-        Debug.Log("[Bow] 구르기");
+        DLog.Info("[Bow] 구르기");
     }
-
-    public bool IsCharging => isCharging;
 }

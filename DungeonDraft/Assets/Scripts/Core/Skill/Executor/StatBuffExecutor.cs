@@ -14,12 +14,12 @@ public class StatBuffExecutor : SkillExecutor
         ctx.StatSystem.AddModifier(
             new StatModifier(statType, value, modType, data));
 
-        Debug.Log($"[StatBuffExecutor] {data.skillName} 적용 / {statType} +{value}");
+        DLog.Info($"[StatBuffExecutor] {data.skillName} 적용 / {statType} +{value}");
     }
 
     public override void Remove(SkillContext ctx, SkillData data, int tier)
     {
         ctx.StatSystem.RemoveModifiersBySource(data);
-        Debug.Log($"[StatBuffExecutor] {data.skillName} 제거");
+        DLog.Info($"[StatBuffExecutor] {data.skillName} 제거");
     }
 }

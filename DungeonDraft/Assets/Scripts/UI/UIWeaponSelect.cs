@@ -75,7 +75,7 @@ public class UIWeaponSelect : UIBase
 
     private void OnWeaponSelected(WeaponData weapon)
     {
-        Debug.Log($"[UIWeaponSelect] OnWeaponSelected called with weapon={weapon.weaponName}");
+        DLog.Info($"[UIWeaponSelect] OnWeaponSelected called with weapon={weapon.weaponName}");
         selectedWeapon = weapon;
         UpdateInfoPanel(weapon);
         presenter?.OnWeaponSelected(weapon);

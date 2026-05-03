@@ -21,16 +21,16 @@ public class ResourceManager
 
     private ResourceManager()
     {
-        Debug.Log("[ResourceManager] 싱글톤 인스턴스 생성");
+        DLog.Info("[ResourceManager] 싱글톤 인스턴스 생성");
         tableManager = new TableManager();
     }
 
     /// <summary>초기화 (하위 매니저들 초기화)</summary>
     public void Initialize()
     {
-        Debug.Log("[ResourceManager] 초기화 중...");
+        DLog.Info("[ResourceManager] 초기화 중...");
         tableManager.Initialize();
-        Debug.Log("[ResourceManager] 초기화 완료");
+        DLog.Info("[ResourceManager] 초기화 완료");
     }
 
     /// <summary>리소스 로드 (캐싱)</summary>
@@ -38,7 +38,7 @@ public class ResourceManager
     {
         if (cache.TryGetValue(path, out var cached))
         {
-            Debug.Log($"[ResourceManager] 캐시에서 로드: {path}");
+            DLog.Verbose($"[ResourceManager] 캐시에서 로드: {path}");
             return cached as T;
         }
 
@@ -46,11 +46,11 @@ public class ResourceManager
         if (resource != null)
         {
             cache[path] = resource;
-            Debug.Log($"[ResourceManager] 새로 로드: {path}");
+            DLog.Verbose($"[ResourceManager] 새로 로드: {path}");
         }
         else
         {
-            Debug.LogError($"[ResourceManager] 로드 실패: {path}");
+            DLog.Error($"[ResourceManager] 로드 실패: {path}");
         }
 
         return resource;

@@ -34,7 +34,7 @@ public class RewardSystem : BaseSubGameManager
             skillTable = ResourceManager.Instance.Table.GetSkillTable();
 
         if (skillTable == null)
-            DLog.E("[RewardSystem] SkillTable을 찾을 수 없음");
+            DLog.Error("[RewardSystem] SkillTable을 찾을 수 없음");
     }
 
     // ── 보상 UI 표시 ────────────────────────
@@ -49,7 +49,7 @@ public class RewardSystem : BaseSubGameManager
         if (skillComponent == null) return;
 
         GenerateChoices();
-        Debug.Log($"[RewardSystem] 스킬 선택지 생성: {currentChoices.Length}개");
+        DLog.Info($"[RewardSystem] 스킬 선택지 생성: {currentChoices.Length}개");
 
         // TODO: UI에 currentChoices 표시
     }
@@ -77,7 +77,7 @@ public class RewardSystem : BaseSubGameManager
         var candidates = skillTable.GetByCategory(category);
         if (candidates == null || candidates.Count == 0)
         {
-            DLog.W($"[RewardSystem] {category} 스킬이 없음");
+            DLog.Warning($"[RewardSystem] {category} 스킬이 없음");
             return null;
         }
 
@@ -92,7 +92,7 @@ public class RewardSystem : BaseSubGameManager
     {
         if (choiceIndex < 0 || choiceIndex >= currentChoices.Length)
         {
-            DLog.E("[RewardSystem] 유효하지 않은 선택");
+            DLog.Error("[RewardSystem] 유효하지 않은 선택");
             return;
         }
 
@@ -101,7 +101,7 @@ public class RewardSystem : BaseSubGameManager
 
         // 플레이어에게 스킬 할당
         skillComponent.TryAddSkill(selectedSkill);
-        Debug.Log($"[RewardSystem] {selectedSkill.skillName} 획득");
+        DLog.Info($"[RewardSystem] {selectedSkill.skillName} 획득");
 
         // 다음 방 진행
         GameManager.NotifySkillSelected();
@@ -114,13 +114,13 @@ public class RewardSystem : BaseSubGameManager
     {
         if (rerollsRemaining <= 0)
         {
-            DLog.I("[RewardSystem] 리롤권 없음");
+            DLog.Info("[RewardSystem] 리롤권 없음");
             return;
         }
 
         rerollsRemaining--;
         GenerateChoices();
-        Debug.Log($"[RewardSystem] 리롤 - 남은 권수: {rerollsRemaining}");
+        DLog.Info($"[RewardSystem] 리롤 - 남은 권수: {rerollsRemaining}");
 
         // TODO: UI 업데이트
     }
@@ -131,7 +131,7 @@ public class RewardSystem : BaseSubGameManager
     public void OnLoss()
     {
         consecutiveLosses++;
-        Debug.Log($"[RewardSystem] 연패: {consecutiveLosses}회");
+        DLog.Info($"[RewardSystem] 연패: {consecutiveLosses}회");
 
         // TODO: 보상 풀 품질 조절 로직
     }

@@ -59,13 +59,13 @@ public class GameManager : MonoBehaviour
     public void SetSelectedWeapon(WeaponData weaponData)
     {
         pendingWeapon = weaponData;
-        Debug.Log($"[GameManager] 무기 선택 저장: {weaponData.weaponName}");
+        DLog.Info($"[GameManager] 무기 선택 저장: {weaponData.weaponName}");
     }
 
     /// <summary>하위 매니저들 초기화 (Preloader에서 ResourceManager.Initialize() 후 호출)</summary>
     public void Initialize()
     {
-        DLog.I("[GameManager] 하위 매니저 초기화 중...");
+        DLog.Info("[GameManager] 하위 매니저 초기화 중...");
 
         // 하위 매니저들 순차 초기화
         foreach (var mgr in subManagers)
@@ -74,7 +74,7 @@ public class GameManager : MonoBehaviour
                 mgr.Initialize(this);
         }
 
-        DLog.I("[GameManager] 하위 매니저 초기화 완료");
+        DLog.Info("[GameManager] 하위 매니저 초기화 완료");
     }
 
     // ── 게임 시작 ──────────────────────────
@@ -84,7 +84,7 @@ public class GameManager : MonoBehaviour
     {
         if (playerManager == null)
         {
-            DLog.E("[GameManager] PlayerManager를 찾을 수 없음");
+            DLog.Error("[GameManager] PlayerManager를 찾을 수 없음");
             return;
         }
 
@@ -96,7 +96,7 @@ public class GameManager : MonoBehaviour
 
         if (weaponData == null)
         {
-            DLog.E("[GameManager] WeaponData가 null");
+            DLog.Error("[GameManager] WeaponData가 null");
             return;
         }
 
@@ -116,7 +116,7 @@ public class GameManager : MonoBehaviour
 
         if (player == null)
         {
-            DLog.E("[GameManager] 플레이어 생성 실패");
+            DLog.Error("[GameManager] 플레이어 생성 실패");
             return;
         }
 
@@ -124,18 +124,18 @@ public class GameManager : MonoBehaviour
         var weaponPrefab = ResourceManager.Instance.LoadWeapon(weaponData.weaponName);
         if (weaponPrefab == null)
         {
-            DLog.E($"[GameManager] 무기 프리펩을 찾을 수 없음: {weaponData.weaponName}");
+            DLog.Error($"[GameManager] 무기 프리펩을 찾을 수 없음: {weaponData.weaponName}");
             return;
         }
 
         var weapon = Instantiate(weaponPrefab, player.transform);
-        Debug.Log($"[GameManager] 무기 인스턴스화: {weaponData.weaponName}");
+        DLog.Info($"[GameManager] 무기 인스턴스화: {weaponData.weaponName}");
 
         // 무기 장착
         player.EquipWeapon(weapon);
 
         currentState = GameState.Playing;
-        DLog.I("[GameManager] 게임 시작");
+        DLog.Info("[GameManager] 게임 시작");
 
         // 하위 매니저에 게임 시작 브로드캐스트 (RoomManager.OnGameStart()에서 StartRoom() 호출)
         foreach (var mgr in subManagers)
@@ -150,7 +150,7 @@ public class GameManager : MonoBehaviour
         if (currentState != GameState.Playing) return;
 
         currentState = GameState.Reward;
-        DLog.I("[GameManager] 방 클리어 → 보상 단계");
+        DLog.Info("[GameManager] 방 클리어 → 보상 단계");
 
         // 하위 매니저에 클리어 브로드캐스트
         foreach (var mgr in subManagers)
@@ -169,7 +169,7 @@ public class GameManager : MonoBehaviour
         if (currentState != GameState.Reward) return;
 
         currentState = GameState.Playing;
-        DLog.I("[GameManager] 스킬 선택 완료 → 다음 방 진행");
+        DLog.Info("[GameManager] 스킬 선택 완료 → 다음 방 진행");
 
         // 하위 매니저에 다음 라운드 브로드캐스트
         foreach (var mgr in subManagers)
@@ -186,7 +186,7 @@ public class GameManager : MonoBehaviour
     public void OnPlayerDead()
     {
         currentState = GameState.GameOver;
-        DLog.I("[GameManager] 게임 오버");
+        DLog.Info("[GameManager] 게임 오버");
     }
 
     // ── 플레이어 관리 (PlayerManager로 위임) ──────

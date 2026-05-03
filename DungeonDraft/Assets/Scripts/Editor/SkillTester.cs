@@ -9,7 +9,7 @@ public class SkillTester : MonoBehaviour
     {
         if (skillComponent == null)
         {
-            Debug.LogWarning("[SkillTester] SkillComponent 없음");
+            DLog.Warning("[SkillTester] SkillComponent 없음");
             return;
         }
 
@@ -17,7 +17,7 @@ public class SkillTester : MonoBehaviour
         {
             if (asset?.data == null) continue;
             bool result = skillComponent.TryAddSkill(asset.data);
-            Debug.Log($"[SkillTester] {asset.data.skillName} 추가 {(result ? "성공" : "실패")}");
+            DLog.Info($"[SkillTester] {asset.data.skillName} 추가 {(result ? "성공" : "실패")}");
         }
     }
 }

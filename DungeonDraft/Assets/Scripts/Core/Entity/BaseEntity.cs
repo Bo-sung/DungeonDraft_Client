@@ -66,7 +66,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
         {
             characterAnimator = GetComponentInChildren<ICharacterAnimator>();
             if (characterAnimator == null)
-                DLog.W($"[BaseEntity] {gameObject.name} ICharacterAnimator 없음");
+                DLog.Warning($"[BaseEntity] {gameObject.name} ICharacterAnimator 없음");
         }
     }
 
@@ -76,7 +76,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
     {
         if (statData == null)
         {
-            DLog.W($"[BaseEntity] {gameObject.name} statData 없음");
+            DLog.Warning($"[BaseEntity] {gameObject.name} statData 없음");
             return;
         }
 
@@ -120,7 +120,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
 
         OnWeaponEquipped(weapon);
 
-        Debug.Log($"[BaseEntity] {gameObject.name} 무기 장착 / " +
+        DLog.Info($"[BaseEntity] {gameObject.name} 무기 장착 / " +
                   $"{weapon.Data.weaponName} / 스킬슬롯:{skillSlot}");
     }
 
@@ -155,7 +155,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
     public void SetController(IController controller)
     {
         this.controller = controller;
-        Debug.Log($"[BaseEntity] {gameObject.name} SetController called: {(controller != null ? "Success" : "FAILED - controller is null")}");
+        DLog.Info($"[BaseEntity] {gameObject.name} SetController called: {(controller != null ? "Success" : "FAILED - controller is null")}");
     }
 
     // ── Update ────────────────────────────────
@@ -174,7 +174,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
 
         if (controller == null)
         {
-            DLog.W($"[BaseEntity] {gameObject.name} - Controller is null in FixedUpdate!");
+            DLog.Warning($"[BaseEntity] {gameObject.name} - Controller is null in FixedUpdate!");
             return;
         }
 
@@ -310,7 +310,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
         float finalDamage = damage * (1f - reductionRate);
 
         currentHp -= finalDamage;
-        Debug.Log($"[{gameObject.name}] 피격 / 입력:{damage:F1} " +
+        DLog.Info($"[{gameObject.name}] 피격 / 입력:{damage:F1} " +
                   $"감소율:{reductionRate:P0} 최종:{finalDamage:F1} " +
                   $"남은HP:{currentHp:F1}");
 
@@ -326,7 +326,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
         rb.linearVelocity = Vector3.zero;
         characterAnimator?.TriggerDeath();
         onDeath?.Invoke();
-        Debug.Log($"[{gameObject.name}] 사망");
+        DLog.Info($"[{gameObject.name}] 사망");
     }
 
     // ── 자원 소모 ─────────────────────────────

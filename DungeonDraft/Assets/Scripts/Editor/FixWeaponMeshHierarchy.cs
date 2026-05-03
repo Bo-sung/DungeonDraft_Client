@@ -26,7 +26,7 @@ public class FixWeaponMeshHierarchy
         {
             FixHierarchy(prefabInstance);
             PrefabUtility.SaveAsPrefabAsset(prefabInstance, assetPath);
-            Debug.Log($"[FixWeaponMeshHierarchy] ✅ {selectedGO.name} 계층 구조 수정 완료!");
+            DLog.Info($"[FixWeaponMeshHierarchy] ✅ {selectedGO.name} 계층 구조 수정 완료!");
         }
         finally
         {
@@ -42,7 +42,7 @@ public class FixWeaponMeshHierarchy
 
         if (swordBone == null || shieldBone == null)
         {
-            DLog.E("[FixWeaponMeshHierarchy] Sword 또는 Shield 뼈를 찾을 수 없음");
+            DLog.Error("[FixWeaponMeshHierarchy] Sword 또는 Shield 뼈를 찾을 수 없음");
             return;
         }
 
@@ -56,11 +56,11 @@ public class FixWeaponMeshHierarchy
             swordMesh.transform.SetParent(swordBone.transform);
             swordMesh.transform.localPosition = Vector3.zero;
             swordMesh.transform.localRotation = Quaternion.identity;
-            Debug.Log("[FixWeaponMeshHierarchy] ✓ SwordMesh를 Sword 뼈의 자식으로 옮김");
+            DLog.Info("[FixWeaponMeshHierarchy] ✓ SwordMesh를 Sword 뼈의 자식으로 옮김");
         }
         else
         {
-            DLog.W("[FixWeaponMeshHierarchy] SwordMesh를 찾을 수 없음");
+            DLog.Warning("[FixWeaponMeshHierarchy] SwordMesh를 찾을 수 없음");
         }
 
         // ShieldMesh를 Shield 뼈의 자식으로 옮기기
@@ -69,11 +69,11 @@ public class FixWeaponMeshHierarchy
             shieldMesh.transform.SetParent(shieldBone.transform);
             shieldMesh.transform.localPosition = Vector3.zero;
             shieldMesh.transform.localRotation = Quaternion.identity;
-            Debug.Log("[FixWeaponMeshHierarchy] ✓ ShieldMesh를 Shield 뼈의 자식으로 옮김");
+            DLog.Info("[FixWeaponMeshHierarchy] ✓ ShieldMesh를 Shield 뼈의 자식으로 옮김");
         }
         else
         {
-            DLog.W("[FixWeaponMeshHierarchy] ShieldMesh를 찾을 수 없음");
+            DLog.Warning("[FixWeaponMeshHierarchy] ShieldMesh를 찾을 수 없음");
         }
     }
 

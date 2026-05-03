@@ -12,7 +12,7 @@ public class SetupMixamoAnimation
     [MenuItem("DungeonDraft/Setup/Setup Mixamo Animation Complete")]
     public static void SetupComplete()
     {
-        Debug.Log("[SetupMixamoAnimation] Mixamo 애니메이션 완전 설정 시작...");
+        DLog.Info("[SetupMixamoAnimation] Mixamo 애니메이션 완전 설정 시작...");
 
         // 1. X Bot에서 Avatar 추출
         CreateAvatarFromXBot();
@@ -20,19 +20,19 @@ public class SetupMixamoAnimation
         // 2. Weapon Prefab에 Avatar 할당
         SetupWeaponWithAvatar();
 
-        Debug.Log("[SetupMixamoAnimation] ✅ Mixamo 애니메이션 설정 완료!");
+        DLog.Info("[SetupMixamoAnimation] ✅ Mixamo 애니메이션 설정 완료!");
         AssetDatabase.Refresh();
     }
 
     private static void CreateAvatarFromXBot()
     {
-        Debug.Log("[SetupMixamoAnimation] X Bot에서 Avatar 추출 중...");
+        DLog.Info("[SetupMixamoAnimation] X Bot에서 Avatar 추출 중...");
 
         // X Bot FBX 로드
         var xbotModel = AssetDatabase.LoadAssetAtPath<GameObject>(XBOT_PATH);
         if (xbotModel == null)
         {
-            DLog.E("[SetupMixamoAnimation] X Bot.fbx를 찾을 수 없음");
+            DLog.Error("[SetupMixamoAnimation] X Bot.fbx를 찾을 수 없음");
             return;
         }
 
@@ -51,7 +51,7 @@ public class SetupMixamoAnimation
 
         if (xbotAvatar == null)
         {
-            DLog.W("[SetupMixamoAnimation] X Bot의 Avatar를 찾을 수 없음. 새로 생성합니다.");
+            DLog.Warning("[SetupMixamoAnimation] X Bot의 Avatar를 찾을 수 없음. 새로 생성합니다.");
             // 수동으로 생성해야 할 수 있음
             return;
         }
@@ -75,17 +75,17 @@ public class SetupMixamoAnimation
         AssetDatabase.MoveAsset(tempPath, AVATAR_OUTPUT_PATH);
         AssetDatabase.SaveAssets();
 
-        Debug.Log("[SetupMixamoAnimation] ✓ Avatar 생성 완료");
+        DLog.Info("[SetupMixamoAnimation] ✓ Avatar 생성 완료");
     }
 
     private static void SetupWeaponWithAvatar()
     {
-        Debug.Log("[SetupMixamoAnimation] Weapon Prefab 설정 중...");
+        DLog.Info("[SetupMixamoAnimation] Weapon Prefab 설정 중...");
 
         var weaponPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Weapons/SwordShield.prefab");
         if (weaponPrefab == null)
         {
-            DLog.E("[SetupMixamoAnimation] SwordShield.prefab을 찾을 수 없음");
+            DLog.Error("[SetupMixamoAnimation] SwordShield.prefab을 찾을 수 없음");
             return;
         }
 
@@ -106,11 +106,11 @@ public class SetupMixamoAnimation
             if (avatar != null)
             {
                 animator.avatar = avatar;
-                Debug.Log("[SetupMixamoAnimation] ✓ Avatar 할당됨");
+                DLog.Info("[SetupMixamoAnimation] ✓ Avatar 할당됨");
             }
             else
             {
-                DLog.W("[SetupMixamoAnimation] Avatar를 할당할 수 없음");
+                DLog.Warning("[SetupMixamoAnimation] Avatar를 할당할 수 없음");
             }
 
             // Controller 할당
@@ -119,7 +119,7 @@ public class SetupMixamoAnimation
             {
                 animator.runtimeAnimatorController = controller;
                 animator.applyRootMotion = false;
-                Debug.Log("[SetupMixamoAnimation] ✓ Controller 할당됨");
+                DLog.Info("[SetupMixamoAnimation] ✓ Controller 할당됨");
             }
 
             // SwordShieldAnimator 제거 (더 이상 필요 없음)
@@ -127,7 +127,7 @@ public class SetupMixamoAnimation
             if (oldAnimator != null)
             {
                 Object.DestroyImmediate(oldAnimator);
-                Debug.Log("[SetupMixamoAnimation] ✓ SwordShieldAnimator 제거 (Animator 기반으로 전환)");
+                DLog.Info("[SetupMixamoAnimation] ✓ SwordShieldAnimator 제거 (Animator 기반으로 전환)");
             }
 
             // WeaponAnimator만 유지 (트리거 전달용)
@@ -137,7 +137,7 @@ public class SetupMixamoAnimation
             }
 
             PrefabUtility.SaveAsPrefabAsset(prefabInstance, "Assets/Resources/Weapons/SwordShield.prefab");
-            Debug.Log("[SetupMixamoAnimation] ✓ Prefab 저장됨");
+            DLog.Info("[SetupMixamoAnimation] ✓ Prefab 저장됨");
         }
         finally
         {

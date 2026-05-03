@@ -31,17 +31,17 @@ public class SwordShieldAnimator : WeaponAnimator
         if (swordBone != null)
             swordIdleRot = swordBone.localRotation;
         else
-            Debug.LogError("[SwordShieldAnimator] Sword Bone 미연결!");
+            DLog.Error("[SwordShieldAnimator] Sword Bone 미연결!");
 
         if (shieldBone != null)
             shieldIdleRot = shieldBone.localRotation;
         else
-            Debug.LogError("[SwordShieldAnimator] Shield Bone 미연결!");
+            DLog.Error("[SwordShieldAnimator] Shield Bone 미연결!");
     }
 
     public override void TriggerAttackPrimary()
     {
-        Debug.Log("[SwordShieldAnimator] Primary Attack 시작");
+        DLog.Info("[SwordShieldAnimator] Primary Attack 시작");
         base.TriggerAttackPrimary();
         StopCurrentAttack();
         currentAttackCoroutine = StartCoroutine(PlayPrimaryAttack());
@@ -56,8 +56,8 @@ public class SwordShieldAnimator : WeaponAnimator
 
     private IEnumerator PlayPrimaryAttack()
     {
-        Debug.Log("[SwordShieldAnimator] PlayPrimaryAttack 코루틴 시작");
-        Debug.Log($"[SwordShieldAnimator] swordBone: {swordBone}, idle rot: {swordIdleRot}");
+        DLog.Info("[SwordShieldAnimator] PlayPrimaryAttack 코루틴 시작");
+        DLog.Info($"[SwordShieldAnimator] swordBone: {swordBone}, idle rot: {swordIdleRot}");
 
         // 우상단에서 좌하단으로 휘두르기
         Quaternion startRot = swordIdleRot;
@@ -69,7 +69,7 @@ public class SwordShieldAnimator : WeaponAnimator
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / primaryAttackDuration);
 
-            Debug.Log($"[SwordShieldAnimator] 회전 중: t={t}, rot={swordBone.localRotation}");
+            DLog.Info($"[SwordShieldAnimator] 회전 중: t={t}, rot={swordBone.localRotation}");
             swordBone.localRotation = Quaternion.Lerp(startRot, endRot, t);
             yield return null;
         }

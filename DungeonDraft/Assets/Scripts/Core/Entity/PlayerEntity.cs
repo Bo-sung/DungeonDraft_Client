@@ -13,7 +13,7 @@ public class PlayerEntity : BaseEntity
         base.Awake();
         var controller = GetComponent<IController>();
         if (controller == null)
-            Debug.LogError($"[PlayerEntity] {gameObject.name} - PlayerController not found! Player will not respond to input.");
+            DLog.Error($"[PlayerEntity] {gameObject.name} - PlayerController not found! Player will not respond to input.");
         SetController(controller);
     }
 
@@ -23,7 +23,7 @@ public class PlayerEntity : BaseEntity
     {
         if (input != Vector2.zero)
         {
-            //Debug.Log($"[PlayerEntity] 입력: {input}, MoveSpeed: {MoveSpeed}, 위치: {transform.position}");
+            //DLog.Info($"[PlayerEntity] 입력: {input}, MoveSpeed: {MoveSpeed}, 위치: {transform.position}");
         }
 
         Vector3 velocity = new Vector3(input.x, 0f, input.y) * MoveSpeed;
@@ -56,13 +56,13 @@ public class PlayerEntity : BaseEntity
         weaponSlots[currentWeaponIndex].gameObject.SetActive(true);
         EquipWeapon(weaponSlots[currentWeaponIndex]);
 
-        Debug.Log($"[PlayerEntity] 무기 교체 → {currentWeapon.Data.weaponName}");
+        DLog.Info($"[PlayerEntity] 무기 교체 → {currentWeapon.Data.weaponName}");
     }
 
     protected override void Die()
     {
         base.Die();
-        Debug.Log("[PlayerEntity] 플레이어 사망");
+        DLog.Info("[PlayerEntity] 플레이어 사망");
         // 추후 게임오버 처리 연결
     }
 }

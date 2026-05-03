@@ -91,7 +91,7 @@ public abstract class RangeWeaponBase : WeaponBase
 
         if (projectile == null)
         {
-            Debug.LogError("[RangeWeaponBase] Failed to get ArrowProjectile from pool!");
+            DLog.Error("[RangeWeaponBase] Failed to get ArrowProjectile from pool!");
             return;
         }
 

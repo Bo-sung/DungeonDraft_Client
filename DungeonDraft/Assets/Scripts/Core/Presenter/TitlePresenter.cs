@@ -18,7 +18,7 @@ public class TitlePresenter : UITitle.IPresenter
         var weaponTable = resourceManager.Table.GetWeaponTable();
         if (weaponTable == null)
         {
-            Debug.LogError("[TitlePresenter] WeaponTable을 찾을 수 없음");
+            DLog.Error("[TitlePresenter] WeaponTable을 찾을 수 없음");
             return;
         }
 

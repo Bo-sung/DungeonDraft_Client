@@ -14,13 +14,13 @@ public static class SkillExecutorFactory
         if (executors.TryGetValue(executorType, out var executor))
             return executor;
 
-        Debug.LogWarning($"[SkillExecutorFactory] {executorType} 없음");
+        DLog.Warning($"[SkillExecutorFactory] {executorType} 없음");
         return null;
     }
 
     public static void Register(string executorType, SkillExecutor executor)
     {
         executors[executorType] = executor;
-        Debug.Log($"[SkillExecutorFactory] {executorType} 등록");
+        DLog.Info($"[SkillExecutorFactory] {executorType} 등록");
     }
 }

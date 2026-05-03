@@ -17,16 +17,16 @@ public class TableManager
 
     public TableManager()
     {
-        Debug.Log("[TableManager] 인스턴스 생성");
+        DLog.Info("[TableManager] 인스턴스 생성");
     }
 
     private T LoadTable<T>(string path) where T : ScriptableObject
     {
         var table = Resources.Load<T>(path);
         if (table != null)
-            DLog.I($"[TableManager] ✓ {typeof(T).Name} 로드 완료");
+            DLog.Info($"[TableManager] ✓ {typeof(T).Name} 로드 완료");
         else
-            DLog.W($"[TableManager] ✗ {typeof(T).Name} 로드 실패");
+            DLog.Warning($"[TableManager] ✗ {typeof(T).Name} 로드 실패");
         return table;
     }
 
@@ -36,12 +36,12 @@ public class TableManager
 
         if (table != null)
         {
-            DLog.I($"[TableManager] ✓ {typeof(T).Name} 로드 완료");
+            DLog.Info($"[TableManager] ✓ {typeof(T).Name} 로드 완료");
             return true;
         }
         else
         {
-            DLog.W($"[TableManager] ✗ {typeof(T).Name} 로드 실패");
+            DLog.Warning($"[TableManager] ✗ {typeof(T).Name} 로드 실패");
             return false;
         }
     }
@@ -49,21 +49,21 @@ public class TableManager
     /// <summary>모든 테이블 로드</summary>
     public void Initialize()
     {
-        DLog.I("[TableManager] 테이블 초기화 중...");
+        DLog.Info("[TableManager] 테이블 초기화 중...");
 
         if (!TryLoadTable(GameConstants.PATH_WEAPON_TABLE, out weaponTable))
-            DLog.E("[TableManager] 무기 테이블 로드 실패");
+            DLog.Error("[TableManager] 무기 테이블 로드 실패");
 
         if (!TryLoadTable(GameConstants.PATH_SKILL_TABLE, out skillTable))
-            DLog.E("[TableManager] 스킬 테이블 로드 실패");
+            DLog.Error("[TableManager] 스킬 테이블 로드 실패");
 
         if (!TryLoadTable(GameConstants.PATH_ENTITY_STATS_TABLE, out entityStatsTable))
-            DLog.E("[TableManager] 엔티티 스탯 테이블 로드 실패");
+            DLog.Error("[TableManager] 엔티티 스탯 테이블 로드 실패");
 
         if (!TryLoadTable(GameConstants.PATH_ENEMY_TABLE, out enemyTable))
-            DLog.E("[TableManager] 적 테이블 로드 실패");
+            DLog.Error("[TableManager] 적 테이블 로드 실패");
 
-        DLog.I("[TableManager] 테이블 초기화 완료");
+        DLog.Info("[TableManager] 테이블 초기화 완료");
     }
 
     // ── 테이블 조회 ────

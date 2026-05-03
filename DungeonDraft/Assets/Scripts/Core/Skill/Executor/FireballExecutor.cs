@@ -26,7 +26,7 @@ public class FireballExecutor : InstantExecutor
 
         if (projectile == null)
         {
-            Debug.LogError("[FireballExecutor] Failed to get SkillProjectile from pool!");
+            DLog.Error("[FireballExecutor] Failed to get SkillProjectile from pool!");
             return;
         }
 

@@ -39,7 +39,7 @@ public class SkillComponent : MonoBehaviour
         {
             if (existing.IsMaxTier)
             {
-                Debug.Log($"[SkillComponent] {data.skillName} 티어 최대");
+                DLog.Info($"[SkillComponent] {data.skillName} 티어 최대");
                 return false;
             }
 
@@ -58,14 +58,14 @@ public class SkillComponent : MonoBehaviour
                 executor?.Apply(ctx, data, existing.CurrentTier);
             }
 
-            Debug.Log($"[SkillComponent] {data.skillName} 티어 업 → {existing.CurrentTier}");
+            DLog.Info($"[SkillComponent] {data.skillName} 티어 업 → {existing.CurrentTier}");
             return true;
         }
 
         // 슬롯 가득 참
         if (slots.Count >= owner.SkillSlot)
         {
-            Debug.Log($"[SkillComponent] 슬롯 가득 참");
+            DLog.Info($"[SkillComponent] 슬롯 가득 참");
             return false;
         }
 
@@ -80,7 +80,7 @@ public class SkillComponent : MonoBehaviour
             executor?.Apply(ctx, data, slot.CurrentTier);
         }
 
-        Debug.Log($"[SkillComponent] {data.skillName} 추가 / 슬롯:{slots.Count}/{owner.SkillSlot}");
+        DLog.Info($"[SkillComponent] {data.skillName} 추가 / 슬롯:{slots.Count}/{owner.SkillSlot}");
         return true;
     }
 
@@ -106,7 +106,7 @@ public class SkillComponent : MonoBehaviour
             newExec?.Apply(ctx, newData, newSlot.CurrentTier);
         }
 
-        Debug.Log($"[SkillComponent] 슬롯{slotIndex} 교체 / {old.Data.skillName} → {newData.skillName}");
+        DLog.Info($"[SkillComponent] 슬롯{slotIndex} 교체 / {old.Data.skillName} → {newData.skillName}");
         return true;
     }
 
@@ -123,14 +123,14 @@ public class SkillComponent : MonoBehaviour
         // 쿨타임 체크
         if (!slot.IsReady)
         {
-            Debug.Log($"[SkillComponent] {slot.Data.skillName} 쿨타임 중 / {slot.CooldownRemaining:F1}초");
+            DLog.Info($"[SkillComponent] {slot.Data.skillName} 쿨타임 중 / {slot.CooldownRemaining:F1}초");
             return;
         }
 
         // 마나 체크 (지속형은 누를 때 1회만)
         if (!owner.ConsumeMana(slot.Data.manaCost))
         {
-            Debug.Log($"[SkillComponent] {slot.Data.skillName} 마나 부족");
+            DLog.Info($"[SkillComponent] {slot.Data.skillName} 마나 부족");
             return;
         }
 

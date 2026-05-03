@@ -93,6 +93,6 @@ public class UIWeaponInfoPanelSetup
         Object.DestroyImmediate(root);
 
         AssetDatabase.Refresh();
-        Debug.Log($"✓ Created UIElement_weaponInfoPanel prefab at {prefabPath}");
+        DLog.Info($"✓ Created UIElement_weaponInfoPanel prefab at {prefabPath}");
     }
 }

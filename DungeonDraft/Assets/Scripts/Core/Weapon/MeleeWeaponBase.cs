@@ -1,22 +1,22 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public abstract class MeleeWeaponBase : WeaponBase
 {
     protected LayerMask targetLayer;
 
-    // 공격 상태
+    // 怨듦꺽 ?곹깭
     protected bool isPrimaryAttacking;
     protected bool isSecondaryAttacking;
     protected float primaryAttackTimer;
     protected float secondaryAttackTimer;
-    protected Vector3 primaryAttackDirection;  // 공격 시작 시 저장
-    protected Vector3 secondaryAttackDirection;  // 공격2 시작 시 저장
+    protected Vector3 primaryAttackDirection;  // 怨듦꺽 ?쒖옉 ?????
+    protected Vector3 secondaryAttackDirection;  // 怨듦꺽2 ?쒖옉 ?????
 
-    // 공격2 중 이동/방향 가능 여부 (무기별 설정)
+    // 怨듦꺽2 以??대룞/諛⑺뼢 媛???щ? (臾닿린蹂??ㅼ젙)
     protected bool canMoveWhileSecondaryAttacking = false;
     protected bool canRotateWhileSecondaryAttacking = false;
 
-    // 대시 상태
+    // ????곹깭
     protected bool isDashing;
     protected float dashTimer;
     protected Vector3 dashDirection;
@@ -25,7 +25,7 @@ public abstract class MeleeWeaponBase : WeaponBase
     protected IAttackEffect attackEffect;
     protected IAttackAuthority attackAuthority;
 
-    // Gizmo 시각화용
+    // Gizmo ?쒓컖?붿슜
     private Vector3 lastAttackOrigin;
     private Vector3 lastAttackForward;
     private float lastAttackRadius;
@@ -34,11 +34,11 @@ public abstract class MeleeWeaponBase : WeaponBase
     protected override void OnInitialize()
     {
         ownerRb = owner.GetComponent<Rigidbody>();
-        // 소유자의 팀에 따라 타겟 레이어 자동 설정
+        // ?뚯쑀?먯쓽 ????곕씪 ?寃??덉씠???먮룞 ?ㅼ젙
         targetLayer = GameConstants.GetTargetLayerForOwner(owner.gameObject.layer);
         attackEffect = GetComponentInChildren<IAttackEffect>();
 
-        // 공격 판정 담당자 초기화 (리슨 서버 구조)
+        // 怨듦꺽 ?먯젙 ?대떦??珥덇린??(由ъ뒯 ?쒕쾭 援ъ“)
         attackAuthority = GetComponent<IAttackAuthority>();
         if (attackAuthority == null)
             attackAuthority = gameObject.AddComponent<ListenServerAttackAuthority>();
@@ -49,14 +49,14 @@ public abstract class MeleeWeaponBase : WeaponBase
         if (isDashing)
             UpdateDash();
 
-        // 공격 타이머 갱신
+        // 怨듦꺽 ??대㉧ 媛깆떊
         if (isPrimaryAttacking)
         {
             primaryAttackTimer -= Time.fixedDeltaTime;
             if (primaryAttackTimer <= 0f)
             {
                 isPrimaryAttacking = false;
-                Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Primary Attack End - Ready for next");
+                DLog.Combat($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Primary Attack End - Ready for next");
                 weaponAnimator?.PlayIdle();
             }
         }
@@ -67,13 +67,13 @@ public abstract class MeleeWeaponBase : WeaponBase
             if (secondaryAttackTimer <= 0f)
             {
                 isSecondaryAttacking = false;
-                Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Secondary Attack End - Ready for next");
+                DLog.Combat($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Secondary Attack End - Ready for next");
                 weaponAnimator?.PlayIdle();
             }
         }
     }
 
-    // ── 공격 상태 관리 ─────────────────────────
+    // ?? 怨듦꺽 ?곹깭 愿由??????????????????????????
 
     public override bool IsPrimaryAttacking => isPrimaryAttacking;
     public override bool IsSecondaryAttacking => isSecondaryAttacking;
@@ -86,8 +86,8 @@ public abstract class MeleeWeaponBase : WeaponBase
     {
         isPrimaryAttacking = true;
         primaryAttackTimer = duration;
-        primaryAttackDirection = transform.forward;  // weapon 자신의 forward 사용 (owner가 회전하지 않으므로)
-        Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Primary Attack Start (duration: {duration})");
+        primaryAttackDirection = transform.forward;  // weapon ?먯떊??forward ?ъ슜 (owner媛 ?뚯쟾?섏? ?딆쑝誘濡?
+        DLog.Combat($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Primary Attack Start (duration: {duration})");
     }
 
     protected void StartSecondaryAttack(float duration)
@@ -95,19 +95,19 @@ public abstract class MeleeWeaponBase : WeaponBase
         isSecondaryAttacking = true;
         secondaryAttackTimer = duration;
         secondaryAttackDirection = transform.forward;
-        Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Secondary Attack Start (duration: {duration})");
+        DLog.Combat($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Secondary Attack Start (duration: {duration})");
     }
 
-    // ── 근접 공격 판정 ─────────────────────────
+    // ?? 洹쇱젒 怨듦꺽 ?먯젙 ?????????????????????????
 
     protected void ExecuteMeleeAttack(float damage, float radius, float angle, float duration)
     {
         Vector3 origin = owner.transform.position;
-        Vector3 forward = primaryAttackDirection;  // 공격 시작 시 저장한 방향 사용
+        Vector3 forward = primaryAttackDirection;  // 怨듦꺽 ?쒖옉 ????ν븳 諛⑺뼢 ?ъ슜
 
-        Debug.Log($"[MeleeWeapon] ExecuteMeleeAttack - forward: {forward}, angle: {Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg}°");
+        DLog.Combat($"[MeleeWeapon] ExecuteMeleeAttack - forward: {forward}, angle: {Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg}째");
 
-        // 공격 판정을 attackAuthority에 위임 (리슨 서버 구조)
+        // 怨듦꺽 ?먯젙??attackAuthority???꾩엫 (由ъ뒯 ?쒕쾭 援ъ“)
         var request = new AttackRequest
         {
             origin = origin,
@@ -120,14 +120,14 @@ public abstract class MeleeWeaponBase : WeaponBase
         };
         attackAuthority.RequestAttack(request);
 
-        // Gizmo용 저장
+        // Gizmo?????
         lastAttackOrigin = origin;
         lastAttackForward = forward;
         lastAttackRadius = radius;
         lastAttackAngle = angle;
     }
 
-    // ── 대시 공통 ─────────────────────────────
+    // ?? ???怨듯넻 ?????????????????????????????
 
     protected void StartDash(Vector2 direction)
     {
@@ -156,7 +156,7 @@ public abstract class MeleeWeaponBase : WeaponBase
     {
         if (!Application.isPlaying)
         {
-            // 에디터: 현재 데이터로 시각화
+            // ?먮뵒?? ?꾩옱 ?곗씠?곕줈 ?쒓컖??
             if (data != null)
             {
                 Vector3 origin = transform.position;
@@ -166,7 +166,7 @@ public abstract class MeleeWeaponBase : WeaponBase
         }
         else if (isPrimaryAttacking)
         {
-            // 런타임: 공격 중일 때 저장된 방향으로 시각화
+            // ?고??? 怨듦꺽 以묒씪 ????λ맂 諛⑺뼢?쇰줈 ?쒓컖??
             DrawAttackGizmos(lastAttackOrigin, primaryAttackDirection, lastAttackRadius, lastAttackAngle, Color.red);
         }
     }
@@ -175,18 +175,18 @@ public abstract class MeleeWeaponBase : WeaponBase
     {
         if (Application.isPlaying && !isPrimaryAttacking)
         {
-            // 런타임: 공격 중이 아닐 때만 마지막 공격 범위 시각화
+            // ?고??? 怨듦꺽 以묒씠 ?꾨땺 ?뚮쭔 留덉?留?怨듦꺽 踰붿쐞 ?쒓컖??
             DrawAttackGizmos(lastAttackOrigin, lastAttackForward, lastAttackRadius, lastAttackAngle, Color.red);
         }
     }
 
     private void DrawAttackGizmos(Vector3 origin, Vector3 forward, float radius, float angle, Color color)
     {
-        // 구 (피격 범위)
+        // 援?(?쇨꺽 踰붿쐞)
         Gizmos.color = new Color(color.r, color.g, color.b, 0.2f);
         Gizmos.DrawWireSphere(origin, radius);
 
-        // 부채꼴 (각도 범위)
+        // 遺梨꾧섦 (媛곷룄 踰붿쐞)
         Gizmos.color = color;
         int segments = 12;
         for (int i = 0; i <= segments; i++)
@@ -207,27 +207,28 @@ public abstract class MeleeWeaponBase : WeaponBase
             }
         }
 
-        // 끝점 (좌측)
+        // ?앹젏 (醫뚯륫)
         Vector3 leftDir = Quaternion.AngleAxis(-angle * 0.5f, Vector3.up) * forward;
         Vector3 leftPoint = origin + leftDir * radius;
         Gizmos.DrawLine(origin, leftPoint);
     }
 
-    // ── 대시 ──────────────────────────────────
+    // ?? ?????????????????????????????????????
 
     public override void Dash(Vector2 direction)
     {
-        // 대시 시 진행 중인 공격 취소
+        // ?????吏꾪뻾 以묒씤 怨듦꺽 痍⑥냼
         if (isPrimaryAttacking || isSecondaryAttacking)
         {
             isPrimaryAttacking = false;
             isSecondaryAttacking = false;
             primaryAttackTimer = 0f;
             secondaryAttackTimer = 0f;
-            Debug.Log($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Dash used - Attack cancelled");
+            DLog.Info($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Dash used - Attack cancelled");
             weaponAnimator?.PlayIdle();
         }
 
         StartDash(direction);
     }
 }
+

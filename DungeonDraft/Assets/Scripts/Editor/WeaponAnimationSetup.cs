@@ -13,7 +13,7 @@ public class WeaponAnimationSetup
     [MenuItem("DungeonDraft/Setup/Setup SwordShield Animations")]
     public static void SetupSwordShieldAnimations()
     {
-        Debug.Log("[WeaponAnimationSetup] 검방패 애니메이션 설정 시작...");
+        DLog.Info("[WeaponAnimationSetup] 검방패 애니메이션 설정 시작...");
 
         // 0. Resources 폴더 생성
         EnsureResourcesFolderExists();
@@ -24,7 +24,7 @@ public class WeaponAnimationSetup
         // 2. Animator Controller 생성
         CreateAnimatorController();
 
-        Debug.Log("[WeaponAnimationSetup] ✅ 설정 완료!");
+        DLog.Info("[WeaponAnimationSetup] ✅ 설정 완료!");
         AssetDatabase.Refresh();
     }
 
@@ -34,13 +34,13 @@ public class WeaponAnimationSetup
         if (!Directory.Exists(resourcesPath))
         {
             Directory.CreateDirectory(resourcesPath);
-            Debug.Log("[WeaponAnimationSetup] ✓ Resources 폴더 생성됨");
+            DLog.Info("[WeaponAnimationSetup] ✓ Resources 폴더 생성됨");
         }
     }
 
     private static void SetupFBXImportSettings()
     {
-        Debug.Log("[WeaponAnimationSetup] FBX 임포트 설정 중...");
+        DLog.Info("[WeaponAnimationSetup] FBX 임포트 설정 중...");
 
         string[] fbxFiles = Directory.GetFiles(SWORD_SHIELD_ANIM_PATH, "*.fbx");
 
@@ -61,12 +61,12 @@ public class WeaponAnimationSetup
             importer.SaveAndReimport();
         }
 
-        Debug.Log("[WeaponAnimationSetup] ✓ FBX 임포트 설정 완료");
+        DLog.Info("[WeaponAnimationSetup] ✓ FBX 임포트 설정 완료");
     }
 
     private static void CreateAnimatorController()
     {
-        Debug.Log("[WeaponAnimationSetup] Animator Controller 생성 중...");
+        DLog.Info("[WeaponAnimationSetup] Animator Controller 생성 중...");
 
         // 기존 controller 삭제
         if (File.Exists(CONTROLLER_OUTPUT_PATH))
@@ -135,9 +135,9 @@ public class WeaponAnimationSetup
         EditorUtility.SetDirty(controller);
         AssetDatabase.SaveAssets();
 
-        Debug.Log("[WeaponAnimationSetup] ✓ Animator Controller 생성 완료");
-        Debug.Log($"[WeaponAnimationSetup] Controller 경로: {CONTROLLER_OUTPUT_PATH}");
-        Debug.Log($"[WeaponAnimationSetup] 리소스 경로: {CONTROLLER_RESOURCE_PATH}");
+        DLog.Info("[WeaponAnimationSetup] ✓ Animator Controller 생성 완료");
+        DLog.Info($"[WeaponAnimationSetup] Controller 경로: {CONTROLLER_OUTPUT_PATH}");
+        DLog.Info($"[WeaponAnimationSetup] 리소스 경로: {CONTROLLER_RESOURCE_PATH}");
     }
 
     private static AnimationClip FindAnimationClip(string keyword)
@@ -150,7 +150,7 @@ public class WeaponAnimationSetup
             return AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
         }
 
-        Debug.LogWarning($"[WeaponAnimationSetup] '{keyword}' 애니메이션을 찾을 수 없음");
+        DLog.Warning($"[WeaponAnimationSetup] '{keyword}' 애니메이션을 찾을 수 없음");
         return null;
     }
 

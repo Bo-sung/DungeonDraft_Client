@@ -13,10 +13,10 @@ public abstract class UIElement_listView<TItem, TData> : UIElement_base
 
     public void SetItems(TData[] dataList)
     {
-        Debug.Log($"[UIElement_listView] SetItems called with {dataList?.Length ?? 0} items, itemPrefab={itemPrefab}");
+        DLog.Info($"[UIElement_listView] SetItems called with {dataList?.Length ?? 0} items, itemPrefab={itemPrefab}");
         if (itemPrefab == null)
         {
-            Debug.LogError($"[UIElement_listView] itemPrefab is null on {gameObject.name}!");
+            DLog.Error($"[UIElement_listView] itemPrefab is null on {gameObject.name}!");
             return;
         }
 
@@ -24,21 +24,21 @@ public abstract class UIElement_listView<TItem, TData> : UIElement_base
         foreach (var d in dataList)
         {
             var item = Instantiate(itemPrefab, transform);
-            Debug.Log($"[UIElement_listView] Created item: {item.gameObject.name}");
+            DLog.Info($"[UIElement_listView] Created item: {item.gameObject.name}");
             item.Bind(d);
             item.Initialize(null);
             item.onSelected += HandleItemSelected;
             items.Add(item);
         }
-        Debug.Log($"[UIElement_listView] SetItems completed with {items.Count} items");
+        DLog.Info($"[UIElement_listView] SetItems completed with {items.Count} items");
     }
 
     public void SelectFirst()
     {
-        Debug.Log($"[UIElement_listView] SelectFirst called, items.Count={items.Count}");
+        DLog.Info($"[UIElement_listView] SelectFirst called, items.Count={items.Count}");
         if (items.Count > 0)
         {
-            Debug.Log($"[UIElement_listView] Selecting first item: {items[0].Data}");
+            DLog.Info($"[UIElement_listView] Selecting first item: {items[0].Data}");
             HandleItemSelected(items[0].Data);
         }
     }
@@ -55,10 +55,10 @@ public abstract class UIElement_listView<TItem, TData> : UIElement_base
 
     private void HandleItemSelected(TData data)
     {
-        Debug.Log($"[UIElement_listView] HandleItemSelected called with data={data}");
+        DLog.Info($"[UIElement_listView] HandleItemSelected called with data={data}");
         foreach (var item in items)
             item.SetSelected(EqualityComparer<TData>.Default.Equals(item.Data, data));
-        Debug.Log($"[UIElement_listView] Invoking onItemSelected, callback={onItemSelected != null}");
+        DLog.Info($"[UIElement_listView] Invoking onItemSelected, callback={onItemSelected != null}");
         onItemSelected?.Invoke(data);
     }
 

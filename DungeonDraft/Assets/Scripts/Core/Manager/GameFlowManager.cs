@@ -32,7 +32,7 @@ public class GameFlowManager
 
     private GameFlowManager()
     {
-        Debug.Log("[GameFlowManager] 싱글톤 인스턴스 생성");
+        DLog.Info("[GameFlowManager] 싱글톤 인스턴스 생성");
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
@@ -44,14 +44,14 @@ public class GameFlowManager
         playerManager = gameManager?.GetComponent<PlayerManager>();
         roomManager = gameManager?.GetComponent<RoomManager>();
 
-        Debug.Log("[GameFlowManager] 초기화 완료");
+        DLog.Info("[GameFlowManager] 초기화 완료");
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         if (scene.name == "TestScene" && flowState == FlowState.Game)
         {
-            Debug.Log("[GameFlowManager] TestScene 로드 완료 → GameManager.StartGame() 호출");
+            DLog.Info("[GameFlowManager] TestScene 로드 완료 → GameManager.StartGame() 호출");
             gameManager?.StartGame(null);
         }
     }
@@ -70,7 +70,7 @@ public class GameFlowManager
     /// <summary>게임 - 방 클리어 (RoomManager에서 호출)</summary>
     public void OnGameRoomClear()
     {
-        Debug.Log("[GameFlowManager] 방 클리어 → 보상");
+        DLog.Info("[GameFlowManager] 방 클리어 → 보상");
         flowState = FlowState.Reward;
 
         gameManager?.OnRoomClear();
@@ -79,7 +79,7 @@ public class GameFlowManager
     /// <summary>게임 - 플레이어 사망</summary>
     public void OnGamePlayerDead()
     {
-        Debug.Log("[GameFlowManager] 플레이어 사망 → 게임 오버");
+        DLog.Info("[GameFlowManager] 플레이어 사망 → 게임 오버");
         flowState = FlowState.GameOver;
 
         gameManager?.OnPlayerDead();
@@ -91,7 +91,7 @@ public class GameFlowManager
     /// <summary>보상 - 스킬 선택 완료 (RewardSystem에서 호출)</summary>
     public void OnRewardSkillSelected()
     {
-        Debug.Log("[GameFlowManager] 스킬 선택 완료 → 다음 라운드");
+        DLog.Info("[GameFlowManager] 스킬 선택 완료 → 다음 라운드");
         flowState = FlowState.Game;
 
         gameManager?.OnSkillSelected();
@@ -103,7 +103,7 @@ public class GameFlowManager
     public void SetFlowState(FlowState state)
     {
         flowState = state;
-        Debug.Log($"[GameFlowManager] 흐름 상태 변경: {state}");
+        DLog.Info($"[GameFlowManager] 흐름 상태 변경: {state}");
     }
 
     // ── 상태 조회 ────

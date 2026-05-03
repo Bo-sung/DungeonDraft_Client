@@ -30,7 +30,7 @@ public class RoomManager : BaseSubGameManager
         enemyTable = ResourceManager.Instance.Table.GetEnemyTable();
         if (enemyTable == null)
         {
-            DLog.E("[RoomManager] EnemyTable을 로드할 수 없음");
+            DLog.Error("[RoomManager] EnemyTable을 로드할 수 없음");
         }
     }
 
@@ -45,28 +45,28 @@ public class RoomManager : BaseSubGameManager
     /// <summary>방 시작 - 미니언 스폰</summary>
     public void StartRoom()
     {
-        Debug.Log("[RoomManager] StartRoom() 호출됨");
+        DLog.Info("[RoomManager] StartRoom() 호출됨");
 
         if (minionPrefab == null)
         {
-            DLog.E("[RoomManager] ✗ minionPrefab이 설정되지 않음");
+            DLog.Error("[RoomManager] ✗ minionPrefab이 설정되지 않음");
             return;
         }
 
         if (spawnPositions == null || spawnPositions.Length == 0)
         {
-            DLog.E($"[RoomManager] ✗ spawnPositions이 설정되지 않음 (null: {spawnPositions == null}, length: {spawnPositions?.Length ?? 0})");
+            DLog.Error($"[RoomManager] ✗ spawnPositions이 설정되지 않음 (null: {spawnPositions == null}, length: {spawnPositions?.Length ?? 0})");
             return;
         }
 
         if (enemyTable == null)
         {
-            DLog.E("[RoomManager] ✗ enemyTable을 로드할 수 없음");
-            DLog.E("[RoomManager] ResourceManager.Instance.Table.GetEnemyTable() = null");
+            DLog.Error("[RoomManager] ✗ enemyTable을 로드할 수 없음");
+            DLog.Error("[RoomManager] ResourceManager.Instance.Table.GetEnemyTable() = null");
             return;
         }
 
-        Debug.Log($"[RoomManager] ✓ 모든 체크 통과 - {spawnPositions.Length}개 위치에서 미니언 스폰 시작");
+        DLog.Info($"[RoomManager] ✓ 모든 체크 통과 - {spawnPositions.Length}개 위치에서 미니언 스폰 시작");
 
         // 스폰 위치에서 미니언 생성 (Goblin으로 고정)
         foreach (var position in spawnPositions)
@@ -75,7 +75,7 @@ public class RoomManager : BaseSubGameManager
         }
 
         isRoomActive = true;
-        Debug.Log($"[RoomManager] ✓ 방 {currentRoomIndex} 시작 - {spawnPositions.Length}개 미니언 소환 완료");
+        DLog.Info($"[RoomManager] ✓ 방 {currentRoomIndex} 시작 - {spawnPositions.Length}개 미니언 소환 완료");
     }
 
     // ── 미니언 관리 ────────────────────────
@@ -86,7 +86,7 @@ public class RoomManager : BaseSubGameManager
         var enemyData = enemyTable.GetEnemy(enemyName);
         if (enemyData == null)
         {
-            DLog.E($"[RoomManager] {enemyName} 데이터를 찾을 수 없음");
+            DLog.Error($"[RoomManager] {enemyName} 데이터를 찾을 수 없음");
             return;
         }
 
@@ -108,7 +108,7 @@ public class RoomManager : BaseSubGameManager
         // 사망 이벤트 콜백 등록
         minion.onDeath += () => UnregisterMinion(minion);
 
-        Debug.Log($"[RoomManager] 미니언 소환: {minion.name}");
+        DLog.Info($"[RoomManager] 미니언 소환: {minion.name}");
     }
 
     /// <summary>미니언 등록</summary>
@@ -122,7 +122,7 @@ public class RoomManager : BaseSubGameManager
     public void UnregisterMinion(MinionEntity minion)
     {
         minionList.Remove(minion);
-        Debug.Log($"[RoomManager] 미니언 제거: {minion.name}");
+        DLog.Info($"[RoomManager] 미니언 제거: {minion.name}");
     }
 
     // ── 클리어 판정 ────────────────────────
@@ -154,7 +154,7 @@ public class RoomManager : BaseSubGameManager
     private void OnRoomClearInternal()
     {
         isRoomActive = false;
-        Debug.Log($"[RoomManager] 방 {currentRoomIndex} 클리어");
+        DLog.Info($"[RoomManager] 방 {currentRoomIndex} 클리어");
 
         // 미니언 리스트 정리
         minionList.RemoveAll(m => m == null || m.CurrentHp <= 0);

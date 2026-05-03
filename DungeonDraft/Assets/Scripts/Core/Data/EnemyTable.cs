@@ -20,7 +20,7 @@ public class EnemyTable : ScriptableObject
                 return enemy;
         }
 
-        Debug.LogWarning($"[EnemyTable] {enemyName}을 찾을 수 없음");
+        DLog.Warning($"[EnemyTable] {enemyName}을 찾을 수 없음");
         return null;
     }
 

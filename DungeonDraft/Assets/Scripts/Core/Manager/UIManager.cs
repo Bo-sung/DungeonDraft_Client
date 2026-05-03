@@ -1,15 +1,15 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
 /// <summary>
-/// UI 관리 (모노싱글톤)
+/// UI 愿由?(紐⑤끂?깃???
 ///
-/// 역할:
-/// - 게임 전체 UI 생성/숨김/삭제 관리
-/// - 씬 전환 시에도 유지 (DontDestroyOnLoad)
-/// - 설정창, 인벤토리 등 재사용 UI 관리
+/// ??븷:
+/// - 寃뚯엫 ?꾩껜 UI ?앹꽦/?④?/??젣 愿由?
+/// - ???꾪솚 ?쒖뿉???좎? (DontDestroyOnLoad)
+/// - ?ㅼ젙李? ?몃깽?좊━ ???ъ궗??UI 愿由?
 /// </summary>
 public class UIManager : MonoBehaviour
 {
@@ -28,7 +28,7 @@ public class UIManager : MonoBehaviour
     private static UIManager instance;
     public static UIManager Instance => instance;
 
-    // UI 프리팹 경로 (Resources 폴더 기준)
+    // UI ?꾨━??寃쎈줈 (Resources ?대뜑 湲곗?)
     private readonly Dictionary<UIType, string> uiPrefabPaths = new()
     {
         { UIType.MainMenu, "Prefabs/UI/UITitle" },
@@ -41,11 +41,11 @@ public class UIManager : MonoBehaviour
         { UIType.HUD, "Prefabs/UI/UIHUD" }
     };
 
-    // 생성된 UI 저장소
+    // ?앹꽦??UI ??μ냼
     private Dictionary<UIType, GameObject> activeUIs = new();
     private Dictionary<UIType, UIBase> uiControllers = new();
 
-    // UI Canvas (부모)
+    // UI Canvas (遺紐?
     private Canvas uiCanvas;
 
     private void Awake()
@@ -59,16 +59,16 @@ public class UIManager : MonoBehaviour
         instance = this;
         DontDestroyOnLoad(gameObject);
 
-        // EventSystem 찾기 (없으면 생성)
+        // EventSystem 李얘린 (?놁쑝硫??앹꽦)
         if (FindFirstObjectByType<EventSystem>() == null)
         {
             var eventSystemGO = new GameObject("EventSystem");
             eventSystemGO.AddComponent<EventSystem>();
             eventSystemGO.AddComponent<StandaloneInputModule>();
-            Debug.Log("[UIManager] EventSystem 생성");
+            DLog.Info("[UIManager] EventSystem ?앹꽦");
         }
 
-        // Canvas 찾기 (없으면 생성)
+        // Canvas 李얘린 (?놁쑝硫??앹꽦)
         uiCanvas = FindFirstObjectByType<Canvas>();
         if (uiCanvas == null)
         {
@@ -79,15 +79,15 @@ public class UIManager : MonoBehaviour
             var scaler = canvasGO.AddComponent<GraphicRaycaster>();
         }
 
-        Debug.Log("[UIManager] 초기화 완료");
+        DLog.Info("[UIManager] 珥덇린???꾨즺");
     }
 
-    // ── UI 생성 ────────────────────────────
+    // ?? UI ?앹꽦 ????????????????????????????
 
-    /// <summary>UI 생성 (없으면 생성, 있으면 재사용)</summary>
+    /// <summary>UI ?앹꽦 (?놁쑝硫??앹꽦, ?덉쑝硫??ъ궗??</summary>
     public void CreateUI(UIType uiType)
     {
-        // 이미 생성되어 있으면 show만
+        // ?대? ?앹꽦?섏뼱 ?덉쑝硫?show留?
         if (activeUIs.ContainsKey(uiType))
         {
             Show(uiType);
@@ -96,7 +96,7 @@ public class UIManager : MonoBehaviour
 
         if (!uiPrefabPaths.ContainsKey(uiType))
         {
-            Debug.LogError($"[UIManager] {uiType}의 프리팹 경로가 설정되지 않음");
+            DLog.Error($"[UIManager] {uiType}???꾨━??寃쎈줈媛 ?ㅼ젙?섏? ?딆쓬");
             return;
         }
 
@@ -105,28 +105,28 @@ public class UIManager : MonoBehaviour
 
         if (prefab == null)
         {
-            Debug.LogError($"[UIManager] {prefabPath}를 찾을 수 없음");
+            DLog.Error($"[UIManager] {prefabPath}瑜?李얠쓣 ???놁쓬");
             return;
         }
 
-        // UI 생성
+        // UI ?앹꽦
         GameObject uiInstance = Instantiate(prefab, uiCanvas.transform);
         activeUIs[uiType] = uiInstance;
 
-        // UIBase 컨트롤러 찾기
+        // UIBase 而⑦듃濡ㅻ윭 李얘린
         UIBase controller = uiInstance.GetComponent<UIBase>();
         if (controller != null)
             uiControllers[uiType] = controller;
 
-        Debug.Log($"[UIManager] {uiType} UI 생성");
+        DLog.Info($"[UIManager] {uiType} UI ?앹꽦");
     }
 
-    // ── UI 표시/숨김 ───────────────────────
+    // ?? UI ?쒖떆/?④? ???????????????????????
 
-    /// <summary>UI 표시</summary>
+    /// <summary>UI ?쒖떆</summary>
     public void Show(UIType uiType, UIBase.IUIData data = null)
     {
-        // 없으면 먼저 생성
+        // ?놁쑝硫?癒쇱? ?앹꽦
         if (!activeUIs.ContainsKey(uiType))
         {
             CreateUI(uiType);
@@ -137,7 +137,7 @@ public class UIManager : MonoBehaviour
         {
             uiGO.SetActive(true);
 
-            // UIBase 콜백
+            // UIBase 肄쒕갚
             if (uiControllers.TryGetValue(uiType, out UIBase controller))
             {
                 if (data != null)
@@ -147,11 +147,11 @@ public class UIManager : MonoBehaviour
                 controller.OnShow();
             }
 
-            Debug.Log($"[UIManager] {uiType} UI 표시");
+            DLog.Info($"[UIManager] {uiType} UI ?쒖떆");
         }
     }
 
-    /// <summary>UI 숨김</summary>
+    /// <summary>UI ?④?</summary>
     public void Hide(UIType uiType)
     {
         if (!activeUIs.ContainsKey(uiType))
@@ -162,17 +162,17 @@ public class UIManager : MonoBehaviour
         {
             uiGO.SetActive(false);
 
-            // UIBase 콜백
+            // UIBase 肄쒕갚
             if (uiControllers.TryGetValue(uiType, out UIBase controller))
                 controller.OnHide();
 
-            Debug.Log($"[UIManager] {uiType} UI 숨김");
+            DLog.Info($"[UIManager] {uiType} UI ?④?");
         }
     }
 
-    // ── UI 삭제 ────────────────────────────
+    // ?? UI ??젣 ????????????????????????????
 
-    /// <summary>UI 삭제</summary>
+    /// <summary>UI ??젣</summary>
     public void DestroyUI(UIType uiType)
     {
         if (!activeUIs.ContainsKey(uiType))
@@ -181,7 +181,7 @@ public class UIManager : MonoBehaviour
         GameObject uiGO = activeUIs[uiType];
         if (uiGO != null)
         {
-            // UIBase 콜백
+            // UIBase 肄쒕갚
             if (uiControllers.TryGetValue(uiType, out UIBase controller))
                 controller.OnDestroy();
 
@@ -189,11 +189,11 @@ public class UIManager : MonoBehaviour
             activeUIs.Remove(uiType);
             uiControllers.Remove(uiType);
 
-            Debug.Log($"[UIManager] {uiType} UI 삭제");
+            DLog.Info($"[UIManager] {uiType} UI ??젣");
         }
     }
 
-    /// <summary>모든 UI 삭제</summary>
+    /// <summary>紐⑤뱺 UI ??젣</summary>
     public void DestroyAllUIs()
     {
         var keys = new List<UIType>(activeUIs.Keys);
@@ -201,12 +201,12 @@ public class UIManager : MonoBehaviour
         {
             DestroyUI(uiType);
         }
-        Debug.Log("[UIManager] 모든 UI 삭제");
+        DLog.Info("[UIManager] 紐⑤뱺 UI ??젣");
     }
 
-    // ── UI 상태 조회 ───────────────────────
+    // ?? UI ?곹깭 議고쉶 ???????????????????????
 
-    /// <summary>UI 활성화 상태</summary>
+    /// <summary>UI ?쒖꽦???곹깭</summary>
     public bool IsActive(UIType uiType)
     {
         if (activeUIs.TryGetValue(uiType, out GameObject uiGO))
@@ -214,13 +214,13 @@ public class UIManager : MonoBehaviour
         return false;
     }
 
-    /// <summary>UI 존재 여부</summary>
+    /// <summary>UI 議댁옱 ?щ?</summary>
     public bool Exists(UIType uiType)
     {
         return activeUIs.ContainsKey(uiType) && activeUIs[uiType] != null;
     }
 
-    /// <summary>UI 컨트롤러 얻기</summary>
+    /// <summary>UI 而⑦듃濡ㅻ윭 ?산린</summary>
     public T GetController<T>(UIType uiType) where T : UIBase
     {
         if (uiControllers.TryGetValue(uiType, out UIBase controller))
@@ -228,3 +228,4 @@ public class UIManager : MonoBehaviour
         return null;
     }
 }
+

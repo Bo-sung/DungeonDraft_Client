@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class GreatSwordWeapon : MeleeWeaponBase
 {
@@ -7,12 +7,12 @@ public class GreatSwordWeapon : MeleeWeaponBase
     protected override void OnInitialize()
     {
         base.OnInitialize();
-        // 차지 공격은 자리 고정
+        // 李⑥? 怨듦꺽? ?먮━ 怨좎젙
         canMoveWhileSecondaryAttacking = false;
         canRotateWhileSecondaryAttacking = false;
     }
 
-    // ── Primary (강타) ─────────────────────────
+    // ?? Primary (媛뺥?) ?????????????????????????
 
     public override void PrimaryAttack()
     {
@@ -21,18 +21,18 @@ public class GreatSwordWeapon : MeleeWeaponBase
         StartPrimaryAttack(data.primaryDuration);
         weaponAnimator?.TriggerAttackPrimary();
         ExecuteMeleeAttack(data.primaryDamage, data.primaryRadius, data.primaryAngle, data.primaryDuration);
-        Debug.Log("[Greatsword] 강타");
+        DLog.Info("[Greatsword] 媛뺥?");
     }
 
     public override void PrimaryAttackHeld(float holdTime) { }
     public override void PrimaryAttackRelease(float holdTime) { }
 
-    // ── Secondary (차지 공격) ──────────────────
+    // ?? Secondary (李⑥? 怨듦꺽) ??????????????????
 
     public override void SecondaryAttack()
     {
         chargeTime = 0f;
-        Debug.Log("[Greatsword] 차지 시작");
+        DLog.Info("[Greatsword] 李⑥? ?쒖옉");
     }
 
     public override void SecondaryAttackHeld(float holdTime)
@@ -53,16 +53,16 @@ public class GreatSwordWeapon : MeleeWeaponBase
             data.secondaryRadius,
             data.secondaryAngle,
             data.secondaryDuration);
-        Debug.Log($"[Greatsword] 차지 공격 / 배율: {damageMultiplier}");
+        DLog.Info($"[Greatsword] 李⑥? 怨듦꺽 / 諛곗쑉: {damageMultiplier}");
     }
 
-    // ── Dash (막고 뒤로 스텝) ──────────────────
+    // ?? Dash (留됯퀬 ?ㅻ줈 ?ㅽ뀦) ??????????????????
 
     public override void Dash(Vector2 direction)
     {
         if (isDashing) return;
 
-        // 공격 중이면 취소
+        // 怨듦꺽 以묒씠硫?痍⑥냼
         if (isPrimaryAttacking || isSecondaryAttacking)
         {
             isPrimaryAttacking = false;
@@ -71,10 +71,11 @@ public class GreatSwordWeapon : MeleeWeaponBase
             secondaryAttackTimer = 0f;
             chargeTime = 0f;
             weaponAnimator?.PlayIdle();
-            Debug.Log("[Greatsword] 대시 - 공격 취소");
+            DLog.Info("[Greatsword] ???- 怨듦꺽 痍⑥냼");
         }
 
-        StartDash(-direction); // 뒤로 이동
-        Debug.Log("[Greatsword] 뒤로 스텝");
+        StartDash(-direction); // ?ㅻ줈 ?대룞
+        DLog.Info("[Greatsword] ?ㅻ줈 ?ㅽ뀦");
     }
 }
+

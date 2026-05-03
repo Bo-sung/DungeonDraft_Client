@@ -87,6 +87,6 @@ public class UIWeaponListItemSetup
         Object.DestroyImmediate(root);
 
         AssetDatabase.Refresh();
-        Debug.Log($"✓ Created UIElement_weaponListItem prefab at {prefabPath}");
+        DLog.Info($"✓ Created UIElement_weaponListItem prefab at {prefabPath}");
     }
 }

@@ -51,7 +51,7 @@ public class StatSystem
         if (modifiers.Count != before)
         {
             isDirty = true;
-            Debug.Log($"[StatSystem] 만료 수정자 {before - modifiers.Count}개 제거");
+            DLog.Info($"[StatSystem] 만료 수정자 {before - modifiers.Count}개 제거");
         }
     }
 

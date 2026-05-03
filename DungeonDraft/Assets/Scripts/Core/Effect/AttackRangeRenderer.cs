@@ -76,7 +76,7 @@ public class AttackRangeRenderer : MonoBehaviour
             Shader shader = Shader.Find("DungeonDraft/AttackRange");
             if (shader == null)
             {
-                Debug.LogError("[AttackRangeRenderer] Shader 'DungeonDraft/AttackRange'를 찾을 수 없음");
+                DLog.Error("[AttackRangeRenderer] Shader 'DungeonDraft/AttackRange'를 찾을 수 없음");
                 return;
             }
             effectMaterial = new Material(shader);
@@ -100,7 +100,7 @@ public class AttackRangeRenderer : MonoBehaviour
         float yRot = data.type == AttackEffectType.Cone
             ? Mathf.Atan2(data.forward.x, data.forward.z) * Mathf.Rad2Deg
             : 0f;
-        Debug.Log($"[AttackRangeRenderer] Register - forward: {data.forward}, calculated yRot: {yRot}°");
+        DLog.Info($"[AttackRangeRenderer] Register - forward: {data.forward}, calculated yRot: {yRot}°");
 
         var entry = new EffectEntry
         {

@@ -44,7 +44,7 @@ public class ListenServerAttackAuthority : MonoBehaviour, IAttackAuthority
         }
 
         // 이펙트 표시
-        Debug.Log($"[ListenServer] Showing effect - forward: {request.forward}, yRot: {Mathf.Atan2(request.forward.x, request.forward.z) * Mathf.Rad2Deg}°");
+        DLog.Info($"[ListenServer] Showing effect - forward: {request.forward}, yRot: {Mathf.Atan2(request.forward.x, request.forward.z) * Mathf.Rad2Deg}°");
         attackEffect?.Show(new AttackEffectData
         {
             type = AttackEffectType.Cone,

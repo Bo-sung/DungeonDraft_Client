@@ -119,17 +119,17 @@ public class Preloader : MonoBehaviour
     private void Log(string message)
     {
         if (showLoadingLog)
-            Debug.Log($"[Preloader] {message}");
+            DLog.Info($"[Preloader] {message}");
     }
 
     private void LogWarning(string message)
     {
-        Debug.LogWarning($"[Preloader] {message}");
+        DLog.Warning($"[Preloader] {message}");
     }
 
     private void LogError(string message)
     {
-        Debug.LogError($"[Preloader] {message}");
+        DLog.Error($"[Preloader] {message}");
     }
 }
 

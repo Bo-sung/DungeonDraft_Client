@@ -13,7 +13,7 @@ public class PlayerController : MonoBehaviour, IController
     private void Awake()
     {
         actions = new PlayerInputActions();
-        Debug.Log("[PlayerController] PlayerInputActions created");
+        DLog.Info("[PlayerController] PlayerInputActions created");
     }
 
     private void OnEnable()
@@ -24,7 +24,7 @@ public class PlayerController : MonoBehaviour, IController
         actions.Player.AttackPrimary.performed += ctx => primaryAttackPending = true;
         actions.Player.AttackSecondary.performed += ctx => secondaryAttackPending = true;
         InputSystem.onActionChange += OnActionChange;
-        Debug.Log("[PlayerController] OnEnable - PlayerController enabled and actions initialized");
+        DLog.Info("[PlayerController] OnEnable - PlayerController enabled and actions initialized");
     }
 
     private void OnDisable()
@@ -48,13 +48,13 @@ public class PlayerController : MonoBehaviour, IController
     public Vector2 GetMoveInput()
     {
         Vector2 input = actions.Player.Move.ReadValue<Vector2>();
-        //Debug.Log($"[PlayerController] Move input (raw): {input}");
+        DLog.Verbose($"[PlayerController] Move input (raw): {input}");
 
         if (input == Vector2.zero) return Vector2.zero;
 
         if (Camera.main == null)
         {
-            Debug.LogWarning("[PlayerController] Camera.main is null!");
+            DLog.Warning("[PlayerController] Camera.main is null!");
             return Vector2.zero;
         }
 
@@ -83,7 +83,7 @@ public class PlayerController : MonoBehaviour, IController
             Vector2 stick = actions.Player.Aim.ReadValue<Vector2>();
             if (stick.magnitude <= 0.1f) return Vector2.zero;
 
-            //Debug.Log($"[Input] Aim (Gamepad): {stick}");
+            DLog.Verbose($"[Input] Aim (Gamepad): {stick}");
 
             // 스틱 입력도 카메라 기준으로 변환
             Transform cam = Camera.main.transform;
@@ -102,7 +102,7 @@ public class PlayerController : MonoBehaviour, IController
 
         // 마우스: 스크린 좌표 → XZ 평면 교차점 → 엔티티 기준 방향
         Vector2 screenPos = Mouse.current.position.ReadValue();
-        //Debug.Log($"[Input] Aim (Mouse): {screenPos}");
+        DLog.Verbose($"[Input] Aim (Mouse): {screenPos}");
         Ray ray = Camera.main.ScreenPointToRay(new Vector3(screenPos.x, screenPos.y, 0f));
 
         Plane groundPlane = new Plane(Vector3.up, transform.position); // 엔티티 높이 기준
@@ -123,7 +123,7 @@ public class PlayerController : MonoBehaviour, IController
         if (primaryAttackPending)
         {
             primaryAttackPending = false;
-            //Debug.Log("[Input] Attack Primary: Pressed");
+            DLog.Verbose("[Input] Attack Primary: Pressed");
             return true;
         }
         return false;
@@ -133,7 +133,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (actions.Player.AttackPrimary.IsPressed())
         {
-            //Debug.Log("[Input] Attack Primary: Held");
+            DLog.Verbose("[Input] Attack Primary: Held");
             return true;
         }
         return false;
@@ -143,7 +143,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (actions.Player.AttackPrimary.WasReleasedThisFrame())
         {
-            //Debug.Log("[Input] Attack Primary: Released");
+            DLog.Verbose("[Input] Attack Primary: Released");
             return true;
         }
         return false;
@@ -155,7 +155,7 @@ public class PlayerController : MonoBehaviour, IController
         if (secondaryAttackPending)
         {
             secondaryAttackPending = false;
-            //Debug.Log("[Input] Attack Secondary: Pressed");
+            DLog.Verbose("[Input] Attack Secondary: Pressed");
             return true;
         }
         return false;
@@ -165,7 +165,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (actions.Player.AttackSecondary.IsPressed())
         {
-            //Debug.Log("[Input] Attack Secondary: Held");
+            DLog.Verbose("[Input] Attack Secondary: Held");
             return true;
         }
         return false;
@@ -175,7 +175,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (actions.Player.AttackSecondary.WasReleasedThisFrame())
         {
-            //Debug.Log("[Input] Attack Secondary: Released");
+            DLog.Verbose("[Input] Attack Secondary: Released");
             return true;
         }
         return false;
@@ -186,7 +186,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (!dashPending) return false;
         dashPending = false;
-        //Debug.Log("[Input] Dash: Pressed");
+        DLog.Verbose("[Input] Dash: Pressed");
         return true;
     }
 
@@ -195,7 +195,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (!weaponSwitchPending) return false;
         weaponSwitchPending = false;
-        //Debug.Log("[Input] Weapon Switch: Pressed");
+        DLog.Verbose("[Input] Weapon Switch: Pressed");
         return true;
     }
 
@@ -204,7 +204,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (GetSkillAction(slotIndex)?.WasPressedThisFrame() ?? false)
         {
-            //Debug.Log($"[Input] Skill {slotIndex}: Pressed");
+            DLog.Verbose($"[Input] Skill {slotIndex}: Pressed");
             return true;
         }
         return false;
@@ -214,7 +214,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (GetSkillAction(slotIndex)?.IsPressed() ?? false)
         {
-            //Debug.Log($"[Input] Skill {slotIndex}: Held");
+            DLog.Verbose($"[Input] Skill {slotIndex}: Held");
             return true;
         }
         return false;
@@ -224,7 +224,7 @@ public class PlayerController : MonoBehaviour, IController
     {
         if (GetSkillAction(slotIndex)?.WasReleasedThisFrame() ?? false)
         {
-            //Debug.Log($"[Input] Skill {slotIndex}: Released");
+            DLog.Verbose($"[Input] Skill {slotIndex}: Released");
             return true;
         }
         return false;

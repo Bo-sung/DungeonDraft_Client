@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
@@ -29,7 +29,7 @@ public class UIElement_base : MonoBehaviour
 
     }
 
-    /// <summary>제네릭 컴포넌트 자동 할당</summary>
+    /// <summary>?쒕꽕由?而댄룷?뚰듃 ?먮룞 ?좊떦</summary>
     protected void AutoFill<T>(ref T component, string fieldName = "") where T : Component
     {
         if (component == null)
@@ -40,7 +40,7 @@ public class UIElement_base : MonoBehaviour
                 if (component != null)
                 {
                     string name = string.IsNullOrEmpty(fieldName) ? typeof(T).Name : fieldName;
-                    Debug.LogWarning($"{name} component is not assigned in {gameObject.name}, but found in children. Auto-assigning.");
+                    DLog.Warning($"{name} component is not assigned in {gameObject.name}, but found in children. Auto-assigning.");
                 }
             }
         }
@@ -68,23 +68,23 @@ public class UIElement_button : UIElement_base
 
     public override void Initialize(IUIElementData data)
     {
-        Debug.Log($"[UIElement_button] Initialize called on {gameObject.name}");
+        DLog.Verbose($"[UIElement_button] Initialize called on {gameObject.name}");
         if (data is Data buttonData)
         {
             this.text.text = buttonData.btnText;
-            Debug.Log($"[UIElement_button] Set text to {buttonData.btnText}");
+            DLog.Verbose($"[UIElement_button] Set text to {buttonData.btnText}");
         }
         base.Initialize(data);
     }
 
     protected override void AddEvent()
     {
-        Debug.Log($"[UIElement_button] AddEvent called on {gameObject.name}, button={button}");
+        DLog.Verbose($"[UIElement_button] AddEvent called on {gameObject.name}, button={button}");
         if (button == null)
-            Debug.LogError($"[UIElement_button] Button is null on {gameObject.name}!");
+            DLog.Error($"[UIElement_button] Button is null on {gameObject.name}!");
         else
         {
-            Debug.Log($"[UIElement_button] Button interactable={button.interactable}, gameObject active={gameObject.activeInHierarchy}");
+            DLog.Verbose($"[UIElement_button] Button interactable={button.interactable}, gameObject active={gameObject.activeInHierarchy}");
             button.onClick.AddListener(OnClickedEvent);
         }
     }
@@ -96,7 +96,8 @@ public class UIElement_button : UIElement_base
 
     private void OnClickedEvent()
     {
-        Debug.Log($"[UIElement_button] OnClickedEvent called on {gameObject.name}");
+        DLog.Verbose($"[UIElement_button] OnClickedEvent called on {gameObject.name}");
         onClicked?.Invoke();
     }
 }
+

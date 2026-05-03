@@ -26,7 +26,7 @@ public class BowExecutor : ChargeExecutor
 
         if (arrow == null)
         {
-            Debug.LogError("[BowExecutor] Failed to get ArrowProjectile from pool!");
+            DLog.Error("[BowExecutor] Failed to get ArrowProjectile from pool!");
             return;
         }
 
@@ -68,6 +68,6 @@ public class BowExecutor : ChargeExecutor
         // 차지 중 시각 피드백 (필요시)
         float maxChargeTime = data.GetFloat("maxChargeTime", 1.5f);
         float chargeRatio = Mathf.Clamp01(holdTime / maxChargeTime);
-        // Debug.Log($"[BowExecutor] Charging: {chargeRatio:P0}");
+        // DLog.Info($"[BowExecutor] Charging: {chargeRatio:P0}");
     }
 }

@@ -12,7 +12,7 @@ public class UIWeaponSelectSetup
 
         if (prefab == null)
         {
-            DLog.E($"[UIWeaponSelectSetup] 프리펩을 찾을 수 없음: {prefabPath}");
+            DLog.Error($"[UIWeaponSelectSetup] 프리펩을 찾을 수 없음: {prefabPath}");
             return;
         }
 
@@ -21,7 +21,7 @@ public class UIWeaponSelectSetup
 
         if (weaponListArea == null)
         {
-            DLog.W("[UIWeaponSelectSetup] WeaponListArea를 찾을 수 없음");
+            DLog.Warning("[UIWeaponSelectSetup] WeaponListArea를 찾을 수 없음");
             return;
         }
 
@@ -29,7 +29,7 @@ public class UIWeaponSelectSetup
 
         if (weaponListView == null)
         {
-            DLog.W("[UIWeaponSelectSetup] weaponListView를 찾을 수 없음");
+            DLog.Warning("[UIWeaponSelectSetup] weaponListView를 찾을 수 없음");
             return;
         }
 
@@ -110,6 +110,6 @@ public class UIWeaponSelectSetup
         PrefabUtility.SavePrefabAsset(prefab);
         AssetDatabase.Refresh();
 
-        Debug.Log("[UIWeaponSelectSetup] UIWeaponSelect ScrollView 설정 완료!");
+        DLog.Info("[UIWeaponSelectSetup] UIWeaponSelect ScrollView 설정 완료!");
     }
 }

@@ -29,7 +29,7 @@ public class GameDataGenerator
     [MenuItem("DungeonDraft/Generate/All")]
     public static void GenerateAllData()
     {
-        Debug.Log("[GameDataGenerator] 게임 데이터 생성 시작...");
+        DLog.Info("[GameDataGenerator] 게임 데이터 생성 시작...");
 
         GenerateWeaponData();
         GenerateWeaponPrefabs();
@@ -45,7 +45,7 @@ public class GameDataGenerator
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
-        Debug.Log("[GameDataGenerator] ✅ 모든 게임 데이터 생성 완료!");
+        DLog.Info("[GameDataGenerator] ✅ 모든 게임 데이터 생성 완료!");
     }
 
     // ===== Data 메뉴 =====
@@ -236,16 +236,16 @@ public class GameDataGenerator
             if (dataField != null)
             {
                 dataField.SetValue(weaponComponent, weaponData);
-                Debug.Log($"[GameDataGenerator] {weaponName}: data 필드 할당 완료 (via reflection)");
+                DLog.Info($"[GameDataGenerator] {weaponName}: data 필드 할당 완료 (via reflection)");
             }
             else
             {
-                Debug.LogError($"[GameDataGenerator] {weaponName}: data 필드를 찾을 수 없음");
+                DLog.Error($"[GameDataGenerator] {weaponName}: data 필드를 찾을 수 없음");
             }
         }
         else
         {
-            Debug.LogError($"[GameDataGenerator] {weaponName}: WeaponData를 로드할 수 없음");
+            DLog.Error($"[GameDataGenerator] {weaponName}: WeaponData를 로드할 수 없음");
         }
 
         // 프리펩 저장
@@ -253,7 +253,7 @@ public class GameDataGenerator
         PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
         Object.DestroyImmediate(go);
 
-        Debug.Log($"[GameDataGenerator] ✓ 무기 프리펩: {weaponName}");
+        DLog.Info($"[GameDataGenerator] ✓ 무기 프리펩: {weaponName}");
     }
 
     // ===== Skills =====
@@ -399,7 +399,7 @@ public class GameDataGenerator
         var weaponTable = Resources.Load<WeaponTable>(GameConstants.PATH_WEAPON_TABLE);
         if (weaponTable == null)
         {
-            Debug.LogError("[GameDataGenerator] WeaponTable을 찾을 수 없음. 먼저 무기를 생성하세요.");
+            DLog.Error("[GameDataGenerator] WeaponTable을 찾을 수 없음. 먼저 무기를 생성하세요.");
             return;
         }
 
@@ -407,7 +407,7 @@ public class GameDataGenerator
         var entityStatsTable = Resources.Load<EntityStatsTable>(GameConstants.PATH_ENTITY_STATS_TABLE);
         if (entityStatsTable == null)
         {
-            Debug.LogError("[GameDataGenerator] EntityStatsTable을 찾을 수 없음. 먼저 엔티티 스탯을 생성하세요.");
+            DLog.Error("[GameDataGenerator] EntityStatsTable을 찾을 수 없음. 먼저 엔티티 스탯을 생성하세요.");
             return;
         }
 
@@ -430,7 +430,7 @@ public class GameDataGenerator
         EnsureFolder(GameConstants.FOLDER_ENEMIES);
         string tablePath = $"{GameConstants.FOLDER_ENEMIES}/EnemyTable.asset";
         AssetDatabase.CreateAsset(enemyTable, tablePath);
-        Debug.Log($"[GameDataGenerator] EnemyTable 생성: {tablePath} ({enemies.Count}개 적)");
+        DLog.Info($"[GameDataGenerator] EnemyTable 생성: {tablePath} ({enemies.Count}개 적)");
     }
 
     private static Enemy CreateEnemyData(string enemyName, string statName, WeaponTable weaponTable, EntityStatsTable entityStatsTable, string weaponName)
@@ -440,13 +440,13 @@ public class GameDataGenerator
 
         if (statData == null)
         {
-            Debug.LogError($"[GameDataGenerator] {statName} 스탯을 찾을 수 없음");
+            DLog.Error($"[GameDataGenerator] {statName} 스탯을 찾을 수 없음");
             return null;
         }
 
         if (weaponData == null)
         {
-            Debug.LogError($"[GameDataGenerator] {weaponName} 무기를 찾을 수 없음");
+            DLog.Error($"[GameDataGenerator] {weaponName} 무기를 찾을 수 없음");
             return null;
         }
 
@@ -579,7 +579,7 @@ public class GameDataGenerator
         PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
         Object.DestroyImmediate(go);
 
-        Debug.Log($"[GameDataGenerator] ✓ 발사체 프리팹: {projectileName}");
+        DLog.Info($"[GameDataGenerator] ✓ 발사체 프리팹: {projectileName}");
     }
 
     // ===== Ground Effects =====
@@ -614,18 +614,18 @@ public class GameDataGenerator
         PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
         Object.DestroyImmediate(go);
 
-        Debug.Log($"[GameDataGenerator] ✓ 장판 프리팹: {effectName}");
+        DLog.Info($"[GameDataGenerator] ✓ 장판 프리팹: {effectName}");
     }
 
     // ===== Utility =====
 
     private static void ExecuteGeneration(string name, System.Action generateAction)
     {
-        Debug.Log($"[GameDataGenerator] {name} 생성 중...");
+        DLog.Info($"[GameDataGenerator] {name} 생성 중...");
         generateAction?.Invoke();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log($"[GameDataGenerator] ✅ {name} 생성 완료!");
+        DLog.Info($"[GameDataGenerator] ✅ {name} 생성 완료!");
     }
 
     private static void SetPrivateField<T>(object obj, string fieldName, T value)

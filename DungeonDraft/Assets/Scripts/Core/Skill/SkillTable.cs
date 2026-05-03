@@ -19,7 +19,7 @@ public class SkillTable : ScriptableObject
             table[asset.data.skillId] = asset.data;
         }
         initialized = true;
-        Debug.Log($"[SkillTable] 초기화 완료 / 스킬 수: {table.Count}");
+        DLog.Info($"[SkillTable] 초기화 완료 / 스킬 수: {table.Count}");
     }
 
     public SkillData GetSkill(int skillId)
