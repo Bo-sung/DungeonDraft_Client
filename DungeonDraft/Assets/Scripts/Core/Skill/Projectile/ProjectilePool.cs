@@ -51,7 +51,7 @@ namespace DungeonDraft.Skill
 
             if (prefabs.ContainsKey(type))
             {
-                Debug.LogWarning($"[ProjectilePool] Type {type.Name} already registered!");
+                DLog.W($"[ProjectilePool] Type {type.Name} already registered!");
                 return;
             }
 
@@ -76,7 +76,7 @@ namespace DungeonDraft.Skill
 
             if (!pools.ContainsKey(type))
             {
-                Debug.LogError($"[ProjectilePool] Type {type.Name} not registered! Call RegisterType<{type.Name}>() first.");
+                DLog.E($"[ProjectilePool] Type {type.Name} not registered! Call RegisterType<{type.Name}>() first.");
                 return null;
             }
 
@@ -108,7 +108,7 @@ namespace DungeonDraft.Skill
 
             if (!pools.ContainsKey(type))
             {
-                Debug.LogWarning($"[ProjectilePool] Trying to return unregistered type {type.Name}");
+                DLog.W($"[ProjectilePool] Trying to return unregistered type {type.Name}");
                 return;
             }
 
@@ -124,7 +124,7 @@ namespace DungeonDraft.Skill
         {
             if (!prefabs.ContainsKey(type))
             {
-                Debug.LogError($"[ProjectilePool] No prefab registered for type {type.Name}");
+                DLog.E($"[ProjectilePool] No prefab registered for type {type.Name}");
                 return null;
             }
 
@@ -134,7 +134,7 @@ namespace DungeonDraft.Skill
 
             if (projectile == null)
             {
-                Debug.LogError($"[ProjectilePool] Prefab doesn't have {type.Name} component!");
+                DLog.E($"[ProjectilePool] Prefab doesn't have {type.Name} component!");
                 Destroy(instance);
                 return null;
             }

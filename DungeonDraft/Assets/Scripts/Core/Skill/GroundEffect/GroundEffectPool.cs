@@ -51,7 +51,7 @@ namespace DungeonDraft.Skill
 
             if (prefabs.ContainsKey(type))
             {
-                Debug.LogWarning($"[GroundEffectPool] Type {type.Name} already registered!");
+                DLog.W($"[GroundEffectPool] Type {type.Name} already registered!");
                 return;
             }
 
@@ -76,7 +76,7 @@ namespace DungeonDraft.Skill
 
             if (!pools.ContainsKey(type))
             {
-                Debug.LogError($"[GroundEffectPool] Type {type.Name} not registered! Call RegisterType<{type.Name}>() first.");
+                DLog.E($"[GroundEffectPool] Type {type.Name} not registered! Call RegisterType<{type.Name}>() first.");
                 return null;
             }
 
@@ -109,7 +109,7 @@ namespace DungeonDraft.Skill
 
             if (!pools.ContainsKey(type))
             {
-                Debug.LogWarning($"[GroundEffectPool] Trying to return unregistered type {type.Name}");
+                DLog.W($"[GroundEffectPool] Trying to return unregistered type {type.Name}");
                 return;
             }
 
@@ -125,7 +125,7 @@ namespace DungeonDraft.Skill
         {
             if (!prefabs.ContainsKey(type))
             {
-                Debug.LogError($"[GroundEffectPool] No prefab registered for type {type.Name}");
+                DLog.E($"[GroundEffectPool] No prefab registered for type {type.Name}");
                 return null;
             }
 
@@ -135,7 +135,7 @@ namespace DungeonDraft.Skill
 
             if (effect == null)
             {
-                Debug.LogError($"[GroundEffectPool] Prefab doesn't have {type.Name} component!");
+                DLog.E($"[GroundEffectPool] Prefab doesn't have {type.Name} component!");
                 Destroy(instance);
                 return null;
             }
@@ -168,7 +168,7 @@ namespace DungeonDraft.Skill
         /// <summary>풀 상태 로깅 (디버깅용)</summary>
         public void LogPoolStatus()
         {
-            Debug.Log("[GroundEffectPool] === Pool Status ===");
+            DLog.I("[GroundEffectPool] === Pool Status ===");
             foreach (var kvp in pools)
             {
                 int pooled = kvp.Value.Count;

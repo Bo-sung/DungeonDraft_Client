@@ -66,7 +66,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
         {
             characterAnimator = GetComponentInChildren<ICharacterAnimator>();
             if (characterAnimator == null)
-                Debug.LogWarning($"[BaseEntity] {gameObject.name} ICharacterAnimator 없음");
+                DLog.W($"[BaseEntity] {gameObject.name} ICharacterAnimator 없음");
         }
     }
 
@@ -76,7 +76,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
     {
         if (statData == null)
         {
-            Debug.LogWarning($"[BaseEntity] {gameObject.name} statData 없음");
+            DLog.W($"[BaseEntity] {gameObject.name} statData 없음");
             return;
         }
 
@@ -174,7 +174,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
 
         if (controller == null)
         {
-            Debug.LogWarning($"[BaseEntity] {gameObject.name} - Controller is null in FixedUpdate!");
+            DLog.W($"[BaseEntity] {gameObject.name} - Controller is null in FixedUpdate!");
             return;
         }
 

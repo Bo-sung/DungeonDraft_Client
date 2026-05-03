@@ -25,7 +25,7 @@ public class MinionEntity : PlayerEntity
 
         if (targetPlayer == null)
         {
-            Debug.LogWarning("[MinionEntity] 타겟 플레이어를 찾을 수 없음");
+            DLog.W("[MinionEntity] 타겟 플레이어를 찾을 수 없음");
             return;
         }
 
@@ -38,7 +38,7 @@ public class MinionEntity : PlayerEntity
     {
         if (enemyData?.entityStatData == null)
         {
-            Debug.LogError("[MinionEntity] enemyData 또는 entityStatData가 null");
+            DLog.E("[MinionEntity] enemyData 또는 entityStatData가 null");
             return;
         }
 
@@ -46,14 +46,14 @@ public class MinionEntity : PlayerEntity
 
         if (enemyData.weaponData == null)
         {
-            Debug.LogError("[MinionEntity] weaponData가 null");
+            DLog.E("[MinionEntity] weaponData가 null");
             return;
         }
 
         var weaponPrefab = ResourceManager.Instance.LoadWeapon(enemyData.weaponData.weaponName);
         if (weaponPrefab == null)
         {
-            Debug.LogError($"[MinionEntity] 무기 프리팹을 찾을 수 없음: {enemyData.weaponData.weaponName}");
+            DLog.E($"[MinionEntity] 무기 프리팹을 찾을 수 없음: {enemyData.weaponData.weaponName}");
             return;
         }
 

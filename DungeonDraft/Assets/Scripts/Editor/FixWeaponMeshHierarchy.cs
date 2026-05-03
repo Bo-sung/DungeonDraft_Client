@@ -42,7 +42,7 @@ public class FixWeaponMeshHierarchy
 
         if (swordBone == null || shieldBone == null)
         {
-            Debug.LogError("[FixWeaponMeshHierarchy] Sword 또는 Shield 뼈를 찾을 수 없음");
+            DLog.E("[FixWeaponMeshHierarchy] Sword 또는 Shield 뼈를 찾을 수 없음");
             return;
         }
 
@@ -60,7 +60,7 @@ public class FixWeaponMeshHierarchy
         }
         else
         {
-            Debug.LogWarning("[FixWeaponMeshHierarchy] SwordMesh를 찾을 수 없음");
+            DLog.W("[FixWeaponMeshHierarchy] SwordMesh를 찾을 수 없음");
         }
 
         // ShieldMesh를 Shield 뼈의 자식으로 옮기기
@@ -73,7 +73,7 @@ public class FixWeaponMeshHierarchy
         }
         else
         {
-            Debug.LogWarning("[FixWeaponMeshHierarchy] ShieldMesh를 찾을 수 없음");
+            DLog.W("[FixWeaponMeshHierarchy] ShieldMesh를 찾을 수 없음");
         }
     }
 

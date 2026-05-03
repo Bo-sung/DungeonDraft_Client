@@ -27,7 +27,7 @@ public class PoolManager : MonoBehaviour
     {
         if (instance != null && instance != this)
         {
-            Debug.LogWarning("[PoolManager] Instance already exists. Destroying duplicate.");
+            DLog.W("[PoolManager] Instance already exists. Destroying duplicate.");
             Destroy(gameObject);
             return;
         }
@@ -43,7 +43,7 @@ public class PoolManager : MonoBehaviour
 
         if (projectilePool == null || groundEffectPool == null)
         {
-            Debug.LogError("[PoolManager] Missing pool components! Make sure ProjectilePool and GroundEffectPool exist.");
+            DLog.E("[PoolManager] Missing pool components! Make sure ProjectilePool and GroundEffectPool exist.");
             return;
         }
 
@@ -61,7 +61,7 @@ public class PoolManager : MonoBehaviour
         // GroundEffect 타입 등록
         RegisterGroundEffectTypes();
 
-        Debug.Log("[PoolManager] All pools initialized successfully.");
+        DLog.I("[PoolManager] All pools initialized successfully.");
     }
 
     private void RegisterProjectileTypes()
@@ -114,7 +114,7 @@ public class PoolManager : MonoBehaviour
         {
             if (instance == null)
             {
-                Debug.LogError("[PoolManager] PoolManager not initialized!");
+                DLog.E("[PoolManager] PoolManager not initialized!");
                 return null;
             }
             return instance.projectilePool;
@@ -127,7 +127,7 @@ public class PoolManager : MonoBehaviour
         {
             if (instance == null)
             {
-                Debug.LogError("[PoolManager] PoolManager not initialized!");
+                DLog.E("[PoolManager] PoolManager not initialized!");
                 return null;
             }
             return instance.groundEffectPool;

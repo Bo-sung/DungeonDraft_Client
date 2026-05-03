@@ -34,7 +34,7 @@ public class RewardSystem : BaseSubGameManager
             skillTable = ResourceManager.Instance.Table.GetSkillTable();
 
         if (skillTable == null)
-            Debug.LogError("[RewardSystem] SkillTable을 찾을 수 없음");
+            DLog.E("[RewardSystem] SkillTable을 찾을 수 없음");
     }
 
     // ── 보상 UI 표시 ────────────────────────
@@ -77,7 +77,7 @@ public class RewardSystem : BaseSubGameManager
         var candidates = skillTable.GetByCategory(category);
         if (candidates == null || candidates.Count == 0)
         {
-            Debug.LogWarning($"[RewardSystem] {category} 스킬이 없음");
+            DLog.W($"[RewardSystem] {category} 스킬이 없음");
             return null;
         }
 
@@ -92,7 +92,7 @@ public class RewardSystem : BaseSubGameManager
     {
         if (choiceIndex < 0 || choiceIndex >= currentChoices.Length)
         {
-            Debug.LogError("[RewardSystem] 유효하지 않은 선택");
+            DLog.E("[RewardSystem] 유효하지 않은 선택");
             return;
         }
 
@@ -114,7 +114,7 @@ public class RewardSystem : BaseSubGameManager
     {
         if (rerollsRemaining <= 0)
         {
-            Debug.Log("[RewardSystem] 리롤권 없음");
+            DLog.I("[RewardSystem] 리롤권 없음");
             return;
         }
 

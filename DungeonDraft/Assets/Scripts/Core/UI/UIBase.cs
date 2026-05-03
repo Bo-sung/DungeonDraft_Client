@@ -57,7 +57,7 @@ public abstract class UIBase : MonoBehaviour
                     if (child.gameObject.name == fieldName)
                     {
                         component = child;
-                        Debug.LogWarning($"{fieldName} component is not assigned in {gameObject.name}, but found in children with matching name. Auto-assigning.");
+                        DLog.W($"{fieldName} component is not assigned in {gameObject.name}, but found in children with matching name. Auto-assigning.");
                         return;
                     }
                 }
@@ -65,7 +65,7 @@ public abstract class UIBase : MonoBehaviour
 
             // 찾지 못한 경우
             if (component == null && !string.IsNullOrEmpty(fieldName))
-                Debug.LogWarning($"{fieldName} component could not be found in {gameObject.name} or its children with matching name.");
+                DLog.W($"{fieldName} component could not be found in {gameObject.name} or its children with matching name.");
         }
     }
 }

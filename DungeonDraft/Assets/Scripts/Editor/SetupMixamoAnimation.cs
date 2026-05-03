@@ -32,7 +32,7 @@ public class SetupMixamoAnimation
         var xbotModel = AssetDatabase.LoadAssetAtPath<GameObject>(XBOT_PATH);
         if (xbotModel == null)
         {
-            Debug.LogError("[SetupMixamoAnimation] X Bot.fbx를 찾을 수 없음");
+            DLog.E("[SetupMixamoAnimation] X Bot.fbx를 찾을 수 없음");
             return;
         }
 
@@ -51,7 +51,7 @@ public class SetupMixamoAnimation
 
         if (xbotAvatar == null)
         {
-            Debug.LogWarning("[SetupMixamoAnimation] X Bot의 Avatar를 찾을 수 없음. 새로 생성합니다.");
+            DLog.W("[SetupMixamoAnimation] X Bot의 Avatar를 찾을 수 없음. 새로 생성합니다.");
             // 수동으로 생성해야 할 수 있음
             return;
         }
@@ -85,7 +85,7 @@ public class SetupMixamoAnimation
         var weaponPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Weapons/SwordShield.prefab");
         if (weaponPrefab == null)
         {
-            Debug.LogError("[SetupMixamoAnimation] SwordShield.prefab을 찾을 수 없음");
+            DLog.E("[SetupMixamoAnimation] SwordShield.prefab을 찾을 수 없음");
             return;
         }
 
@@ -110,7 +110,7 @@ public class SetupMixamoAnimation
             }
             else
             {
-                Debug.LogWarning("[SetupMixamoAnimation] Avatar를 할당할 수 없음");
+                DLog.W("[SetupMixamoAnimation] Avatar를 할당할 수 없음");
             }
 
             // Controller 할당

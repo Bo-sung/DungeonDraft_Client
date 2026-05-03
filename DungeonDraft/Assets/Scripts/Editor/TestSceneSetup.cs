@@ -21,13 +21,13 @@ public class TestSceneSetup
     [MenuItem("DungeonDraft/Setup/Create Test Game Scene")]
     public static void CreateTestScene()
     {
-        Debug.Log("[TestSceneSetup] 테스트 씬 구성 시작...");
+        DLog.I("[TestSceneSetup] 테스트 씬 구성 시작...");
 
         // 현재 씬 참조
         var scene = EditorSceneManager.GetActiveScene();
         if (scene.name != "SampleScene")
         {
-            Debug.LogWarning("[TestSceneSetup] SampleScene이 아님. SampleScene을 로드하세요.");
+            DLog.W("[TestSceneSetup] SampleScene이 아님. SampleScene을 로드하세요.");
             return;
         }
 
@@ -50,14 +50,14 @@ public class TestSceneSetup
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
 
-        Debug.Log("[TestSceneSetup] ✅ 테스트 씬 구성 완료!");
-        Debug.Log("[TestSceneSetup] Player와 GameManager 참조를 Inspector에서 확인하세요");
+        DLog.I("[TestSceneSetup] ✅ 테스트 씬 구성 완료!");
+        DLog.I("[TestSceneSetup] Player와 GameManager 참조를 Inspector에서 확인하세요");
     }
 
     [MenuItem("DungeonDraft/Setup/Full Automation (Data + Scene + Play)")]
     public static void FullAutomation()
     {
-        Debug.Log("[TestSceneSetup] 전체 자동화 시작...");
+        DLog.I("[TestSceneSetup] 전체 자동화 시작...");
 
         // 1. 게임 데이터 생성
         GameDataGenerator.GenerateAllData();
@@ -67,7 +67,7 @@ public class TestSceneSetup
 
         // 3. 플레이 모드 시작
         EditorApplication.isPlaying = true;
-        Debug.Log("[TestSceneSetup] 플레이 모드 시작됨");
+        DLog.I("[TestSceneSetup] 플레이 모드 시작됨");
     }
 
     private static void SetupWeaponStructure(GameObject weaponGO)
@@ -125,11 +125,11 @@ public class TestSceneSetup
         {
             unityAnimator.runtimeAnimatorController = controller;
             unityAnimator.applyRootMotion = false;
-            Debug.Log("[TestSceneSetup] Animator Controller 할당됨");
+            DLog.I("[TestSceneSetup] Animator Controller 할당됨");
         }
         else
         {
-            Debug.LogWarning("[TestSceneSetup] SwordShieldWeapon Controller를 찾을 수 없음 (Resources/Art/Animations/Weapons/SwordShield/SwordShieldWeapon.controller 필요)");
+            DLog.W("[TestSceneSetup] SwordShieldWeapon Controller를 찾을 수 없음 (Resources/Art/Animations/Weapons/SwordShield/SwordShieldWeapon.controller 필요)");
         }
 
         // Add SwordShieldAnimator if not present
@@ -143,7 +143,7 @@ public class TestSceneSetup
         swordShieldAnimator.shieldBone = shieldBone.transform;
         swordShieldAnimator.CacheIdleRotations();
 
-        Debug.Log("[TestSceneSetup] ✓ 무기 구조 설정됨");
+        DLog.I("[TestSceneSetup] ✓ 무기 구조 설정됨");
     }
 
     private static void ClearExistingSetup()
@@ -173,7 +173,7 @@ public class TestSceneSetup
         var rewardSys = go.AddComponent<RewardSystem>();
         var roomMgr = go.AddComponent<RoomManager>();
 
-        Debug.Log("[TestSceneSetup] ✓ GameManager 생성됨");
+        DLog.I("[TestSceneSetup] ✓ GameManager 생성됨");
         return go;
     }
 
@@ -219,11 +219,11 @@ public class TestSceneSetup
         if (playerStatData != null)
         {
             playerEntity.SetStatData(playerStatData);
-            Debug.Log("[TestSceneSetup] Player StatData 할당됨");
+            DLog.I("[TestSceneSetup] Player StatData 할당됨");
         }
         else
         {
-            Debug.LogError("[TestSceneSetup] Player EntityStatData 없음 - GameDataGenerator 실행 필요");
+            DLog.E("[TestSceneSetup] Player EntityStatData 없음 - GameDataGenerator 실행 필요");
         }
 
         // 5. WeaponSlot 생성 및 무기 프리펩 할당
@@ -240,15 +240,15 @@ public class TestSceneSetup
             {
                 SetupWeaponStructure(weaponGO);
                 playerEntity.EquipWeapon(weapon);
-                Debug.Log("[TestSceneSetup] Player 무기 할당됨 (Sword & Shield)");
+                DLog.I("[TestSceneSetup] Player 무기 할당됨 (Sword & Shield)");
             }
         }
         else
         {
-            Debug.LogWarning("[TestSceneSetup] SwordShield 프리펩 없음");
+            DLog.W("[TestSceneSetup] SwordShield 프리펩 없음");
         }
 
-        Debug.Log("[TestSceneSetup] ✓ Player 생성됨");
+        DLog.I("[TestSceneSetup] ✓ Player 생성됨");
         return go;
     }
 
@@ -299,11 +299,11 @@ public class TestSceneSetup
         if (minionStatData != null)
         {
             minionEntity.SetStatData(minionStatData);
-            Debug.Log("[TestSceneSetup] Minion StatData 할당됨");
+            DLog.I("[TestSceneSetup] Minion StatData 할당됨");
         }
         else
         {
-            Debug.LogError("[TestSceneSetup] Goblin EntityStatData 없음 - GameDataGenerator 실행 필요");
+            DLog.E("[TestSceneSetup] Goblin EntityStatData 없음 - GameDataGenerator 실행 필요");
         }
 
         // 5. WeaponSlot 생성 및 무기 프리펩 할당
@@ -320,12 +320,12 @@ public class TestSceneSetup
             {
                 SetupWeaponStructure(weaponGO);
                 minionEntity.EquipWeapon(weapon);
-                Debug.Log("[TestSceneSetup] Minion 무기 할당됨 (Sword & Shield)");
+                DLog.I("[TestSceneSetup] Minion 무기 할당됨 (Sword & Shield)");
             }
         }
         else
         {
-            Debug.LogWarning("[TestSceneSetup] SwordShield 프리펩 없음");
+            DLog.W("[TestSceneSetup] SwordShield 프리펩 없음");
         }
 
         var prefab = PrefabUtility.SaveAsPrefabAsset(minionGO, minionPrefabPath);
@@ -432,7 +432,7 @@ public class TestSceneSetup
             Debug.Log($"[TestSceneSetup] ✓ Minion 생성: {minionGO.name} at {spawnPos}");
         }
 
-        Debug.Log("[TestSceneSetup] ✓ 미니언 3개 배치됨");
+        DLog.I("[TestSceneSetup] ✓ 미니언 3개 배치됨");
     }
 
 }
