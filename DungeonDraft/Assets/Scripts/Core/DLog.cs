@@ -1,0 +1,64 @@
+using UnityEngine;
+
+public enum LogLevel
+{
+    Verbose = 0,  // 입력 원시값, 타이머 세부값
+    Info    = 1,  // 초기화, 상태 전환, 장착/획득
+    Combat  = 2,  // 피격 수치, 공격 판정, 무기 시작/종료
+    Warning = 3,  // 컴포넌트 미연결, 쿨타임/마나 부족
+    Error   = 4,  // null, 로드 실패, 필수 컴포넌트 누락
+    Off     = 5
+}
+
+public static class DLog
+{
+    private static DLogSettings _settings;
+
+    private static LogLevel MinLevel
+    {
+        get
+        {
+            if (_settings == null)
+            {
+                _settings = Resources.Load<DLogSettings>("Settings/DLogSettings");
+                if (_settings == null)
+                {
+#if UNITY_EDITOR
+                    return LogLevel.Verbose;
+#elif DEVELOPMENT_BUILD
+                    return LogLevel.Info;
+#else
+                    return LogLevel.Error;
+#endif
+                }
+            }
+            return _settings.minLevel;
+        }
+    }
+
+    public static void V(string msg) => Write(LogLevel.Verbose, msg);
+    public static void I(string msg) => Write(LogLevel.Info, msg);
+    public static void C(string msg) => Write(LogLevel.Combat, msg);
+    public static void W(string msg) => Write(LogLevel.Warning, msg);
+    public static void E(string msg) => Write(LogLevel.Error, msg);
+
+    private static void Write(LogLevel level, string msg)
+    {
+        if (level < MinLevel) return;
+
+        switch (level)
+        {
+            case LogLevel.Verbose:
+            case LogLevel.Info:
+            case LogLevel.Combat:
+                Debug.Log(msg);
+                break;
+            case LogLevel.Warning:
+                Debug.LogWarning(msg);
+                break;
+            case LogLevel.Error:
+                Debug.LogError(msg);
+                break;
+        }
+    }
+}

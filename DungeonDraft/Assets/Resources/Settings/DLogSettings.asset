@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG ! tag:yaml.org,2002:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 0}
+  m_Type: {class: DLogSettings, ns: , asm: Assembly-CSharp}
+  m_Name: DLogSettings
+  m_EditorClassIdentifier:
+  minLevel: 0
