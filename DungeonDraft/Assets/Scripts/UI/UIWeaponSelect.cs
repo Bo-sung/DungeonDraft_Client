@@ -55,6 +55,7 @@ public class UIWeaponSelect : UIBase
     public override void OnShow()
     {
         base.OnShow();
+        RemoveEvent();
         AddEvent();
     }
 

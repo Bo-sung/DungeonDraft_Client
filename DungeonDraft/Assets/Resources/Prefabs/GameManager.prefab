@@ -51,6 +51,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26b2c0b5411d736439b25903d84b6720, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  uIManager: {fileID: 1579962866644537752}
 --- !u!114 &5280971521639927843
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -259,6 +260,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0d4e23797c5243c479139f19debb6492, type: 3}
+--- !u!114 &1579962866644537752 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8231304834550531824, guid: 0d4e23797c5243c479139f19debb6492, type: 3}
+  m_PrefabInstance: {fileID: 7482273356355524456}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f630828e30655474cb447e7fd652ca37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIManager
 --- !u!224 &2342622966837614158 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5140002269210067238, guid: 0d4e23797c5243c479139f19debb6492, type: 3}

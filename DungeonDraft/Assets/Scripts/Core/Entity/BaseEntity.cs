@@ -4,6 +4,7 @@ using UnityEngine;
 public abstract class BaseEntity : MonoBehaviour, IDamageable
 {
     public event System.Action onDeath;
+    public event System.Action<float, float> onHealthChanged;
     [Header("컴포넌트")]
     [SerializeField] protected Rigidbody rb;
     [SerializeField] protected Collider col;
@@ -282,10 +283,15 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
         float maxStamina = statSystem.GetStat(StatType.MaxStamina);
         float maxMana = statSystem.GetStat(StatType.MaxMana);
 
+        float prevHp = currentHp;
+
         if (currentHp < maxHp)
             currentHp = Mathf.Min(
                 currentHp + statSystem.GetStat(StatType.HpRegen)
                 / 60f * Time.fixedDeltaTime, maxHp);
+
+        if (Mathf.Abs(currentHp - prevHp) >= 0.01f)
+            onHealthChanged?.Invoke(currentHp, maxHp);
 
         if (currentStamina < maxStamina)
             currentStamina = Mathf.Min(
@@ -314,6 +320,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
                   $"감소율:{reductionRate:P0} 최종:{finalDamage:F1} " +
                   $"남은HP:{currentHp:F1}");
 
+        onHealthChanged?.Invoke(currentHp, MaxHp);
         characterAnimator?.TriggerHit();
 
         if (currentHp <= 0f)

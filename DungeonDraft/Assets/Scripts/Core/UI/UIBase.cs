@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public abstract class UIBase : MonoBehaviour
 {
@@ -39,16 +39,16 @@ public abstract class UIBase : MonoBehaviour
 
     }
 
-    /// <summary>?쒕꽕由?而댄룷?뚰듃 ?먮룞 ?좊떦 (?꾩옱 ?ㅻ툕?앺듃 ?곗꽑, ?먯떇? ?대쫫 留ㅼ묶)</summary>
+    /// <summary>자동으로 컴포넌트 찾기 (현재 오브젝트 자식 검색, 이름 일치)</summary>
     protected void AutoFill<T>(ref T component, string fieldName = "") where T : Component
     {
         if (component == null)
         {
-            // 1. ?꾩옱 ?ㅻ툕?앺듃?먯꽌 李얘린 (?대쫫 ?곴??놁씠)
+            // 1. 현재 오브젝트에서 찾기 (자식 제외)
             if (TryGetComponent<T>(out component))
                 return;
 
-            // 2. ?먯떇?먯꽌 李얘린 (?꾨뱶紐낃낵 ?ㅻ툕?앺듃 ?대쫫??媛숈? 寃쎌슦留?
+            // 2. 자식에서 찾기 (필드명과 오브젝트 이름 일치할 때만)
             if (!string.IsNullOrEmpty(fieldName))
             {
                 var children = GetComponentsInChildren<T>();
@@ -63,10 +63,9 @@ public abstract class UIBase : MonoBehaviour
                 }
             }
 
-            // 李얠? 紐삵븳 寃쎌슦
+            // 찾지 못한 경우
             if (component == null && !string.IsNullOrEmpty(fieldName))
                 DLog.Warning($"{fieldName} component could not be found in {gameObject.name} or its children with matching name.");
         }
     }
 }
-

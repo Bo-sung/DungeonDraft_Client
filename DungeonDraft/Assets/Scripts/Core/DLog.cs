@@ -51,13 +51,13 @@ public static class DLog
             case LogLevel.Verbose:
             case LogLevel.Info:
             case LogLevel.Combat:
-                DLog.Info(msg);
+                Debug.Log(msg);
                 break;
             case LogLevel.Warning:
-                DLog.Warning(msg);
+                Debug.LogWarning(msg);
                 break;
             case LogLevel.Error:
-                DLog.Error(msg);
+                Debug.LogError(msg);
                 break;
         }
     }

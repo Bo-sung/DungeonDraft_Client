@@ -32,7 +32,6 @@ public class GameFlowManager
 
     private GameFlowManager()
     {
-        DLog.Info("[GameFlowManager] 싱글톤 인스턴스 생성");
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
@@ -51,7 +50,6 @@ public class GameFlowManager
     {
         if (scene.name == "TestScene" && flowState == FlowState.Game)
         {
-            DLog.Info("[GameFlowManager] TestScene 로드 완료 → GameManager.StartGame() 호출");
             gameManager?.StartGame(null);
         }
     }

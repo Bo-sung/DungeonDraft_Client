@@ -23,6 +23,7 @@ public class GameManager : MonoBehaviour
     private RoomManager roomManager;
     private BaseSubGameManager[] subManagers;
     private WeaponData pendingWeapon;
+    [SerializeField]
     private UIManager uIManager;
     private GameFlowManager gameFlowManager;
     private ResourceManager resourceManager;
@@ -50,7 +51,8 @@ public class GameManager : MonoBehaviour
             rewardSystem
         };
 
-        uIManager = UIManager.Instance;
+        if (uIManager == null)
+            uIManager = UIManager.Instance;
         gameFlowManager = GameFlowManager.Instance;
         resourceManager = ResourceManager.Instance;
     }
@@ -136,6 +138,13 @@ public class GameManager : MonoBehaviour
 
         currentState = GameState.Playing;
         DLog.Info("[GameManager] 게임 시작");
+
+        // HUD 표시 (플레이어 체력, 몬스터 체력바 관리)
+        uIManager.Show(UIManager.UIType.HUD,
+            new UIHUD.Data
+            {
+                player = player
+            });
 
         // 하위 매니저에 게임 시작 브로드캐스트 (RoomManager.OnGameStart()에서 StartRoom() 호출)
         foreach (var mgr in subManagers)

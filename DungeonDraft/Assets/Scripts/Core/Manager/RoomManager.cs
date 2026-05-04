@@ -14,6 +14,9 @@ public class RoomManager : BaseSubGameManager
     [SerializeField] private MinionEntity minionPrefab;
     [SerializeField] private Vector3[] spawnPositions;
 
+    public event System.Action<MinionEntity> onMinionSpawned;
+    public event System.Action<MinionEntity> onMinionDespawned;
+
     private EnemyTable enemyTable;
     private List<MinionEntity> minionList = new();
     private int currentRoomIndex = 0;
@@ -108,6 +111,9 @@ public class RoomManager : BaseSubGameManager
         // 사망 이벤트 콜백 등록
         minion.onDeath += () => UnregisterMinion(minion);
 
+        // 스폰 이벤트 발생 (UIHUD가 구독해서 체력바 풀에서 꺼냄)
+        onMinionSpawned?.Invoke(minion);
+
         DLog.Info($"[RoomManager] 미니언 소환: {minion.name}");
     }
 
@@ -122,6 +128,10 @@ public class RoomManager : BaseSubGameManager
     public void UnregisterMinion(MinionEntity minion)
     {
         minionList.Remove(minion);
+
+        // 체력바 제거 이벤트 발생 (UIHUD가 구독해서 체력바 풀에 반환)
+        onMinionDespawned?.Invoke(minion);
+
         DLog.Info($"[RoomManager] 미니언 제거: {minion.name}");
     }
 

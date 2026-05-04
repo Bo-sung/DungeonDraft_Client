@@ -4,7 +4,7 @@ using UnityEngine;
 public class MinionEntity : PlayerEntity
 {
     [SerializeField] private float detectRange = 8f;
-    [SerializeField] private float attackRange = 1.5f;
+    [SerializeField] private float attackRange = 2.5f;
 
     private AIController aiController;
 

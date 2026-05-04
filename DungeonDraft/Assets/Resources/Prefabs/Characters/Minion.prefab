@@ -150,7 +150,7 @@ GameObject:
   - component: {fileID: 7468429917215442668}
   - component: {fileID: 6171774081593871369}
   - component: {fileID: 3019543184160082416}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Minion
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -255,7 +255,7 @@ MonoBehaviour:
   statData: {fileID: 11400000, guid: cea0036b0ff62834e8d9d103689c43b9, type: 2}
   weaponSlots: []
   detectRange: 8
-  attackRange: 1.5
+  attackRange: 2.5
 --- !u!114 &3019543184160082416
 MonoBehaviour:
   m_ObjectHideFlags: 0
