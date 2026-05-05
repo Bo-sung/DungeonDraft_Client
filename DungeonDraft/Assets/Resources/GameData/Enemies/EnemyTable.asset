@@ -16,12 +16,16 @@ MonoBehaviour:
   - enemyName: Goblin
     entityStatData: {fileID: 11400000, guid: cea0036b0ff62834e8d9d103689c43b9, type: 2}
     weaponData: {fileID: 11400000, guid: 9343c9bedb22a154290e744541fc9058, type: 2}
+    minionPrefab: {fileID: 6171774081593871369, guid: b9d15ea26d155784f850126265c74b2c, type: 3}
   - enemyName: Orc
     entityStatData: {fileID: 11400000, guid: 2f99846844e4f4c43aa0d32cd09e3a4b, type: 2}
     weaponData: {fileID: 11400000, guid: 9343c9bedb22a154290e744541fc9058, type: 2}
+    minionPrefab: {fileID: 6171774081593871369, guid: b9d15ea26d155784f850126265c74b2c, type: 3}
   - enemyName: Troll
     entityStatData: {fileID: 11400000, guid: e14831c57dd2ad24da0fc9e6576f37ac, type: 2}
     weaponData: {fileID: 11400000, guid: 9343c9bedb22a154290e744541fc9058, type: 2}
+    minionPrefab: {fileID: 6171774081593871369, guid: b9d15ea26d155784f850126265c74b2c, type: 3}
   - enemyName: Boss
     entityStatData: {fileID: 11400000, guid: 38e656a965cf07946abff2e5b1e522da, type: 2}
     weaponData: {fileID: 11400000, guid: 9343c9bedb22a154290e744541fc9058, type: 2}
+    minionPrefab: {fileID: 6171774081593871369, guid: b9d15ea26d155784f850126265c74b2c, type: 3}

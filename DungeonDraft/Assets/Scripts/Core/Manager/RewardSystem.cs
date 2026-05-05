@@ -12,10 +12,10 @@ using UnityEngine;
 /// </summary>
 public class RewardSystem : BaseSubGameManager
 {
-    [SerializeField] private SkillTable skillTable;
     [SerializeField] private int choiceCount = 3;
     [SerializeField] private int initialRerolls = 3;
 
+    private SkillTable skillTable;
     private SkillData[] currentChoices;
     private int rerollsRemaining;
     private int consecutiveLosses = 0;
@@ -34,7 +34,12 @@ public class RewardSystem : BaseSubGameManager
             skillTable = ResourceManager.Instance.Table.GetSkillTable();
 
         if (skillTable == null)
+        {
             DLog.Error("[RewardSystem] SkillTable을 찾을 수 없음");
+            return;
+        }
+
+        DLog.Info("[RewardSystem] RewardSystem 초기화 완료");
     }
 
     // ── 보상 UI 표시 ────────────────────────
@@ -51,7 +56,14 @@ public class RewardSystem : BaseSubGameManager
         GenerateChoices();
         DLog.Info($"[RewardSystem] 스킬 선택지 생성: {currentChoices.Length}개");
 
-        // TODO: UI에 currentChoices 표시
+        // UI 표시
+        UIManager.Instance.Show(UIManager.UIType.RewardSelect,
+            new UIRewardSelect.Data
+            {
+                choices = currentChoices,
+                rerollsRemaining = rerollsRemaining,
+                presenter = new RewardSelectPresenter(this)
+            });
     }
 
     // ── 선택지 생성 ────────────────────────
@@ -63,7 +75,16 @@ public class RewardSystem : BaseSubGameManager
 
         for (int i = 0; i < choiceCount; i++)
         {
-            currentChoices[i] = SampleSkillByWeight();
+            SkillData skill = null;
+            int retries = 10;
+
+            while (skill == null && retries > 0)
+            {
+                skill = SampleSkillByWeight();
+                retries--;
+            }
+
+            currentChoices[i] = skill;
         }
     }
 
@@ -103,15 +124,24 @@ public class RewardSystem : BaseSubGameManager
         skillComponent.TryAddSkill(selectedSkill);
         DLog.Info($"[RewardSystem] {selectedSkill.skillName} 획득");
 
+        // 보상 UI 닫기
+        UIManager.Instance.Hide(UIManager.UIType.RewardSelect);
+
         // 다음 방 진행
         GameManager.NotifySkillSelected();
     }
 
     // ── 리롤 ──────────────────────────────
 
-    /// <summary>리롤권 사용</summary>
-    public void Reroll()
+    /// <summary>개별 선택지 리롤 (LOL 아레나 방식)</summary>
+    public void RerollChoice(int choiceIndex)
     {
+        if (choiceIndex < 0 || choiceIndex >= currentChoices.Length)
+        {
+            DLog.Error("[RewardSystem] 유효하지 않은 선택지 인덱스");
+            return;
+        }
+
         if (rerollsRemaining <= 0)
         {
             DLog.Info("[RewardSystem] 리롤권 없음");
@@ -119,10 +149,16 @@ public class RewardSystem : BaseSubGameManager
         }
 
         rerollsRemaining--;
-        GenerateChoices();
-        DLog.Info($"[RewardSystem] 리롤 - 남은 권수: {rerollsRemaining}");
+        currentChoices[choiceIndex] = SampleSkillByWeight();
+        DLog.Info($"[RewardSystem] 선택지 {choiceIndex} 리롤 - 남은 권수: {rerollsRemaining}");
 
-        // TODO: UI 업데이트
+        // UI 업데이트
+        var rewardUI = UIManager.Instance.GetController<UIRewardSelect>(UIManager.UIType.RewardSelect);
+        if (rewardUI != null)
+        {
+            rewardUI.UpdateChoice(choiceIndex, currentChoices[choiceIndex]);
+            rewardUI.UpdateRerollCount(rerollsRemaining);
+        }
     }
 
     // ── 연패 보정 ────────────────────────

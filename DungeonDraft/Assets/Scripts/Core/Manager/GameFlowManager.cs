@@ -48,10 +48,15 @@ public class GameFlowManager
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name == "TestScene" && flowState == FlowState.Game)
+        if (flowState == FlowState.Game && IsGameScene(scene))
         {
             gameManager?.StartGame(null);
         }
+    }
+
+    private bool IsGameScene(Scene scene)
+    {
+        return scene.name.Contains("Game") || scene.name.Contains("Room") || scene.name == "TestScene";
     }
 
     // ── Title 화면 ────
@@ -65,13 +70,11 @@ public class GameFlowManager
 
     // ── Game 화면 ────
 
-    /// <summary>게임 - 방 클리어 (RoomManager에서 호출)</summary>
+    /// <summary>게임 - 방 클리어 (GameManager에서 호출)</summary>
     public void OnGameRoomClear()
     {
         DLog.Info("[GameFlowManager] 방 클리어 → 보상");
         flowState = FlowState.Reward;
-
-        gameManager?.OnRoomClear();
     }
 
     /// <summary>게임 - 플레이어 사망</summary>

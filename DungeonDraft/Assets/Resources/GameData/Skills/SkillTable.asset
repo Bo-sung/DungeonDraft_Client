@@ -14,5 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillTable
   skills:
   - {fileID: 11400000, guid: a3ecc340d00afbd49a47202c18f0b1da, type: 2}
+  - {fileID: 11400000, guid: a94f9e7ffae58b949bef561378562397, type: 2}
   - {fileID: 11400000, guid: 687d6e0ba40650145bd5b83f888fbbfc, type: 2}
+  - {fileID: 11400000, guid: 839bb36369ccce64e8d687d3c5aad654, type: 2}
   - {fileID: 11400000, guid: 145fedf8cefe30149b8bdf0c15d99440, type: 2}
+  - {fileID: 11400000, guid: d73faa0c132f50f4da3628e3cf369271, type: 2}

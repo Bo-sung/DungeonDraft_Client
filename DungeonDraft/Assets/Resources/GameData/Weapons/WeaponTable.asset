@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WeaponTable
   m_EditorClassIdentifier: Assembly-CSharp::WeaponTable
   weapons:
+  - {fileID: 11400000, guid: 9343c9bedb22a154290e744541fc9058, type: 2}
   - {fileID: 11400000, guid: 8b570a161896ece4eb52403181097533, type: 2}
   - {fileID: 11400000, guid: 2733d3ed6cabe6944b576630447021b3, type: 2}
   - {fileID: 11400000, guid: 8622143b8172f2648b7233e7da6c052d, type: 2}
-  - {fileID: 11400000, guid: 9343c9bedb22a154290e744541fc9058, type: 2}

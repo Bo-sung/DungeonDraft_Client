@@ -61,6 +61,10 @@ public class ResourceManager
 
     public WeaponBase LoadWeapon(string weaponName) => Load<WeaponBase>(GameConstants.GetWeaponPath(weaponName));
 
+    // ── 미니언 ────
+
+    public MinionEntity LoadMinion(string enemyName) => Load<MinionEntity>(GameConstants.GetMinionPath(enemyName));
+
     // ── UI ────
 
     public GameObject LoadUIPanel(UIManager.UIType uiType)

@@ -264,6 +264,9 @@ public class GameDataGenerator
         CreateFireballSkill();
         CreateBowAttackSkill();
         CreateIceBeamSkill();
+        CreateHealthRegenSkill();
+        CreateDamageUpSkill();
+        CreateSpeedBoostSkill();
     }
 
     private static void GenerateSkillTable()
@@ -361,6 +364,78 @@ public class GameDataGenerator
         };
 
         SaveSkillAsset(data, "IceBeam");
+    }
+
+    private static void CreateHealthRegenSkill()
+    {
+        var data = new SkillData
+        {
+            skillId = 4001,
+            skillName = "Health Regen",
+            description = "수동 - 매초 체력 재생",
+            category = "Passive",
+            activeType = "None",
+            executorType = "PassiveExecutor",
+            manaCost = 0,
+            cooldown = 0,
+            maxTier = 3,
+            tierMultipliers = new[] { 1f, 1.5f, 2f }
+        };
+
+        data.floatParams = new System.Collections.Generic.List<FloatParam>
+        {
+            new() { key = "hpRegenPerSec", value = 2f }
+        };
+
+        SaveSkillAsset(data, "HealthRegen");
+    }
+
+    private static void CreateDamageUpSkill()
+    {
+        var data = new SkillData
+        {
+            skillId = 4002,
+            skillName = "Damage Up",
+            description = "수동 - 공격력 증가",
+            category = "Passive",
+            activeType = "None",
+            executorType = "PassiveExecutor",
+            manaCost = 0,
+            cooldown = 0,
+            maxTier = 3,
+            tierMultipliers = new[] { 1f, 1.3f, 1.6f }
+        };
+
+        data.floatParams = new System.Collections.Generic.List<FloatParam>
+        {
+            new() { key = "attackBonus", value = 5f }
+        };
+
+        SaveSkillAsset(data, "DamageUp");
+    }
+
+    private static void CreateSpeedBoostSkill()
+    {
+        var data = new SkillData
+        {
+            skillId = 4003,
+            skillName = "Speed Boost",
+            description = "수동 - 이동속도 증가",
+            category = "Passive",
+            activeType = "None",
+            executorType = "PassiveExecutor",
+            manaCost = 0,
+            cooldown = 0,
+            maxTier = 3,
+            tierMultipliers = new[] { 1f, 1.25f, 1.5f }
+        };
+
+        data.floatParams = new System.Collections.Generic.List<FloatParam>
+        {
+            new() { key = "speedBonus", value = 1f }
+        };
+
+        SaveSkillAsset(data, "SpeedBoost");
     }
 
     // ===== Entity Stats =====

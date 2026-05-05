@@ -63,6 +63,9 @@ public class TableManager
         if (!TryLoadTable(GameConstants.PATH_ENEMY_TABLE, out enemyTable))
             DLog.Error("[TableManager] 적 테이블 로드 실패");
 
+        if (skillTable != null)
+            skillTable.Initialize();
+
         DLog.Info("[TableManager] 테이블 초기화 완료");
     }
 

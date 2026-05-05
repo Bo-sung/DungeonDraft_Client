@@ -99,5 +99,11 @@ public class UIElement_button : UIElement_base
         DLog.Verbose($"[UIElement_button] OnClickedEvent called on {gameObject.name}");
         onClicked?.Invoke();
     }
+
+    public bool interactable
+    {
+        get => button != null && button.interactable;
+        set { if (button != null) button.interactable = value; }
+    }
 }
 

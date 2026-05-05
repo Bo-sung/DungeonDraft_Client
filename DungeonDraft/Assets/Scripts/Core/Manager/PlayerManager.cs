@@ -78,4 +78,16 @@ public class PlayerManager : BaseSubGameManager
 
     public PlayerEntity[] GetAllPlayers() => allPlayers.ToArray();
     public int PlayerCount => allPlayers.Count;
+
+    public override void OnGameStart()
+    {
+        if (player != null)
+            player.onDeath += OnPlayerDeath;
+    }
+
+    private void OnPlayerDeath()
+    {
+        DLog.Info("[PlayerManager] 플레이어 사망");
+        GameFlowManager.Instance.OnGamePlayerDead();
+    }
 }

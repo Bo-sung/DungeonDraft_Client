@@ -11,7 +11,6 @@ using UnityEngine;
 /// </summary>
 public class RoomManager : BaseSubGameManager
 {
-    [SerializeField] private MinionEntity minionPrefab;
     [SerializeField] private Vector3[] spawnPositions;
 
     public event System.Action<MinionEntity> onMinionSpawned;
@@ -21,6 +20,7 @@ public class RoomManager : BaseSubGameManager
     private List<MinionEntity> minionList = new();
     private int currentRoomIndex = 0;
     private bool isRoomActive;
+    private float difficultyMultiplier = 1.0f;
 
     protected override void Awake()
     {
@@ -50,12 +50,6 @@ public class RoomManager : BaseSubGameManager
     {
         DLog.Info("[RoomManager] StartRoom() 호출됨");
 
-        if (minionPrefab == null)
-        {
-            DLog.Error("[RoomManager] ✗ minionPrefab이 설정되지 않음");
-            return;
-        }
-
         if (spawnPositions == null || spawnPositions.Length == 0)
         {
             DLog.Error($"[RoomManager] ✗ spawnPositions이 설정되지 않음 (null: {spawnPositions == null}, length: {spawnPositions?.Length ?? 0})");
@@ -71,14 +65,18 @@ public class RoomManager : BaseSubGameManager
 
         DLog.Info($"[RoomManager] ✓ 모든 체크 통과 - {spawnPositions.Length}개 위치에서 미니언 스폰 시작");
 
-        // 스폰 위치에서 미니언 생성 (Goblin으로 고정)
-        foreach (var position in spawnPositions)
+        // 라운드별 적 종류 결정
+        var enemyTypes = GetEnemyTypesForRoom(currentRoomIndex);
+
+        // 스폰 위치에서 미니언 생성
+        for (int i = 0; i < spawnPositions.Length; i++)
         {
-            SpawnMinionAsEnemy("Goblin", position);
+            string enemyType = enemyTypes[i % enemyTypes.Count];
+            SpawnMinionAsEnemy(enemyType, spawnPositions[i]);
         }
 
         isRoomActive = true;
-        DLog.Info($"[RoomManager] ✓ 방 {currentRoomIndex} 시작 - {spawnPositions.Length}개 미니언 소환 완료");
+        DLog.Info($"[RoomManager] ✓ 방 {currentRoomIndex} 시작 (난이도: {difficultyMultiplier:F2}x) - {spawnPositions.Length}개 미니언 소환 완료");
     }
 
     // ── 미니언 관리 ────────────────────────
@@ -93,28 +91,32 @@ public class RoomManager : BaseSubGameManager
             return;
         }
 
-        SpawnMinion(minionPrefab, position, rotation, enemyData);
+        SpawnMinion(enemyName, position, rotation, enemyData);
     }
 
-    /// <summary>미니언 소환</summary>
-    public void SpawnMinion(MinionEntity prefab, Vector3 position, Quaternion rotation = default, Enemy enemyData = null)
+    /// <summary>미니언 소환 (풀에서 꺼냄)</summary>
+    public void SpawnMinion(string enemyName, Vector3 position, Quaternion rotation = default, Enemy enemyData = null)
     {
-        var minion = Instantiate(prefab, position, rotation);
-        RegisterMinion(minion);
-
-        // 적 데이터 초기화
-        if (enemyData != null)
+        var minion = PoolManager.Minion?.Get(enemyName, position, rotation);
+        if (minion == null)
         {
-            minion.InitializeAsEnemy(enemyData);
+            DLog.Error($"[RoomManager] 풀에서 미니언 꺼내기 실패: {enemyName}");
+            return;
         }
 
-        // 사망 이벤트 콜백 등록
+        RegisterMinion(minion);
+
+        if (enemyData != null)
+            minion.InitializeAsEnemy(enemyData);
+
+        // 난이도 스케일링 적용
+        ApplyDifficultyToMinion(minion);
+
         minion.onDeath += () => UnregisterMinion(minion);
 
-        // 스폰 이벤트 발생 (UIHUD가 구독해서 체력바 풀에서 꺼냄)
         onMinionSpawned?.Invoke(minion);
 
-        DLog.Info($"[RoomManager] 미니언 소환: {minion.name}");
+        DLog.Info($"[RoomManager] 미니언 소환: {minion.name} ({enemyName}) (난이도: {difficultyMultiplier:F2}x)");
     }
 
     /// <summary>미니언 등록</summary>
@@ -129,10 +131,14 @@ public class RoomManager : BaseSubGameManager
     {
         minionList.Remove(minion);
 
-        // 체력바 제거 이벤트 발생 (UIHUD가 구독해서 체력바 풀에 반환)
         onMinionDespawned?.Invoke(minion);
 
+        PoolManager.Minion?.Return(minion);
+
         DLog.Info($"[RoomManager] 미니언 제거: {minion.name}");
+
+        if (isRoomActive && minionList.Count == 0)
+            OnRoomClearInternal();
     }
 
     // ── 클리어 판정 ────────────────────────
@@ -192,7 +198,54 @@ public class RoomManager : BaseSubGameManager
 
     public override void OnNextRound()
     {
-        // 다음 방 시작 (현재 미구현)
-        // StartRoom();
+        // 난이도 계산 후 다음 방 시작
+        CalculateDifficultyForNextRound();
+        StartRoom();
+    }
+
+    // ── 난이도 스케일링 ────────────────────
+
+    /// <summary>라운드별 난이도 곱셈값 계산</summary>
+    private void CalculateDifficultyForNextRound()
+    {
+        difficultyMultiplier = 1.0f + (currentRoomIndex * 0.1f);
+        DLog.Info($"[RoomManager] 라운드 {currentRoomIndex} 난이도 설정: {difficultyMultiplier:F2}x");
+    }
+
+    /// <summary>미니언에 난이도 적용 (체력 및 공격력 증가)</summary>
+    private void ApplyDifficultyToMinion(MinionEntity minion)
+    {
+        if (minion == null) return;
+
+        minion.StatSystem.SetBaseStat(StatType.MaxHp, minion.MaxHp * difficultyMultiplier);
+        minion.StatSystem.SetBaseStat(StatType.Attack, minion.Attack * difficultyMultiplier);
+    }
+
+    /// <summary>라운드별 적 종류 결정</summary>
+    private List<string> GetEnemyTypesForRoom(int roomIndex)
+    {
+        var enemies = new List<string>();
+
+        if (roomIndex == 0)
+        {
+            enemies.Add("Goblin");
+        }
+        else if (roomIndex == 1)
+        {
+            enemies.Add("Goblin");
+            enemies.Add("Orc");
+        }
+        else if (roomIndex == 2)
+        {
+            enemies.Add("Orc");
+            enemies.Add("Troll");
+        }
+        else
+        {
+            enemies.Add("Troll");
+            enemies.Add("Boss");
+        }
+
+        return enemies;
     }
 }

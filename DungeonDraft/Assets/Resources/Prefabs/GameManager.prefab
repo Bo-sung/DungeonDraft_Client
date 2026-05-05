@@ -13,9 +13,9 @@ GameObject:
   - component: {fileID: 5280971521639927843}
   - component: {fileID: 6248899902284501316}
   - component: {fileID: 6747052219616759309}
+  - component: {fileID: 4568879210919985631}
   - component: {fileID: -4949549216862691909}
   - component: {fileID: 4710256593248638168}
-  - component: {fileID: 4568879210919985631}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -37,6 +37,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2342622966837614158}
+  - {fileID: 2254777175759421119}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5355798237293642981
@@ -79,7 +80,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85d33a2f787713a4db49171e3ecb8f96, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomManager
-  minionPrefab: {fileID: 6171774081593871369, guid: b9d15ea26d155784f850126265c74b2c, type: 3}
   spawnPositions:
   - {x: -4, y: 1, z: -4}
   - {x: 4, y: 1, z: -4}
@@ -98,6 +98,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerManager
   playerPrefab: {fileID: 6027595218894290789, guid: 06efbe718e222c5449bd23b425023f4e, type: 3}
   spawnPosition: {x: 0, y: 1, z: 0}
+--- !u!114 &4568879210919985631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1612789134316112376}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a83a1069d8018b45b3a84fb49a5e66d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackRangeRenderer
+  effectMaterial: {fileID: 0}
+  warningColor: {r: 1, g: 0, b: 0, a: 0.5}
+  preAttackColor: {r: 1, g: 0.5, b: 0, a: 0.7}
+  blinkSpeed: 3
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 256
 --- !u!114 &-4949549216862691909
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -144,25 +163,200 @@ MonoBehaviour:
   m_PointerBehavior: 0
   m_CursorLockBehavior: 0
   m_ScrollDeltaPerTick: 6
---- !u!114 &4568879210919985631
+--- !u!1 &4384830267529080210
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2462138552734412434}
+  - component: {fileID: 8199333093196187745}
+  m_Layer: 0
+  m_Name: MinionEntityPool
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2462138552734412434
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4384830267529080210}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2254777175759421119}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8199333093196187745
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1612789134316112376}
+  m_GameObject: {fileID: 4384830267529080210}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3a83a1069d8018b45b3a84fb49a5e66d, type: 3}
+  m_Script: {fileID: 11500000, guid: 321fd62b09c6e024ca4445ace3c6c79f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AttackRangeRenderer
-  effectMaterial: {fileID: 0}
-  warningColor: {r: 1, g: 0, b: 0, a: 0.5}
-  preAttackColor: {r: 1, g: 0.5, b: 0, a: 0.7}
-  blinkSpeed: 3
-  groundMask:
-    serializedVersion: 2
-    m_Bits: 256
+  m_EditorClassIdentifier: Assembly-CSharp::MinionEntityPool
+  entries:
+  - enemyName: 
+    prefab: {fileID: 0}
+    initialSize: 0
+  - enemyName: 
+    prefab: {fileID: 0}
+    initialSize: 0
+  - enemyName: 
+    prefab: {fileID: 0}
+    initialSize: 0
+--- !u!1 &4435129047491346998
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2254777175759421119}
+  - component: {fileID: 5636000228330371520}
+  m_Layer: 0
+  m_Name: PoolManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2254777175759421119
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4435129047491346998}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8188813411030657348}
+  - {fileID: 2462138552734412434}
+  - {fileID: 6326931017671041654}
+  m_Father: {fileID: 4848832127960312775}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5636000228330371520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4435129047491346998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf7feadfeaf05af489b0ed671fa3dbd4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PoolManager
+  projectilePool: {fileID: 2255894998973740768}
+  groundEffectPool: {fileID: 4340482806767413050}
+  minionEntityPool: {fileID: 8199333093196187745}
+--- !u!1 &5028131585544376818
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8188813411030657348}
+  - component: {fileID: 2255894998973740768}
+  m_Layer: 0
+  m_Name: ProjectilePool
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8188813411030657348
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5028131585544376818}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2254777175759421119}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2255894998973740768
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5028131585544376818}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7429345f6bf501a45b4624dd418aa437, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonDraft.Skill.ProjectilePool
+  preloadCount: 10
+--- !u!1 &8355865791243925716
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6326931017671041654}
+  - component: {fileID: 4340482806767413050}
+  m_Layer: 0
+  m_Name: GroundEffectPool
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6326931017671041654
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8355865791243925716}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2254777175759421119}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4340482806767413050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8355865791243925716}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 417cc8f5303f6a041b5bc17973715136, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonDraft.Skill.GroundEffectPool
+  preloadCount: 10
 --- !u!1001 &7482273356355524456
 PrefabInstance:
   m_ObjectHideFlags: 0

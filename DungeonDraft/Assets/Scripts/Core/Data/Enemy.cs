@@ -13,11 +13,13 @@ public class Enemy
     [SerializeField] public string enemyName;
     [SerializeField] public EntityStatData entityStatData;
     [SerializeField] public WeaponData weaponData;
+    [SerializeField] public MinionEntity minionPrefab;
 
-    public Enemy(string name, EntityStatData stats, WeaponData weapon)
+    public Enemy(string name, EntityStatData stats, WeaponData weapon, MinionEntity prefab = null)
     {
         this.enemyName = name;
         this.entityStatData = stats;
         this.weaponData = weapon;
+        this.minionPrefab = prefab;
     }
 }

@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 public class MinionEntity : PlayerEntity
@@ -8,32 +7,15 @@ public class MinionEntity : PlayerEntity
 
     private AIController aiController;
 
+    public string EnemyType { get; private set; }
+
     protected override void Awake()
     {
         base.Awake();
         aiController = GetComponent<AIController>();
     }
 
-    private void Start()
-    {
-        SetController(aiController);
-
-        // GameManager에서 가장 가까운 플레이어 참조 (또는 직접 찾기)
-        var targetPlayer = GameManager.Instance?.GetNearestPlayer(transform.position);
-        if (targetPlayer == null)
-            targetPlayer = FindFirstObjectByType<PlayerEntity>();
-
-        if (targetPlayer == null)
-        {
-            DLog.Warning("[MinionEntity] 타겟 플레이어를 찾을 수 없음");
-            return;
-        }
-
-        aiController.Initialize(targetPlayer.transform);
-        aiController.ChangeState(new MinionIdleState(aiController, aiController, detectRange, attackRange));
-    }
-
-    /// <summary>적 데이터로 초기화 (RoomManager에서 호출)</summary>
+    /// <summary>적 데이터로 초기화 - 풀에서 꺼낼 때마다 호출</summary>
     public void InitializeAsEnemy(Enemy enemyData)
     {
         if (enemyData?.entityStatData == null)
@@ -42,6 +24,7 @@ public class MinionEntity : PlayerEntity
             return;
         }
 
+        EnemyType = enemyData.enemyName;
         SetStatData(enemyData.entityStatData);
 
         if (enemyData.weaponData == null)
@@ -59,7 +42,6 @@ public class MinionEntity : PlayerEntity
 
         var weapon = Instantiate(weaponPrefab, transform);
 
-        // 프리펩 로드 시 데이터가 null인 경우 런타임에 설정
         if (weapon.Data == null)
         {
             var weaponData = ResourceManager.Instance.Table.GetWeaponTable().GetWeapon(enemyData.weaponData.weaponName);
@@ -69,7 +51,30 @@ public class MinionEntity : PlayerEntity
 
         EquipWeapon(weapon);
 
+        // AI 초기화 (Start() 대신 여기서 처리 - 풀 재사용 시에도 동작)
+        SetController(aiController);
+
+        var targetPlayer = GameManager.Instance?.GetNearestPlayer(transform.position);
+        if (targetPlayer == null)
+            targetPlayer = FindFirstObjectByType<PlayerEntity>();
+
+        if (targetPlayer == null)
+        {
+            DLog.Warning("[MinionEntity] 타겟 플레이어를 찾을 수 없음");
+            return;
+        }
+
+        aiController.Initialize(targetPlayer.transform);
+        aiController.ChangeState(new MinionIdleState(aiController, aiController, detectRange, attackRange));
+
         DLog.Info($"[MinionEntity] {enemyData.enemyName} 초기화 완료 - 무기: {enemyData.weaponData.weaponName}");
+    }
+
+    /// <summary>풀 반환 전 호출 - 상태 초기화</summary>
+    public void ResetForPool()
+    {
+        ResetForPoolBase();
+        EnemyType = null;
     }
 
     protected override void Die()

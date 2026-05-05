@@ -125,4 +125,9 @@ public static class GameConstants
     {
         return $"Effects/{effectName}";
     }
+
+    public static string GetMinionPath(string enemyName)
+    {
+        return $"Characters/{enemyName}";
+    }
 }

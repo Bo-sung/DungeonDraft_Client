@@ -352,6 +352,25 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
         return true;
     }
 
+    // ── 풀링 지원 ─────────────────────────────
+
+    protected void ResetForPoolBase()
+    {
+        onDeath = null;
+        onHealthChanged = null;
+
+        if (currentWeapon != null)
+        {
+            statSystem.RemoveModifiersBySource(currentWeapon.Data);
+            Destroy(currentWeapon.gameObject);
+            currentWeapon = null;
+            weaponAnimator = null;
+        }
+
+        isDead = false;
+        rb.linearVelocity = Vector3.zero;
+    }
+
     // ── 추상/가상 메서드 ──────────────────────
 
     protected abstract void HandleMovement(Vector2 input);

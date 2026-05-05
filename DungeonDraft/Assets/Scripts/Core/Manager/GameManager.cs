@@ -164,12 +164,9 @@ public class GameManager : MonoBehaviour
         // 하위 매니저에 클리어 브로드캐스트
         foreach (var mgr in subManagers)
             mgr?.OnRoomClear();
-    }
 
-    /// <summary>방 클리어 → 보상 상태 (GameFlowManager 호환성)</summary>
-    public void OnRoomClear()
-    {
-        NotifyRoomClear();
+        // GameFlowManager에 상태 변경 통지
+        gameFlowManager?.OnGameRoomClear();
     }
 
     /// <summary>RewardSystem이 스킬 선택 완료 시 호출 (단방향 통지)</summary>
