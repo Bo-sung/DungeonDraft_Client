@@ -14,6 +14,7 @@ public class TableManager
     private SkillTable skillTable;
     private EntityStatsTable entityStatsTable;
     private EnemyTable enemyTable;
+    private StageTable stageTable;
 
     public TableManager()
     {
@@ -63,6 +64,9 @@ public class TableManager
         if (!TryLoadTable(GameConstants.PATH_ENEMY_TABLE, out enemyTable))
             DLog.Error("[TableManager] 적 테이블 로드 실패");
 
+        if (!TryLoadTable(GameConstants.PATH_STAGE_TABLE, out stageTable))
+            DLog.Error("[TableManager] 스테이지 테이블 로드 실패");
+
         if (skillTable != null)
             skillTable.Initialize();
 
@@ -75,4 +79,5 @@ public class TableManager
     public SkillTable GetSkillTable() => skillTable;
     public EntityStatsTable GetEntityStatsTable() => entityStatsTable;
     public EnemyTable GetEnemyTable() => enemyTable;
+    public StageTable GetStageTable() => stageTable;
 }

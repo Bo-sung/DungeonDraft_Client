@@ -9,6 +9,8 @@ public class UIHUD : UIBase
 
     [SerializeField] private UIElement_playerHealthBar playerHealthBar;
     [SerializeField] private MinionHealthBarManager minionHealthBarManager;
+    [SerializeField] private UIElement_skillHotbar skillHotbar;
+    [SerializeField] private UIElement_passiveSkillList passiveSkillList;
 
     private PlayerEntity player;
     private RoomManager roomManager;
@@ -30,6 +32,8 @@ public class UIHUD : UIBase
 
         InitializePlayerHealthBar();
         InitializeMinionHealthBarManager();
+        InitializeSkillHotbar();
+        InitializePassiveSkillList();
         SubscribeToRoomEvents();
     }
 
@@ -53,6 +57,42 @@ public class UIHUD : UIBase
         }
 
         minionHealthBarManager.Initialize();
+    }
+
+    private void InitializeSkillHotbar()
+    {
+        if (skillHotbar == null)
+        {
+            DLog.Warning("[UIHUD] skillHotbar가 할당되지 않음");
+            return;
+        }
+
+        var skillComponent = player.GetComponent<SkillComponent>();
+        if (skillComponent == null)
+        {
+            DLog.Warning("[UIHUD] SkillComponent를 찾을 수 없음");
+            return;
+        }
+
+        skillHotbar.Initialize(new UIElement_skillHotbar.Data { skillComponent = skillComponent });
+    }
+
+    private void InitializePassiveSkillList()
+    {
+        if (passiveSkillList == null)
+        {
+            DLog.Warning("[UIHUD] passiveSkillList가 할당되지 않음");
+            return;
+        }
+
+        var skillComponent = player.GetComponent<SkillComponent>();
+        if (skillComponent == null)
+        {
+            DLog.Warning("[UIHUD] SkillComponent를 찾을 수 없음");
+            return;
+        }
+
+        passiveSkillList.Initialize(new UIElement_passiveSkillList.Data { skillComponent = skillComponent });
     }
 
     private void SubscribeToRoomEvents()
@@ -90,6 +130,10 @@ public class UIHUD : UIBase
             playerHealthBar = GetComponentInChildren<UIElement_playerHealthBar>();
         if (minionHealthBarManager == null)
             minionHealthBarManager = GetComponentInChildren<MinionHealthBarManager>();
+        if (skillHotbar == null)
+            skillHotbar = GetComponentInChildren<UIElement_skillHotbar>();
+        if (passiveSkillList == null)
+            passiveSkillList = GetComponentInChildren<UIElement_passiveSkillList>();
     }
 
     public override void OnHide()

@@ -321,7 +321,7 @@ public class AttackRangeRenderer : MonoBehaviour
     /// <summary>배치 렌더링 실행</summary>
     private void Flush(Mesh mesh, int count)
     {
-        propBlock.SetVectorArray("_Color", colorBuffer);
+        propBlock.SetVectorArray("_Color", colorBuffer.GetRange(0, count));
         Graphics.DrawMeshInstanced(mesh, 0, effectMaterial, matrices, count, propBlock);
     }
 }

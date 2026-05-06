@@ -73,6 +73,7 @@ public static class GameConstants
     public const string PATH_SKILL_TABLE = "GameData/Skills/SkillTable";
     public const string PATH_ENTITY_STATS_TABLE = "GameData/EntityStats/EntityStatsTable";
     public const string PATH_ENEMY_TABLE = "GameData/Enemies/EnemyTable";
+    public const string PATH_STAGE_TABLE = "GameData/Stages/StageTable";
 
     // Projectiles
     public const string PATH_PROJECTILE_SKILL = "Projectiles/SkillProjectile";
@@ -118,12 +119,12 @@ public static class GameConstants
 
     public static string GetProjectilePath(string projectileName)
     {
-        return $"Projectiles/{projectileName}";
+        return $"Prefabs/Projectiles/{projectileName}";
     }
 
     public static string GetEffectPath(string effectName)
     {
-        return $"Effects/{effectName}";
+        return $"Prefabs/GroundEffects/{effectName}";
     }
 
     public static string GetMinionPath(string enemyName)

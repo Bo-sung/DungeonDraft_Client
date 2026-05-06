@@ -39,6 +39,7 @@ public class GameDataGenerator
         GenerateSkillTable();
         GenerateEntityStatTable();
         GenerateEnemyTable();
+        GenerateStageTable();
         GenerateProjectilePrefabs();
         GenerateGroundEffectPrefabs();
 
@@ -72,6 +73,9 @@ public class GameDataGenerator
 
     [MenuItem("DungeonDraft/Generate/Table/Enemy Table")]
     public static void GenerateEnemyTableOnly() => ExecuteGeneration("EnemyTable", GenerateEnemyTable);
+
+    [MenuItem("DungeonDraft/Generate/Table/Stage Table")]
+    public static void GenerateStageTableOnly() => ExecuteGeneration("StageTable", GenerateStageTable);
 
     // ===== Weapons =====
 
@@ -488,10 +492,10 @@ public class GameDataGenerator
 
         var enemies = new System.Collections.Generic.List<Enemy>
         {
-            CreateEnemyData("Goblin", "Goblin", weaponTable, entityStatsTable, "Greatsword"),
-            CreateEnemyData("Orc", "Orc", weaponTable, entityStatsTable, "Spear"),
-            CreateEnemyData("Troll", "Troll", weaponTable, entityStatsTable, "Sword & Shield"),
-            CreateEnemyData("Boss", "Boss", weaponTable, entityStatsTable, "Bow")
+            CreateEnemyData(0, "Goblin", "Goblin", weaponTable, entityStatsTable, "Greatsword"),
+            CreateEnemyData(1, "Orc", "Orc", weaponTable, entityStatsTable, "Spear"),
+            CreateEnemyData(2, "Troll", "Troll", weaponTable, entityStatsTable, "Sword & Shield"),
+            CreateEnemyData(3, "Boss", "Boss", weaponTable, entityStatsTable, "Bow")
         };
 
         // EnemyTable 생성
@@ -508,7 +512,7 @@ public class GameDataGenerator
         DLog.Info($"[GameDataGenerator] EnemyTable 생성: {tablePath} ({enemies.Count}개 적)");
     }
 
-    private static Enemy CreateEnemyData(string enemyName, string statName, WeaponTable weaponTable, EntityStatsTable entityStatsTable, string weaponName)
+    private static Enemy CreateEnemyData(int enemyId, string enemyName, string statName, WeaponTable weaponTable, EntityStatsTable entityStatsTable, string weaponName)
     {
         var statData = entityStatsTable.GetEntityStats(statName);
         var weaponData = weaponTable.GetWeapon(weaponName);
@@ -525,7 +529,7 @@ public class GameDataGenerator
             return null;
         }
 
-        return new Enemy(enemyName, statData, weaponData);
+        return new Enemy(enemyId, enemyName, statData, weaponData);
     }
 
     private static void CreatePlayerStats()
@@ -761,6 +765,103 @@ public class GameDataGenerator
         EnsureFolder(GameConstants.FOLDER_ENTITY_STATS_ELEMENTS);
         string path = $"{GameConstants.FOLDER_ENTITY_STATS_ELEMENTS}/{name}.asset";
         AssetDatabase.CreateAsset(data, path);
+    }
+
+    // ===== Stages =====
+
+    private static void GenerateStageTable()
+    {
+        CreateStageTable();
+    }
+
+    private static void CreateStageTable()
+    {
+        var stageTable = ScriptableObject.CreateInstance<StageTable>();
+
+        var stages = new System.Collections.Generic.List<StageData>
+        {
+            // 라운드 0: 고블린 3마리 (1.0배)
+            new StageData(
+                0,
+                "Round 1 - Goblin",
+                new EnemySpawn[]
+                {
+                    new(0, 1.0f),
+                    new(0, 1.0f),
+                    new(0, 1.0f),
+                },
+                StageType.Normal
+            ),
+
+            // 라운드 1: 고블린 2마리 + 오크 1마리 (난이도 증가)
+            new StageData(
+                1,
+                "Round 2 - Goblin & Orc",
+                new EnemySpawn[]
+                {
+                    new(0, 1.1f),
+                    new(1, 1.2f),
+                    new(0, 1.1f),
+                },
+                StageType.Normal
+            ),
+
+            // 라운드 2: 오크 2마리 + 트롤 1마리
+            new StageData(
+                2,
+                "Round 3 - Orc & Troll",
+                new EnemySpawn[]
+                {
+                    new(1, 1.2f),
+                    new(2, 1.3f),
+                    new(1, 1.2f),
+                },
+                StageType.Normal
+            ),
+
+            // 라운드 3: 보스 스테이지
+            new StageData(
+                3,
+                "Boss - Troll Boss",
+                new EnemySpawn[]
+                {
+                    new(3, 2.0f),
+                },
+                StageType.Boss
+            ),
+
+            // 라운드 4: 엘리트 라운드
+            new StageData(
+                4,
+                "Round 5 - Elite",
+                new EnemySpawn[]
+                {
+                    new(2, 1.4f),
+                    new(2, 1.4f),
+                    new(2, 1.5f),
+                },
+                StageType.Elite
+            ),
+
+            // 라운드 5: 보스 2 (더 강한 보스)
+            new StageData(
+                5,
+                "Boss 2 - Final Boss",
+                new EnemySpawn[]
+                {
+                    new(3, 2.5f),
+                },
+                StageType.Boss
+            ),
+        };
+
+        SetPrivateField(stageTable, "stages", stages.ToArray());
+
+        EnsureFolder("Assets/Resources/GameData/Stages");
+        string tablePath = "Assets/Resources/GameData/Stages/StageTable.asset";
+        AssetDatabase.CreateAsset(stageTable, tablePath);
+
+        DLog.Info("[GameDataGenerator] ✓ StageTable 생성 완료");
     }
 
 }

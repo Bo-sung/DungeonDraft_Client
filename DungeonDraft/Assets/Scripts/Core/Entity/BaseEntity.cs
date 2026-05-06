@@ -58,6 +58,10 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
 
         CacheAnimators();
         skillComponent = GetComponent<SkillComponent>();
+        if (skillComponent == null)
+            DLog.Warning($"[BaseEntity] {gameObject.name} - SkillComponent not found!");
+        else
+            DLog.Info($"[BaseEntity] {gameObject.name} - SkillComponent found");
         InitStats();
     }
 
@@ -315,7 +319,7 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
             defense / (defense + DefenseK), MaxDamageReduction);
         float finalDamage = damage * (1f - reductionRate);
 
-        currentHp -= finalDamage;
+        currentHp = Mathf.Max(0f, currentHp - finalDamage);
         DLog.Info($"[{gameObject.name}] 피격 / 입력:{damage:F1} " +
                   $"감소율:{reductionRate:P0} 최종:{finalDamage:F1} " +
                   $"남은HP:{currentHp:F1}");
@@ -369,6 +373,10 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
 
         isDead = false;
         rb.linearVelocity = Vector3.zero;
+
+        currentHp = MaxHp;
+        currentStamina = MaxStamina;
+        currentMana = MaxMana;
     }
 
     // ── 추상/가상 메서드 ──────────────────────

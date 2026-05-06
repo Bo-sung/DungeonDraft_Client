@@ -11,6 +11,8 @@ public class UIElement_skillChoice : UIElement_base
     public event OnRerolledDelegate onRerolled;
 
     [SerializeField]
+    private Image skillIconImage;
+    [SerializeField]
     private TMP_Text skillNameText;
     [SerializeField]
     private TMP_Text skillDescText;
@@ -37,6 +39,8 @@ public class UIElement_skillChoice : UIElement_base
         choiceIndex = index;
         isSelected = false;
 
+        if (skillIconImage != null && skill.icon != null)
+            skillIconImage.sprite = skill.icon;
         skillNameText.text = skill.skillName;
         skillDescText.text = skill.description;
         rerollBtn.interactable = true;
@@ -50,6 +54,7 @@ public class UIElement_skillChoice : UIElement_base
     public void Clear()
     {
         currentSkill = null;
+        skillIconImage.sprite = null;
         skillNameText.text = "-";
         skillDescText.text = "-";
         rerollBtn.interactable = false;
@@ -74,7 +79,7 @@ public class UIElement_skillChoice : UIElement_base
         }
     }
 
-    private void AddEvent()
+    protected override void AddEvent()
     {
         if (currentSkill != null)
         {
@@ -83,7 +88,7 @@ public class UIElement_skillChoice : UIElement_base
         }
     }
 
-    private void RemoveEvent()
+    protected override void RemoveEvent()
     {
         cardButton.onClick.RemoveListener(OnCardClicked);
         rerollBtn.onClicked -= OnRerollBtnClicked;
@@ -108,6 +113,7 @@ public class UIElement_skillChoice : UIElement_base
     protected override void FillComponents()
     {
         base.FillComponents();
+        AutoFill(ref skillIconImage, "SkillIcon");
         AutoFill(ref skillNameText, "skillNameText");
         AutoFill(ref skillDescText, "skillDescText");
         AutoFill(ref rerollBtn, "rerollBtn");

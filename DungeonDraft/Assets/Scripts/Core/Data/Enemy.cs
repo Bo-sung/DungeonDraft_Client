@@ -10,13 +10,15 @@ using UnityEngine;
 [System.Serializable]
 public class Enemy
 {
+    [SerializeField] public int enemyId;
     [SerializeField] public string enemyName;
     [SerializeField] public EntityStatData entityStatData;
     [SerializeField] public WeaponData weaponData;
     [SerializeField] public MinionEntity minionPrefab;
 
-    public Enemy(string name, EntityStatData stats, WeaponData weapon, MinionEntity prefab = null)
+    public Enemy(int id, string name, EntityStatData stats, WeaponData weapon, MinionEntity prefab = null)
     {
+        this.enemyId = id;
         this.enemyName = name;
         this.entityStatData = stats;
         this.weaponData = weapon;

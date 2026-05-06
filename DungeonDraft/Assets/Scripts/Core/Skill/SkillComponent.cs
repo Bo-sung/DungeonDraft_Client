@@ -114,11 +114,23 @@ public class SkillComponent : MonoBehaviour
 
     public void OnSkillPressed(int slotIndex)
     {
-        if (!IsValidSlot(slotIndex)) return;
+        DLog.Info($"[SkillComponent] OnSkillPressed called: slotIndex={slotIndex}, slotCount={slots.Count}");
+
+        if (!IsValidSlot(slotIndex))
+        {
+            DLog.Warning($"[SkillComponent] Invalid slot: {slotIndex} (totalSlots: {slots.Count})");
+            return;
+        }
 
         var slot = slots[slotIndex];
         var executor = SkillExecutorFactory.Get(slot.Data.executorType);
-        if (executor == null) return;
+        if (executor == null)
+        {
+            DLog.Error($"[SkillComponent] Executor not found for {slot.Data.executorType}");
+            return;
+        }
+
+        DLog.Info($"[SkillComponent] Skill '{slot.Data.skillName}' pressed - Ready:{slot.IsReady}, Cooldown:{slot.CooldownRemaining:F1}s");
 
         // 쿨타임 체크
         if (!slot.IsReady)
@@ -130,7 +142,7 @@ public class SkillComponent : MonoBehaviour
         // 마나 체크 (지속형은 누를 때 1회만)
         if (!owner.ConsumeMana(slot.Data.manaCost))
         {
-            DLog.Info($"[SkillComponent] {slot.Data.skillName} 마나 부족");
+            DLog.Info($"[SkillComponent] {slot.Data.skillName} 마나 부족 (cost:{slot.Data.manaCost})");
             return;
         }
 
@@ -140,6 +152,7 @@ public class SkillComponent : MonoBehaviour
         if (slot.Data.activeType != "Sustain")
             slot.StartCooldown();
 
+        DLog.Info($"[SkillComponent] Executing {slot.Data.skillName} (tier:{slot.CurrentTier}, type:{slot.Data.activeType})");
         executor.OnPressed(ctx, slot.Data, slot.CurrentTier);
     }
 

@@ -65,7 +65,8 @@ public class UIManager : MonoBehaviour
             var eventSystemGO = new GameObject("EventSystem");
             eventSystemGO.AddComponent<EventSystem>();
             eventSystemGO.AddComponent<StandaloneInputModule>();
-            DLog.Info("[UIManager] EventSystem 생성");
+            DontDestroyOnLoad(eventSystemGO);
+            DLog.Info("[UIManager] EventSystem 생성 및 DontDestroyOnLoad 적용");
         }
 
         // Canvas 찾기 (없으면 생성)

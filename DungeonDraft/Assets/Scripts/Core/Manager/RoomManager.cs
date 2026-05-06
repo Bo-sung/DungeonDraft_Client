@@ -17,10 +17,11 @@ public class RoomManager : BaseSubGameManager
     public event System.Action<MinionEntity> onMinionDespawned;
 
     private EnemyTable enemyTable;
+    private StageTable stageTable;
     private List<MinionEntity> minionList = new();
     private int currentRoomIndex = 0;
     private bool isRoomActive;
-    private float difficultyMultiplier = 1.0f;
+    private StageData currentStageData;
 
     protected override void Awake()
     {
@@ -34,6 +35,12 @@ public class RoomManager : BaseSubGameManager
         if (enemyTable == null)
         {
             DLog.Error("[RoomManager] EnemyTable을 로드할 수 없음");
+        }
+
+        stageTable = ResourceManager.Instance.Table.GetStageTable();
+        if (stageTable == null)
+        {
+            DLog.Error("[RoomManager] StageTable을 로드할 수 없음");
         }
     }
 
@@ -52,37 +59,61 @@ public class RoomManager : BaseSubGameManager
 
         if (spawnPositions == null || spawnPositions.Length == 0)
         {
-            DLog.Error($"[RoomManager] ✗ spawnPositions이 설정되지 않음 (null: {spawnPositions == null}, length: {spawnPositions?.Length ?? 0})");
+            DLog.Error($"[RoomManager] ✗ spawnPositions이 설정되지 않음");
             return;
         }
 
         if (enemyTable == null)
         {
             DLog.Error("[RoomManager] ✗ enemyTable을 로드할 수 없음");
-            DLog.Error("[RoomManager] ResourceManager.Instance.Table.GetEnemyTable() = null");
             return;
         }
 
-        DLog.Info($"[RoomManager] ✓ 모든 체크 통과 - {spawnPositions.Length}개 위치에서 미니언 스폰 시작");
+        if (stageTable == null)
+        {
+            DLog.Error("[RoomManager] ✗ stageTable을 로드할 수 없음");
+            return;
+        }
 
-        // 라운드별 적 종류 결정
-        var enemyTypes = GetEnemyTypesForRoom(currentRoomIndex);
+        // 스테이지 데이터 로드
+        currentStageData = stageTable.GetStage(currentRoomIndex);
+        if (currentStageData == null)
+        {
+            DLog.Error($"[RoomManager] ✗ 스테이지 {currentRoomIndex} 데이터를 찾을 수 없음");
+            return;
+        }
+
+        DLog.Info($"[RoomManager] ✓ 스테이지 데이터 로드: {currentStageData.stageName} ({currentStageData.stageType})");
 
         // 스폰 위치에서 미니언 생성
         for (int i = 0; i < spawnPositions.Length; i++)
         {
-            string enemyType = enemyTypes[i % enemyTypes.Count];
-            SpawnMinionAsEnemy(enemyType, spawnPositions[i]);
+            var enemySpawn = currentStageData.GetEnemySpawn(i);
+            SpawnMinionAsEnemy(enemySpawn.enemyId, spawnPositions[i], enemySpawn.statMultiplier);
         }
 
         isRoomActive = true;
-        DLog.Info($"[RoomManager] ✓ 방 {currentRoomIndex} 시작 (난이도: {difficultyMultiplier:F2}x) - {spawnPositions.Length}개 미니언 소환 완료");
+        DLog.Info($"[RoomManager] ✓ 방 {currentRoomIndex} 시작 - {spawnPositions.Length}개 미니언 소환 완료");
     }
 
     // ── 미니언 관리 ────────────────────────
 
-    /// <summary>미니언 소환 (적 데이터 기반)</summary>
-    public void SpawnMinionAsEnemy(string enemyName, Vector3 position, Quaternion rotation = default)
+    /// <summary>미니언 소환 (int ID 기반)</summary>
+    public void SpawnMinionAsEnemy(int enemyId, Vector3 position, float statMultiplier = 1.0f, Quaternion rotation = default)
+    {
+        var enemyData = enemyTable.GetEnemy(enemyId);
+        if (enemyData == null)
+        {
+            DLog.Error($"[RoomManager] ID {enemyId} 데이터를 찾을 수 없음");
+            return;
+        }
+
+        SpawnMinion(enemyData.enemyName, position, rotation, enemyData, statMultiplier);
+    }
+
+    /// <summary>미니언 소환 (string 이름 기반 - Deprecated)</summary>
+    [System.Obsolete("SpawnMinionAsEnemy(int)를 사용하세요.")]
+    public void SpawnMinionAsEnemy(string enemyName, Vector3 position, float statMultiplier = 1.0f, Quaternion rotation = default)
     {
         var enemyData = enemyTable.GetEnemy(enemyName);
         if (enemyData == null)
@@ -91,11 +122,11 @@ public class RoomManager : BaseSubGameManager
             return;
         }
 
-        SpawnMinion(enemyName, position, rotation, enemyData);
+        SpawnMinion(enemyName, position, rotation, enemyData, statMultiplier);
     }
 
     /// <summary>미니언 소환 (풀에서 꺼냄)</summary>
-    public void SpawnMinion(string enemyName, Vector3 position, Quaternion rotation = default, Enemy enemyData = null)
+    public void SpawnMinion(string enemyName, Vector3 position, Quaternion rotation = default, Enemy enemyData = null, float statMultiplier = 1.0f)
     {
         var minion = PoolManager.Minion?.Get(enemyName, position, rotation);
         if (minion == null)
@@ -109,14 +140,14 @@ public class RoomManager : BaseSubGameManager
         if (enemyData != null)
             minion.InitializeAsEnemy(enemyData);
 
-        // 난이도 스케일링 적용
-        ApplyDifficultyToMinion(minion);
+        // 개별 스텟 배수 적용
+        ApplyStatMultiplierToMinion(minion, statMultiplier);
 
         minion.onDeath += () => UnregisterMinion(minion);
 
         onMinionSpawned?.Invoke(minion);
 
-        DLog.Info($"[RoomManager] 미니언 소환: {minion.name} ({enemyName}) (난이도: {difficultyMultiplier:F2}x)");
+        DLog.Info($"[RoomManager] 미니언 소환: {minion.name} ({enemyName}) (배수: {statMultiplier:F2}x)");
     }
 
     /// <summary>미니언 등록</summary>
@@ -205,47 +236,22 @@ public class RoomManager : BaseSubGameManager
 
     // ── 난이도 스케일링 ────────────────────
 
-    /// <summary>라운드별 난이도 곱셈값 계산</summary>
+    /// <summary>라운드별 난이도 곱셈값 계산 (StageData에서 읽음)</summary>
     private void CalculateDifficultyForNextRound()
     {
-        difficultyMultiplier = 1.0f + (currentRoomIndex * 0.1f);
-        DLog.Info($"[RoomManager] 라운드 {currentRoomIndex} 난이도 설정: {difficultyMultiplier:F2}x");
+        // 난이도는 이제 StageTable에서 읽음
+        // 이 메서드는 호환성 유지용 (호출 시 StartRoom에서 로드됨)
+        DLog.Info($"[RoomManager] 다음 라운드 준비: {currentRoomIndex}");
     }
 
-    /// <summary>미니언에 난이도 적용 (체력 및 공격력 증가)</summary>
-    private void ApplyDifficultyToMinion(MinionEntity minion)
+    /// <summary>미니언에 스텟 배수 적용 (개별 난이도 조정)</summary>
+    private void ApplyStatMultiplierToMinion(MinionEntity minion, float statMultiplier)
     {
         if (minion == null) return;
 
-        minion.StatSystem.SetBaseStat(StatType.MaxHp, minion.MaxHp * difficultyMultiplier);
-        minion.StatSystem.SetBaseStat(StatType.Attack, minion.Attack * difficultyMultiplier);
+        minion.StatSystem.SetBaseStat(StatType.MaxHp, minion.MaxHp * statMultiplier);
+        minion.StatSystem.SetBaseStat(StatType.Attack, minion.Attack * statMultiplier);
+        minion.StatSystem.SetBaseStat(StatType.Defense, minion.Defense * statMultiplier);
     }
 
-    /// <summary>라운드별 적 종류 결정</summary>
-    private List<string> GetEnemyTypesForRoom(int roomIndex)
-    {
-        var enemies = new List<string>();
-
-        if (roomIndex == 0)
-        {
-            enemies.Add("Goblin");
-        }
-        else if (roomIndex == 1)
-        {
-            enemies.Add("Goblin");
-            enemies.Add("Orc");
-        }
-        else if (roomIndex == 2)
-        {
-            enemies.Add("Orc");
-            enemies.Add("Troll");
-        }
-        else
-        {
-            enemies.Add("Troll");
-            enemies.Add("Boss");
-        }
-
-        return enemies;
-    }
 }

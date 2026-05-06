@@ -16,6 +16,7 @@ MonoBehaviour:
     skillId: 4003
     skillName: Speed Boost
     description: "\uC218\uB3D9 - \uC774\uB3D9\uC18D\uB3C4 \uC99D\uAC00"
+    icon: {fileID: 10011, guid: 083b9ea3bd433ef47915606525dce035, type: 3}
     category: Passive
     activeType: None
     executorType: PassiveExecutor

@@ -17,6 +17,7 @@ MonoBehaviour:
     skillName: Fireball
     description: "\uBC94\uC704 \uD654\uC5FC \uACF5\uACA9 - \uBC94\uC704 \uB0B4 \uBAA8\uB4E0
       \uC801\uC5D0\uAC8C \uD53C\uD574"
+    icon: {fileID: 10002, guid: 083b9ea3bd433ef47915606525dce035, type: 3}
     category: Active
     activeType: Instant
     executorType: FireballExecutor

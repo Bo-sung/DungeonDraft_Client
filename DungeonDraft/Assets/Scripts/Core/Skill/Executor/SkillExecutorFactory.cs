@@ -6,7 +6,8 @@ public static class SkillExecutorFactory
     private static readonly Dictionary<string, SkillExecutor> executors = new()
     {
         { "StatBuffExecutor", new StatBuffExecutor() },
-        // 스킬 추가 시 여기에 등록
+        { "FireballExecutor", new FireballExecutor() },
+        { "BowExecutor", new BowExecutor() },
     };
 
     public static SkillExecutor Get(string executorType)

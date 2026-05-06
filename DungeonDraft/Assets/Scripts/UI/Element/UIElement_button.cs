@@ -2,50 +2,6 @@
 using UnityEngine.UI;
 using TMPro;
 
-public class UIElement_base : MonoBehaviour
-{
-    public interface IUIElementData
-    {
-
-    }
-
-    protected virtual void AddEvent() { }
-    protected virtual void RemoveEvent() { }
-
-    public virtual void Initialize(IUIElementData data)
-    {
-        RemoveEvent();
-        AddEvent();
-    }
-
-    [ContextMenu("AutoFillComponent")]
-    private void AutoFillComponent()
-    {
-        FillComponents();
-    }
-
-    protected virtual void FillComponents()
-    {
-
-    }
-
-    /// <summary>?쒕꽕由?而댄룷?뚰듃 ?먮룞 ?좊떦</summary>
-    protected void AutoFill<T>(ref T component, string fieldName = "") where T : Component
-    {
-        if (component == null)
-        {
-            if (!TryGetComponent<T>(out component))
-            {
-                component = GetComponentInChildren<T>();
-                if (component != null)
-                {
-                    string name = string.IsNullOrEmpty(fieldName) ? typeof(T).Name : fieldName;
-                    DLog.Warning($"{name} component is not assigned in {gameObject.name}, but found in children. Auto-assigning.");
-                }
-            }
-        }
-    }
-}
 public class UIElement_button : UIElement_base
 {
     public class Data : IUIElementData

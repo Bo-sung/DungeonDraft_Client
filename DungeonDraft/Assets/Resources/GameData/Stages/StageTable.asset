@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b88c371a839fba4abab41e0b7f34b1e, type: 3}
+  m_Name: StageTable
+  m_EditorClassIdentifier: Assembly-CSharp::StageTable
+  stages:
+  - stageIndex: 0
+    stageName: Round 1 - Goblin
+    stageType: 0
+    enemies:
+    - enemyId: 0
+      statMultiplier: 1
+    - enemyId: 0
+      statMultiplier: 1
+    - enemyId: 0
+      statMultiplier: 1
+  - stageIndex: 1
+    stageName: Round 2 - Goblin & Orc
+    stageType: 0
+    enemies:
+    - enemyId: 0
+      statMultiplier: 1.1
+    - enemyId: 1
+      statMultiplier: 1.2
+    - enemyId: 0
+      statMultiplier: 1.1
+  - stageIndex: 2
+    stageName: Round 3 - Orc & Troll
+    stageType: 0
+    enemies:
+    - enemyId: 1
+      statMultiplier: 1.2
+    - enemyId: 2
+      statMultiplier: 1.3
+    - enemyId: 1
+      statMultiplier: 1.2
+  - stageIndex: 3
+    stageName: Boss - Troll Boss
+    stageType: 1
+    enemies:
+    - enemyId: 3
+      statMultiplier: 2
+  - stageIndex: 4
+    stageName: Round 5 - Elite
+    stageType: 2
+    enemies:
+    - enemyId: 2
+      statMultiplier: 1.4
+    - enemyId: 2
+      statMultiplier: 1.4
+    - enemyId: 2
+      statMultiplier: 1.5
+  - stageIndex: 5
+    stageName: Boss 2 - Final Boss
+    stageType: 1
+    enemies:
+    - enemyId: 3
+      statMultiplier: 2.5

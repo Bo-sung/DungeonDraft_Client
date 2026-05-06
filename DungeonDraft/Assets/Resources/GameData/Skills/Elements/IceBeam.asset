@@ -16,6 +16,7 @@ MonoBehaviour:
     skillId: 3001
     skillName: Ice Beam
     description: "\uB0C9\uB3D9 \uBE54 - \uC9C0\uC18D \uBC94\uC704 \uD53C\uD574"
+    icon: {fileID: 10001, guid: 083b9ea3bd433ef47915606525dce035, type: 3}
     category: Active
     activeType: Sustain
     executorType: SustainExecutor

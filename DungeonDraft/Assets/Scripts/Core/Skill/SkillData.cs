@@ -8,6 +8,7 @@ public class SkillData
     public int skillId;
     public string skillName;
     public string description;
+    public Sprite icon;          // 스킬 아이콘
     public string category;      // "Active" / "Passive"
     public string activeType;    // "Instant" / "Charge" / "Sustain"
     public string executorType;  // Executor 클래스명

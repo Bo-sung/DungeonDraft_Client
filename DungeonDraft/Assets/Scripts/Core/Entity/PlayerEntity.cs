@@ -63,6 +63,11 @@ public class PlayerEntity : BaseEntity
     {
         base.Die();
         DLog.Info("[PlayerEntity] 플레이어 사망");
-        // 추후 게임오버 처리 연결
+        // MinionEntity가 PlayerEntity를 상속받아 Die()를 호출할 수 있으므로
+        // gameObject.name이나 layer로 실제 플레이어인지 확인
+        if (gameObject.CompareTag("Player") || gameObject.layer == LayerMask.NameToLayer(GameConstants.LAYER_TEAM1))
+        {
+            GameFlowManager.Instance?.OnGamePlayerDead();
+        }
     }
 }
