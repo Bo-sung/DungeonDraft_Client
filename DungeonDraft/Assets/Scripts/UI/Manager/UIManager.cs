@@ -28,17 +28,16 @@ public class UIManager : MonoBehaviour
     private static UIManager instance;
     public static UIManager Instance => instance;
 
-    // UI 프리펩 경로 (Resources 폴더 기준)
     private readonly Dictionary<UIType, string> uiPrefabPaths = new()
     {
-        { UIType.MainMenu, "Prefabs/UI/UITitle" },
-        { UIType.Settings, "Prefabs/UI/UISettings" },
-        { UIType.Inventory, "Prefabs/UI/UIInventory" },
-        { UIType.Pause, "Prefabs/UI/UIPause" },
-        { UIType.WeaponSelect, "Prefabs/UI/UIWeaponSelect" },
-        { UIType.RewardSelect, "Prefabs/UI/UIRewardSelect" },
-        { UIType.GameOver, "Prefabs/UI/UIGameOver" },
-        { UIType.HUD, "Prefabs/UI/UIHUD" }
+        { UIType.MainMenu, "Prefabs/UI/Screen/UITitle" },
+        { UIType.Settings, "Prefabs/UI/Screen/UISettings" },
+        { UIType.Inventory, "Prefabs/UI/Screen/UIInventory" },
+        { UIType.Pause, "Prefabs/UI/Screen/UIPause" },
+        { UIType.WeaponSelect, "Prefabs/UI/UIWeaponSelect" }, // 현재 UI/ 폴더에 있음
+        { UIType.RewardSelect, "Prefabs/UI/Screen/UIRewardSelect" },
+        { UIType.GameOver, "Prefabs/UI/Screen/UIGameOver" },
+        { UIType.HUD, "Prefabs/UI/Screen/UIHUD" }
     };
 
     // 생성된 UI 저장소

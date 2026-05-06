@@ -52,7 +52,7 @@ public static class GameConstants
     public const string FOLDER_EFFECTS_PREFABS = "Assets/Resources/GameData/GroundEffects/Prefabs";
 
     // Characters
-    public const string FOLDER_CHARACTERS = "Assets/Resources/Characters";
+    public const string FOLDER_CHARACTERS = "Assets/Resources/Prefabs/Characters";
 
     // ===== Resource Paths (Runtime) =====
     // Weapons (Elements 폴더)
@@ -76,19 +76,19 @@ public static class GameConstants
     public const string PATH_STAGE_TABLE = "GameData/Stages/StageTable";
 
     // Projectiles
-    public const string PATH_PROJECTILE_SKILL = "Projectiles/SkillProjectile";
-    public const string PATH_PROJECTILE_ARROW = "Projectiles/ArrowProjectile";
-    public const string PATH_PROJECTILE_MONSTER = "Projectiles/MonsterProjectile";
-    public const string PATH_PROJECTILE_BOSS = "Projectiles/BossProjectile";
+    public const string PATH_PROJECTILE_SKILL = "Prefabs/Projectiles/SkillProjectile";
+    public const string PATH_PROJECTILE_ARROW = "Prefabs/Projectiles/ArrowProjectile";
+    public const string PATH_PROJECTILE_MONSTER = "Prefabs/Projectiles/MonsterProjectile";
+    public const string PATH_PROJECTILE_BOSS = "Prefabs/Projectiles/BossProjectile";
 
     // Effects
-    public const string PATH_EFFECT_FIRE = "Effects/FireGround";
-    public const string PATH_EFFECT_POISON = "Effects/PoisonGround";
-    public const string PATH_EFFECT_ICE = "Effects/IceGround";
+    public const string PATH_EFFECT_FIRE = "Prefabs/GroundEffects/FireGround";
+    public const string PATH_EFFECT_POISON = "Prefabs/GroundEffects/PoisonGround";
+    public const string PATH_EFFECT_ICE = "Prefabs/GroundEffects/IceGround";
 
     // Characters
-    public const string PATH_CHARACTER_MINION = "Characters/Minion";
-    public const string PATH_CHARACTER_PLAYER = "Characters/Player";
+    public const string PATH_CHARACTER_MINION = "Prefabs/Characters/Minion";
+    public const string PATH_CHARACTER_PLAYER = "Prefabs/Characters/Player";
 
     // ===== Convenience Methods =====
     public static LayerMask GetTeamMask(int teamNumber)
@@ -129,6 +129,6 @@ public static class GameConstants
 
     public static string GetMinionPath(string enemyName)
     {
-        return $"Characters/{enemyName}";
+        return $"Prefabs/Characters/{enemyName}";
     }
 }

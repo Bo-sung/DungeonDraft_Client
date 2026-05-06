@@ -23,6 +23,9 @@ public abstract class RangeWeaponBase : WeaponBase
     // 공격 상태
     protected bool isPrimaryAttacking;
     protected bool isSecondaryAttacking;
+    protected float primaryAttackTimer;
+
+    protected bool CanPrimaryAttack => !isPrimaryAttacking && CanUsePrimary;
 
     // ── 대시 ────────────────────────────────
     protected bool isDashing;
@@ -42,10 +45,29 @@ public abstract class RangeWeaponBase : WeaponBase
         targetLayer = GameConstants.GetTargetLayerForOwner(owner.gameObject.layer);
     }
 
+    protected void StartPrimaryAttack(float duration)
+    {
+        isPrimaryAttacking = true;
+        primaryAttackTimer = duration;
+        StartPrimaryCooldown();
+    }
+
     protected virtual void FixedUpdate()
     {
         if (isDashing)
             UpdateDash();
+
+        UpdateWeaponCooldowns(Time.fixedDeltaTime);
+
+        if (isPrimaryAttacking)
+        {
+            primaryAttackTimer -= Time.fixedDeltaTime;
+            if (primaryAttackTimer <= 0f)
+            {
+                isPrimaryAttacking = false;
+                weaponAnimator?.PlayIdle();
+            }
+        }
     }
 
     protected void StartDash(Vector3 direction)

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public abstract class MeleeWeaponBase : WeaponBase
 {
@@ -49,6 +49,8 @@ public abstract class MeleeWeaponBase : WeaponBase
         if (isDashing)
             UpdateDash();
 
+        UpdateWeaponCooldowns(Time.fixedDeltaTime);
+
         // 怨듦꺽 ??대㉧ 媛깆떊
         if (isPrimaryAttacking)
         {
@@ -79,8 +81,8 @@ public abstract class MeleeWeaponBase : WeaponBase
     public override bool IsSecondaryAttacking => isSecondaryAttacking;
     public override bool CanMoveWhileSecondaryAttacking => canMoveWhileSecondaryAttacking;
 
-    protected bool CanPrimaryAttack => !isPrimaryAttacking;
-    protected bool CanSecondaryAttack => !isSecondaryAttacking;
+    protected bool CanPrimaryAttack => !isPrimaryAttacking && CanUsePrimary;
+    protected bool CanSecondaryAttack => !isSecondaryAttacking && CanUseSecondary;
 
     protected void StartPrimaryAttack(float duration)
     {
@@ -95,6 +97,7 @@ public abstract class MeleeWeaponBase : WeaponBase
         isSecondaryAttacking = true;
         secondaryAttackTimer = duration;
         secondaryAttackDirection = transform.forward;
+        StartSecondaryCooldown();
         DLog.Combat($"[{System.DateTime.Now:HH:mm:ss.fff}] [MeleeWeapon] Secondary Attack Start (duration: {duration})");
     }
 

@@ -7,7 +7,7 @@ public static class SkillExecutorFactory
     {
         { "StatBuffExecutor", new StatBuffExecutor() },
         { "FireballExecutor", new FireballExecutor() },
-        { "BowExecutor", new BowExecutor() },
+        // BowExecutor 제거됨 (2026-05-06): 활 차지샷은 BowWeapon.SecondaryAttack으로 처리
     };
 
     public static SkillExecutor Get(string executorType)

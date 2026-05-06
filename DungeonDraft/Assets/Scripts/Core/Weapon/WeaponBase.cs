@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public abstract class WeaponBase : MonoBehaviour
 {
@@ -14,6 +14,28 @@ public abstract class WeaponBase : MonoBehaviour
     public virtual bool IsPrimaryAttacking => false;
     public virtual bool IsSecondaryAttacking => false;
     public virtual bool CanMoveWhileSecondaryAttacking => false;
+
+    public virtual bool IsBlocking => false;
+
+    public virtual bool TryBlock(Vector3 attackDirection, out float damageMultiplier)
+    {
+        damageMultiplier = 1f;
+        return false;
+    }
+
+    protected WeaponAttackSlot primarySlot;
+    protected WeaponAttackSlot secondarySlot;
+
+    protected bool CanUsePrimary => primarySlot?.IsReady ?? true;
+    protected bool CanUseSecondary => secondarySlot?.IsReady ?? true;
+    protected void StartPrimaryCooldown() => primarySlot?.StartCooldown();
+    protected void StartSecondaryCooldown() => secondarySlot?.StartCooldown();
+
+    protected void UpdateWeaponCooldowns(float dt)
+    {
+        primarySlot?.UpdateCooldown(dt);
+        secondarySlot?.UpdateCooldown(dt);
+    }
 
     /// <summary>?고??꾩뿉 ?곗씠???ㅼ젙 (?꾨━??濡쒕뱶 ??null??寃쎌슦 ?鍮?</summary>
     public void SetWeaponData(WeaponData weaponData)
@@ -31,6 +53,13 @@ public abstract class WeaponBase : MonoBehaviour
             if (weaponAnimator == null)
                 DLog.Warning($"[WeaponBase] {gameObject.name} IWeaponAnimator ?놁쓬");
         }
+
+        if (data != null)
+        {
+            primarySlot = new WeaponAttackSlot(data.primaryCooldown);
+            secondarySlot = new WeaponAttackSlot(data.secondaryCooldown);
+        }
+
         OnInitialize();
     }
 

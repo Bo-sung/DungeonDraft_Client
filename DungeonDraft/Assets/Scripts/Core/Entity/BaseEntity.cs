@@ -310,9 +310,20 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
 
     // ── IDamageable ───────────────────────────
 
-    public virtual void TakeDamage(float damage)
+    public virtual void TakeDamage(float damage, Vector3 attackOrigin = default)
     {
         if (isDead) return;
+
+        // 방패 방향 막기 체크
+        if (attackOrigin != default && currentWeapon != null && currentWeapon.IsBlocking)
+        {
+            Vector3 attackDir = (transform.position - attackOrigin).normalized;
+            if (currentWeapon.TryBlock(attackDir, out float damageMultiplier))
+            {
+                damage *= damageMultiplier;
+                if (damage <= 0f) return;
+            }
+        }
 
         float defense = statSystem.GetStat(StatType.Defense);
         float reductionRate = Mathf.Min(

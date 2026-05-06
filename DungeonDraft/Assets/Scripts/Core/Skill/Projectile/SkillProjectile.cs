@@ -105,7 +105,7 @@ public class SkillProjectile : ProjectileBase
 
             foreach (var target in targets)
             {
-                target.TakeDamage(damage);
+                target.TakeDamage(damage, transform.position);
             }
 
             // 공격 범위 시각화 (프로토타입)

@@ -20,6 +20,10 @@ public class BowWeapon : RangeWeaponBase
 
     public override void PrimaryAttack()
     {
+        if (!CanPrimaryAttack) return;
+
+        StartPrimaryAttack(data.primaryDuration);
+        weaponAnimator?.TriggerAttackPrimary();
         ExecuteRangeAttack(data.primaryDamage);
         DLog.Info("[Bow] 화살 발사");
     }

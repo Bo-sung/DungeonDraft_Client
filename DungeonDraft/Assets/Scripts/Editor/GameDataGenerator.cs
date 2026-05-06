@@ -115,6 +115,8 @@ public class GameDataGenerator
         data.dashDuration = 0.5f;
         data.dashCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
         data.dashStaminaCost = 2;
+        data.primaryCooldown = 1.0f;
+        data.secondaryCooldown = 1.5f;
         SaveAsset(data, "Greatsword");
     }
 
@@ -139,6 +141,11 @@ public class GameDataGenerator
         data.dashDuration = 0.4f;
         data.dashCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
         data.dashStaminaCost = 1.5f;
+        data.primaryCooldown = 0.8f;
+        data.secondaryCooldown = 0.6f;
+        data.blockMode = BlockMode.DamageReduction;
+        data.blockReductionRate = 0.5f;
+        data.blockAngle = 120f;
         SaveAsset(data, "SwordShield");
     }
 
@@ -164,6 +171,8 @@ public class GameDataGenerator
         data.dashDuration = 0.35f;
         data.dashCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
         data.dashStaminaCost = 1;
+        data.primaryCooldown = 0.6f;
+        data.secondaryCooldown = 1.0f;
         SaveAsset(data, "Spear");
     }
 
@@ -187,6 +196,8 @@ public class GameDataGenerator
         data.dashDuration = 0.3f;
         data.dashCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
         data.dashStaminaCost = 0.8f;
+        data.primaryCooldown = 0.5f;
+        data.secondaryCooldown = 2.0f;
         SaveAsset(data, "Bow");
     }
 
@@ -266,11 +277,11 @@ public class GameDataGenerator
     {
         EnsureFolder(GameConstants.FOLDER_SKILLS_ELEMENTS);
         CreateFireballSkill();
-        CreateBowAttackSkill();
         CreateIceBeamSkill();
         CreateHealthRegenSkill();
         CreateDamageUpSkill();
         CreateSpeedBoostSkill();
+        // BowAttack 제거: 활 우클릭 차지샷은 BowWeapon.SecondaryAttack으로 처리
     }
 
     private static void GenerateSkillTable()
@@ -317,32 +328,9 @@ public class GameDataGenerator
         SaveSkillAsset(data, "Fireball");
     }
 
-    private static void CreateBowAttackSkill()
-    {
-        var data = new SkillData
-        {
-            skillId = 2001,
-            skillName = "Bow Attack",
-            description = "화살 발사 - 차지 시간에 따라 속도 증가",
-            category = "Active",
-            activeType = "Charge",
-            executorType = "BowExecutor",
-            manaCost = 5,
-            cooldown = 1f,
-            maxTier = 3,
-            tierMultipliers = new[] { 1f, 1.3f, 1.6f }
-        };
-
-        data.floatParams = new System.Collections.Generic.List<FloatParam>
-        {
-            new() { key = "damage", value = 10f },
-            new() { key = "speed", value = 15f },
-            new() { key = "maxChargeTime", value = 1.5f },
-            new() { key = "lifetime", value = 10f }
-        };
-
-        SaveSkillAsset(data, "BowAttack");
-    }
+    // BowAttack 스킬 제거됨 (2026-05-06)
+    // 이유: 활 우클릭 차지샷은 BowWeapon.SecondaryAttack/Release에서 직접 처리
+    //       기획서 원칙 "무기 전용 스킬 없음" 에 따라 스킬 풀에서 제거
 
     private static void CreateIceBeamSkill()
     {

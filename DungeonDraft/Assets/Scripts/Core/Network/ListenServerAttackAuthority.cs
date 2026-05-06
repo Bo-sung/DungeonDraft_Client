@@ -40,7 +40,7 @@ public class ListenServerAttackAuthority : MonoBehaviour, IAttackAuthority
             float hitAngle = Vector3.Angle(request.forward, dir);
 
             if (hitAngle <= request.angle * 0.5f)
-                target.TakeDamage(request.damage);
+                target.TakeDamage(request.damage, origin);
         }
 
         // 이펙트 표시

@@ -13,6 +13,42 @@ public class SwordShieldWeapon : MeleeWeaponBase
         canRotateWhileSecondaryAttacking = true;
     }
 
+    private int remainingBlocks;
+
+    public override bool IsBlocking => isBlocking;
+
+    public override bool TryBlock(Vector3 attackDirection, out float damageMultiplier)
+    {
+        damageMultiplier = 1f;
+        if (!isBlocking) return false;
+
+        float angle = Vector3.Angle(-attackDirection, transform.forward);
+        if (angle > data.blockAngle * 0.5f) return false;
+
+        switch (data.blockMode)
+        {
+            case BlockMode.DamageReduction:
+                damageMultiplier = 1f - data.blockReductionRate;
+                return true;
+
+            case BlockMode.Counter:
+                if (remainingBlocks <= 0) return false;
+                remainingBlocks--;
+                damageMultiplier = 0f;
+                if (remainingBlocks <= 0) ForceStopBlocking();
+                return true;
+        }
+        return false;
+    }
+
+    private void ForceStopBlocking()
+    {
+        isBlocking = false;
+        isSecondaryAttacking = false;
+        secondaryAttackTimer = 0f;
+        weaponAnimator?.PlayIdle();
+    }
+
     // ── Primary (기본 베기) ────────────────────
 
     public override void PrimaryAttack()
@@ -44,6 +80,8 @@ public class SwordShieldWeapon : MeleeWeaponBase
 
         StartSecondaryAttack(data.secondaryDuration);
         isBlocking = true;
+        if (data.blockMode == BlockMode.Counter)
+            remainingBlocks = data.blockMaxCount;
         weaponAnimator?.TriggerAttackSecondary();
     }
 

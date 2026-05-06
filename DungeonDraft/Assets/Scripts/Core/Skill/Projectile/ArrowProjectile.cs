@@ -93,7 +93,7 @@ public class ArrowProjectile : ProjectileBase
             if (targets.Length > 0)
             {
                 // 첫 대상에게만 피해
-                targets[0].TakeDamage(damage);
+                targets[0].TakeDamage(damage, transform.position);
                 hasHit = true;
             }
         }

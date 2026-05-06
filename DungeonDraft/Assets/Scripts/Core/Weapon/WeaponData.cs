@@ -1,5 +1,7 @@
 using UnityEngine;
 
+public enum BlockMode { None, DamageReduction, Counter }
+
 [CreateAssetMenu(fileName = "WeaponData", menuName = "DungeonDraft/Weapon/WeaponData")]
 public class WeaponData : ScriptableObject
 {
@@ -21,6 +23,10 @@ public class WeaponData : ScriptableObject
     [Header("포인트 배수")]
     [Range(1f, 2f)] public float pointMultiplier = 1f;
 
+    [Header("공격 쿨타임")]
+    public float primaryCooldown = 0.8f;
+    public float secondaryCooldown = 1.5f;
+
     [Header("기본 공격 (Primary)")]
     public float primaryDamage;
     public float primaryRadius;
@@ -32,6 +38,12 @@ public class WeaponData : ScriptableObject
     public float secondaryRadius;
     public float secondaryAngle;
     public float secondaryDuration;
+
+    [Header("막기 설정")]
+    public BlockMode blockMode = BlockMode.None;
+    public float blockReductionRate = 0.5f;
+    public int blockMaxCount = 3;
+    public float blockAngle = 120f;
 
     [Header("대시")]
     public float dashDistance;
