@@ -27,9 +27,9 @@ public class AttackRangeRenderer : MonoBehaviour
     {
         public AttackEffectType type;
         public Vector3 position;        // 바닥 Y값 반영됨
-        public float yRotation;         // Cone의 Y축 회전 (도 단위)
+        public float yRotation;         // Cone/Line의 Y축 회전 (도 단위)
         public float radius;
-        public float angle;             // Cone: 도 단위
+        public float angle;             // Cone: 도 단위 / Line: 월드 단위 폭
         public float elapsed;
         public float duration;
         public int id;
@@ -40,6 +40,7 @@ public class AttackRangeRenderer : MonoBehaviour
 
     // ===== Mesh 캐시 =====
     private Mesh circleMesh;
+    private Mesh lineMesh;
     private Dictionary<int, Mesh> coneMeshCache = new();
 
     private const int CIRCLE_SEGMENTS = 32;
@@ -85,6 +86,7 @@ public class AttackRangeRenderer : MonoBehaviour
 
         // 단위 메시 생성
         circleMesh = CreateUnitCircleMesh();
+        lineMesh = CreateUnitBarMesh();
         coneMeshCache = new();
     }
 
@@ -97,8 +99,9 @@ public class AttackRangeRenderer : MonoBehaviour
         float groundY = GetGroundY(data.origin);
 
         // 2. EffectEntry 구성
-        float yRot = data.type == AttackEffectType.Cone
-            ? Mathf.Atan2(data.forward.x, data.forward.z) * Mathf.Rad2Deg + 180f
+        bool needsYRot = data.type == AttackEffectType.Cone || data.type == AttackEffectType.Line;
+        float yRot = needsYRot
+            ? Mathf.Atan2(data.forward.x, data.forward.z) * Mathf.Rad2Deg
             : 0f;
         DLog.Info($"[AttackRangeRenderer] Register - forward: {data.forward}, calculated yRot: {yRot}°");
 
@@ -128,6 +131,24 @@ public class AttackRangeRenderer : MonoBehaviour
                 float groundY = GetGroundY(newOrigin);
                 var entry = activeEffects[i];
                 entry.position = new Vector3(newOrigin.x, groundY + GROUND_OFFSET, newOrigin.z);
+                activeEffects[i] = entry;
+                return;
+            }
+        }
+    }
+
+    /// <summary>이펙트 위치·방향·반지름 동시 업데이트 (프리뷰 갱신용)</summary>
+    public void UpdateEffect(int id, Vector3 newOrigin, Vector3 newForward, float newRadius)
+    {
+        for (int i = 0; i < activeEffects.Count; i++)
+        {
+            if (activeEffects[i].id == id)
+            {
+                float groundY = GetGroundY(newOrigin);
+                var entry = activeEffects[i];
+                entry.position = new Vector3(newOrigin.x, groundY + GROUND_OFFSET, newOrigin.z);
+                entry.yRotation = Mathf.Atan2(newForward.x, newForward.z) * Mathf.Rad2Deg;
+                entry.radius = newRadius;
                 activeEffects[i] = entry;
                 return;
             }
@@ -250,6 +271,7 @@ public class AttackRangeRenderer : MonoBehaviour
 
         RenderCircles();
         RenderCones();
+        RenderLines();
     }
 
     /// <summary>Circle 타입 배치 렌더링</summary>
@@ -322,6 +344,53 @@ public class AttackRangeRenderer : MonoBehaviour
             if (count > 0)
                 Flush(coneMesh, count);
         }
+    }
+
+    /// <summary>Line 타입 배치 렌더링 (angle=폭, radius=길이)</summary>
+    private void RenderLines()
+    {
+        int count = 0;
+        colorBuffer.Clear();
+
+        foreach (var e in activeEffects)
+        {
+            if (e.type != AttackEffectType.Line) continue;
+
+            matrices[count] = Matrix4x4.TRS(
+                e.position,
+                Quaternion.Euler(0f, e.yRotation, 0f),
+                new Vector3(e.angle, 1f, e.radius)
+            );
+            colorBuffer.Add(SampleColor(e));
+            count++;
+
+            if (count == 1023)
+            {
+                Flush(lineMesh, count);
+                count = 0;
+                colorBuffer.Clear();
+            }
+        }
+
+        if (count > 0)
+            Flush(lineMesh, count);
+    }
+
+    /// <summary>단위 바 메시 생성 (폭 1, 길이 1, 원점에서 +Z 방향으로 뻗음)</summary>
+    private Mesh CreateUnitBarMesh()
+    {
+        Mesh mesh = new Mesh();
+        // X: -0.5 ~ +0.5 (폭), Z: 0 ~ 1 (길이, +Z 방향)
+        mesh.vertices = new Vector3[]
+        {
+            new Vector3(-0.5f, 0f, 0f),
+            new Vector3( 0.5f, 0f, 0f),
+            new Vector3(-0.5f, 0f, 1f),
+            new Vector3( 0.5f, 0f, 1f),
+        };
+        mesh.triangles = new int[] { 0, 1, 3, 0, 3, 2 };
+        mesh.RecalculateNormals();
+        return mesh;
     }
 
     /// <summary>색상 샘플링 (점멸 효과 포함)</summary>

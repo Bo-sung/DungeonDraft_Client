@@ -60,6 +60,9 @@ public class GreatSwordWeaponAnimator : WeaponAnimator
         DLog.Combat($"[GreatSwordWeaponAnimator] 콤보 {_comboIndex}타 ({clipName})");
     }
 
+    /// <summary>현재 콤보 타수 (1~3). GreatSwordWeapon이 판정 데이터 선택에 사용.</summary>
+    public int ComboIndex => _comboIndex;
+
     public void ResetCombo()
     {
         _comboIndex = 0;

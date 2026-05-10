@@ -20,6 +20,11 @@ public class BowWeapon : RangeWeaponBase
     public System.Action onChargeFinish;
     public System.Action onChargeCancel;
 
+    // ── 차지샷 궤적 프리뷰 ──────────────────────
+    private int _chargePreviewId = -1;
+    private const float MaxPreviewRadius = 30f;
+    private const float PreviewBarWidth = 0.2f;  // 바 형태 폭 (월드 단위)
+
     protected override void FixedUpdate()
     {
         base.FixedUpdate();
@@ -43,6 +48,7 @@ public class BowWeapon : RangeWeaponBase
         isSecondaryAttacking = true;
         chargeTime = 0f;
         StartSecondaryCooldown();
+        RegisterChargePreview();
         DLog.Info("[Bow] 우클릭 차지 시작");
         onChargeStart?.Invoke();
     }
@@ -50,6 +56,7 @@ public class BowWeapon : RangeWeaponBase
     private void UpdateCharge()
     {
         chargeTime += Time.fixedDeltaTime;
+        UpdateChargePreview();
     }
 
     private void FinishCharge()
@@ -58,6 +65,7 @@ public class BowWeapon : RangeWeaponBase
         isCharging = false;
         isSecondaryAttacking = false;
         float speedMultiplier = 2f; // 풀 차지 = 2.0배
+        RemoveChargePreview();
         ExecuteRangeAttack(data.secondaryDamage, speedMultiplier);
         DLog.Info($"[Bow] 풀 차지 자동 발사 / 배율: {speedMultiplier:F2}");
         chargeTime = 0;
@@ -69,9 +77,53 @@ public class BowWeapon : RangeWeaponBase
         isCharging = false;
         isSecondaryAttacking = false;
         chargeTime = 0f;
+        RemoveChargePreview();
         weaponAnimator?.PlayIdle();
         DLog.Info("[Bow] 대시 - 차지 취소");
         onChargeCancel?.Invoke();
+    }
+
+    // ── 차지샷 궤적 프리뷰 내부 메서드 ────────────
+
+    private void RegisterChargePreview()
+    {
+        RemoveChargePreview();
+        var effectData = new AttackEffectData
+        {
+            type = AttackEffectType.Line,
+            origin = owner.transform.position,
+            forward = owner.transform.forward,
+            radius = 0.1f,
+            angle = PreviewBarWidth,
+            duration = 9999f
+        };
+        _chargePreviewId = AttackRangeRenderer.Instance?.Register(effectData) ?? -1;
+    }
+
+    private void UpdateChargePreview()
+    {
+        if (_chargePreviewId < 0 || AttackRangeRenderer.Instance == null) return;
+        float chargeRatio = Mathf.Clamp01(chargeTime / maxChargeTime);
+        float speedMul = Mathf.Lerp(1f, 2f, chargeRatio);
+        float radius = Mathf.Min(projectileSpeed * speedMul * projectileLifetime, MaxPreviewRadius);
+        AttackRangeRenderer.Instance.UpdateEffect(
+            _chargePreviewId,
+            owner.transform.position,
+            owner.transform.forward,
+            radius
+        );
+    }
+
+    private void RemoveChargePreview()
+    {
+        if (_chargePreviewId < 0) return;
+        AttackRangeRenderer.Instance?.Unregister(_chargePreviewId);
+        _chargePreviewId = -1;
+    }
+
+    private void OnDisable()
+    {
+        RemoveChargePreview();
     }
 
     // ── Primary (단일 발사) ────────────────────
