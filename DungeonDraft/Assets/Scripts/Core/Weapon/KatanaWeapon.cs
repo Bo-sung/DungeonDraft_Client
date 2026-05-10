@@ -71,7 +71,7 @@ public class KatanaWeapon : MeleeWeaponBase
 
         StartPrimaryAttack(data.primaryDuration);
         weaponAnimator?.TriggerAttackPrimary();
-        ExecuteMeleeAttack(data.primaryDamage, data.primaryRadius, data.primaryAngle, data.primaryDuration);
+        ScheduleMeleeAttack(data.primaryHitDelay, data.primaryDamage, data.primaryRadius, data.primaryAngle, data.primaryDuration);
         DLog.Combat("[Katana] 고속 베기");
     }
 
@@ -107,6 +107,7 @@ public class KatanaWeapon : MeleeWeaponBase
             primaryAttackTimer = 0f;
             secondaryAttackTimer = 0f;
             parryWindowTimer = 0f;
+            CancelPendingAttack();
             weaponAnimator?.PlayIdle();
             DLog.Info("[Katana] 대시 - 공격 취소");
         }

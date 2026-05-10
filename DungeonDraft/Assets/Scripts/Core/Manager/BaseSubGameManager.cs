@@ -1,40 +1,40 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 /// <summary>
-/// GameManager??醫낆냽?섎뒗 ?섏쐞 留ㅻ땲???異붿긽 湲곕컲 ?대옒??
+/// GameManager에 종속되는 하위 매니저의 추상 기반 클래스
 ///
-/// 珥덇린??怨꾩빟:
-/// - Unity Awake() ?쒖꽌??鍮꾧껐?뺤쟻?대?濡??몃? ?섏〈???묎렐 湲덉?
-/// - GameManager.Initialize()?먯꽌 紐낆떆?곸쑝濡?Initialize(GameManager)瑜??몄텧??
-/// - ResourceManager ?묎렐 諛??ㅻⅨ 留ㅻ땲? 李몄“??OnInitialize() ?댄썑???섑뻾
+/// 초기화 계약:
+/// - Unity Awake() 순서는 비결정적이므로 외부 의존성 접근 금지
+/// - GameManager.Initialize()에서 명시적으로 Initialize(GameManager)를 호출
+/// - ResourceManager 접근 및 다른 매니저 참조는 OnInitialize() 이후에 수행
 ///
-/// 寃뚯엫 ?곹깭 ?섎챸二쇨린:
-/// - OnGameStart(): 寃뚯엫 ?쒖옉 (臾닿린 ?좏깮 ?꾨즺, 泥?諛??쒖옉)
-/// - OnRoomClear(): 諛??대━??(紐⑤뱺 誘몃땲???щ쭩)
-/// - OnNextRound(): ?ㅽ궗 ?좏깮 ?꾨즺 ???ㅼ쓬 諛?吏꾪뻾
-/// - OnGameOver(): ?뚮젅?댁뼱 ?щ쭩 ??寃뚯엫 ?ㅻ쾭
+/// 게임 상태 수명주기:
+/// - OnGameStart(): 게임 시작 (무기 선택 완료, 첫 방 시작)
+/// - OnRoomClear(): 방 클리어 (모든 미니언 사망)
+/// - OnNextRound(): 스탯 선택 완료 후 다음 방 진행
+/// - OnGameOver(): 플레이어 사망 시 게임 오버
 /// </summary>
 public abstract class BaseSubGameManager : MonoBehaviour
 {
     protected GameManager GameManager { get; private set; }
     private bool isInitialized;
 
-    // ?? Unity ?섎챸二쇨린 ????????????????????
+    // -- Unity 수명주기 --
 
-    /// <summary>Unity Awake: ?먯떊??而댄룷?뚰듃留??묎렐. ?몃? ?섏〈??湲덉?.</summary>
+    /// <summary>Unity Awake: 자신의 컴포넌트만 접근. 외부 의존성 접근 금지.</summary>
     protected virtual void Awake() { }
 
-    // ?? 珥덇린??怨꾩빟 ??????????????????????
+    // -- 초기화 계약 --
 
     /// <summary>
-    /// GameManager媛 Awake ?꾨즺 ??紐낆떆?곸쑝濡??몄텧.
-    /// ???쒖젏?먯꽌 GameManager 李몄“? ResourceManager ?묎렐??蹂댁옣??
+    /// GameManager가 Awake 완료 후 명시적으로 호출.
+    /// 이 시점에서 GameManager 참조와 ResourceManager 접근을 보장함
     /// </summary>
     public void Initialize(GameManager gameManager)
     {
         if (isInitialized)
         {
-            DLog.Warning($"[{GetType().Name}] ?대? 珥덇린?붾맖. 以묐났 ?몄텧 臾댁떆.");
+            DLog.Warning($"[{GetType().Name}] 이미 초기화됨. 중복 호출 무시.");
             return;
         }
 
@@ -43,26 +43,25 @@ public abstract class BaseSubGameManager : MonoBehaviour
         OnInitialize();
     }
 
-    /// <summary>珥덇린??濡쒖쭅 援ы쁽 吏?? ResourceManager ?묎렐 媛??</summary>
+    /// <summary>초기화 로직 구현 지점. ResourceManager 접근 가능</summary>
     protected virtual void OnInitialize() { }
 
-    // ?? 寃뚯엫 ?곹깭 ?섎챸二쇨린 ??????????????
+    // -- 게임 상태 수명주기 --
 
-    /// <summary>寃뚯엫 ?쒖옉 (臾닿린 ?좏깮 ?꾨즺, 泥?諛??쒖옉)</summary>
+    /// <summary>게임 시작 (무기 선택 완료, 첫 방 시작)</summary>
     public virtual void OnGameStart() { }
 
-    /// <summary>諛??대━??(紐⑤뱺 誘몃땲???щ쭩)</summary>
+    /// <summary>방 클리어 (모든 미니언 사망)</summary>
     public virtual void OnRoomClear() { }
 
-    /// <summary>?ㅽ궗 ?좏깮 ?꾨즺 ???ㅼ쓬 諛?吏꾪뻾</summary>
+    /// <summary>스탯 선택 완료 후 다음 방 진행</summary>
     public virtual void OnNextRound() { }
 
-    /// <summary>?뚮젅?댁뼱 ?щ쭩 ??寃뚯엫 ?ㅻ쾭</summary>
+    /// <summary>플레이어 사망 시 게임 오버</summary>
     public virtual void OnGameOver() { }
 
-    // ?? ?곹깭 議고쉶 ????????????????????????
+    // -- 상태 조회 --
 
-    /// <summary>珥덇린???꾨즺 ?щ?</summary>
+    /// <summary>초기화 완료 여부</summary>
     public bool IsInitialized => isInitialized;
 }
-

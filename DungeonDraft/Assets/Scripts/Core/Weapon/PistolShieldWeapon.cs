@@ -65,9 +65,13 @@ public class PistolShieldWeapon : RangeWeaponBase
 
     public override void SecondaryAttack()
     {
+        if (!CanUseSecondary) return;
+
         // 토글형 모드 전환 (즉발)
         currentMode = (currentMode == Mode.Ranged) ? Mode.Melee : Mode.Ranged;
         isBlocking = (currentMode == Mode.Melee);  // 근접 모드 진입 시 자동 방어 활성
+
+        StartSecondaryCooldown();
 
         // 애니메이터에 모드 전환 신호
         if (weaponAnimator is PistolShieldWeaponAnimator pistolAnimator)
@@ -121,7 +125,7 @@ public class PistolShieldWeapon : RangeWeaponBase
     /// <summary>
     /// 대시 중 물리 판정 - 전방 적 감지 시 넉백+기절 부여
     /// </summary>
-    protected void UpdateDash()
+    protected override void UpdateDash()
     {
         dashTimer += Time.fixedDeltaTime;
         float t = Mathf.Clamp01(dashTimer / data.dashDuration);
@@ -138,9 +142,15 @@ public class PistolShieldWeapon : RangeWeaponBase
             {
                 foreach (var hit in hits)
                 {
-                    if (hit.TryGetComponent<IDamageable>(out var damageable))
+                    if (hit.TryGetComponent<BaseEntity>(out var entity))
                     {
-                        damageable.TakeDamage(0f, ownerRb.position);
+                        entity.TakeDamage(new DamageContext
+                        {
+                            damage = 0f,
+                            attackOrigin = ownerRb.position,
+                            knockbackForce = dashKnockbackForce,
+                            stunDuration = dashStunDuration
+                        });
                         DLog.Combat($"[PistolShield] 대시 충돌 - {hit.gameObject.name}에게 넉백({dashKnockbackForce})+기절({dashStunDuration}s) 적용");
                     }
                 }

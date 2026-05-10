@@ -13,9 +13,10 @@ public class PistolShieldWeaponAnimator : WeaponAnimator
 {
     [SerializeField] private AnimationClip modeSwitchClip;
 
-    private void Awake()
+    protected override void Awake()
     {
-        // 기본 WeaponAnimator의 Awake는 호출 안 됨 (여기서 오버라이드)
+        base.Awake();
+
         if (!TryGetComponent<Animation>(out var ani))
             ani = GetComponentInChildren<Animation>();
 
@@ -25,13 +26,6 @@ public class PistolShieldWeaponAnimator : WeaponAnimator
             return;
         }
 
-        // 기본 클립들 추가 (WeaponAnimator 방식 준용)
-        if (TryGetComponent<WeaponAnimator>(out var baseAnimator))
-        {
-            // 리플렉션으로 기본 클립들을 가져올 수도 있지만, 프리펩에서 직접 설정하는 게 낫음
-        }
-
-        // 모드 전환 클립 추가
         if (modeSwitchClip != null)
             ani.AddClip(modeSwitchClip, "ModeSwitch");
     }

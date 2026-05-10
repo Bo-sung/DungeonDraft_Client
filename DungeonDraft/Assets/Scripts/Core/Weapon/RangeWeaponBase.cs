@@ -77,7 +77,7 @@ public abstract class RangeWeaponBase : WeaponBase
         dashDirection = new Vector3(direction.x, 0f, direction.z).normalized;
     }
 
-    private void UpdateDash()
+    protected virtual void UpdateDash()
     {
         dashTimer += Time.fixedDeltaTime;
         float t = Mathf.Clamp01(dashTimer / data.dashDuration);

@@ -2,20 +2,6 @@ using UnityEngine;
 
 public class GreatSwordWeapon : MeleeWeaponBase
 {
-    // ── 콤보별 공격 데이터 ──────────────────────
-
-    [System.Serializable]
-    public struct ComboAttackData
-    {
-        public float damage;
-        public float radius;
-        public float angle;
-        public float duration;
-    }
-
-    [Header("콤보별 공격 데이터 (비어 있으면 WeaponData fallback)")]
-    [SerializeField] private ComboAttackData[] primaryComboAttacks;
-
     // ── 차지 공격 ──────────────────────────────
 
     [Header("차지 공격")]
@@ -23,9 +9,9 @@ public class GreatSwordWeapon : MeleeWeaponBase
 
     [Header("차지 공격 범위 최솟값 (WeaponData.secondary* 가 최댓값)")]
     [SerializeField] private float chargeMinRadius = 1f;
-    [SerializeField] private float chargeMinAngle = 15f;  // 내리치기 = 좁은 전방 콘
+    [SerializeField] private float chargeMinAngle = 15f;
 
-    private float chargeTime;
+    private float _chargeStartTime;
     private bool isCharging;
 
     public System.Action onChargeStart;
@@ -48,8 +34,9 @@ public class GreatSwordWeapon : MeleeWeaponBase
 
         if (isCharging)
         {
-            if (chargeTime < maxChargeTime)
-                UpdateCharge();
+            float elapsed = Time.time - _chargeStartTime;
+            if (elapsed < maxChargeTime)
+                UpdateChargePreview();
             else
                 FinishCharge();
         }
@@ -61,29 +48,9 @@ public class GreatSwordWeapon : MeleeWeaponBase
     {
         if (!CanPrimaryAttack) return;
 
-        // 애니메이터 콤보 인덱스를 먼저 증가시킨 뒤 읽어서 판정 데이터 선택
         weaponAnimator?.TriggerAttackPrimary();
-
-        int comboIdx = 1;
-        if (weaponAnimator is GreatSwordWeaponAnimator gsAnim)
-            comboIdx = gsAnim.ComboIndex;
-
-        float dmg = data.primaryDamage;
-        float rad = data.primaryRadius;
-        float ang = data.primaryAngle;
-        float dur = data.primaryDuration;
-
-        if (primaryComboAttacks != null && comboIdx >= 1 && comboIdx <= primaryComboAttacks.Length)
-        {
-            var cd = primaryComboAttacks[comboIdx - 1];
-            if (cd.damage > 0f) dmg = cd.damage;
-            if (cd.radius > 0f) rad = cd.radius;
-            if (cd.angle > 0f) ang = cd.angle;
-            if (cd.duration > 0f) dur = cd.duration;
-        }
-
-        StartPrimaryAttack(dur);
-        ExecuteMeleeAttack(dmg, rad, ang, dur);
+        StartPrimaryAttack(data.primaryDuration);
+        ScheduleMeleeAttack(data.primaryHitDelay, data.primaryDamage, data.primaryRadius, data.primaryAngle, data.primaryDuration);
     }
 
     public override void PrimaryAttackHeld(float holdTime) { }
@@ -97,25 +64,23 @@ public class GreatSwordWeapon : MeleeWeaponBase
         isSecondaryAttacking = true;
         // secondaryAttackTimer를 충분히 크게 유지해 base.FixedUpdate()가 차지 중 isSecondaryAttacking을 해제하지 않게 한다
         secondaryAttackTimer = maxChargeTime + 1f;
-        chargeTime = 0f;
+        _chargeStartTime = Time.time;
         StartSecondaryCooldown();
         RegisterChargePreview();
+
+        if (weaponAnimator is GreatSwordWeaponAnimator gsAnim)
+            gsAnim.TriggerChargeStart();
+
         DLog.Info("[Greatsword] 차지 시작");
         onChargeStart?.Invoke();
-    }
-
-    private void UpdateCharge()
-    {
-        chargeTime += Time.fixedDeltaTime;
-        UpdateChargePreview();
     }
 
     private void FinishCharge()
     {
         isCharging = false;
-        float chargeRatio = Mathf.Clamp01(chargeTime / maxChargeTime);
+        float elapsed = Time.time - _chargeStartTime;
+        float chargeRatio = Mathf.Clamp01(elapsed / maxChargeTime);
         float damageMultiplier = Mathf.Lerp(1f, 3f, chargeRatio);
-        chargeTime = 0f;
         RemoveChargePreview();
 
         // 스윙 단계 진입 — StartSecondaryAttack()을 우회해 쿨다운 중복 호출 방지
@@ -124,9 +89,13 @@ public class GreatSwordWeapon : MeleeWeaponBase
         secondaryAttackTimer = data.secondaryDuration;
         secondaryAttackDirection = transform.forward;
 
-        weaponAnimator?.TriggerAttackSecondary();
+        if (weaponAnimator is GreatSwordWeaponAnimator gsAnim)
+            gsAnim.TriggerChargeAttack();
+        else
+            weaponAnimator?.TriggerAttackSecondary();
+
         ExecuteMeleeAttack(data.secondaryDamage * damageMultiplier, data.secondaryRadius, data.secondaryAngle, data.secondaryDuration);
-        DLog.Info($"[Greatsword] 차지 공격 발동 / 배율: {damageMultiplier:F2}x (차지: {chargeRatio:P0})");
+        DLog.Combat($"[Greatsword] 차지 공격 발동 / 배율: {damageMultiplier:F2}x (차지: {chargeRatio:P0})");
         onChargeFinish?.Invoke();
     }
 
@@ -135,7 +104,6 @@ public class GreatSwordWeapon : MeleeWeaponBase
         isCharging = false;
         isSecondaryAttacking = false;
         secondaryAttackTimer = 0f;
-        chargeTime = 0f;
         RemoveChargePreview();
         weaponAnimator?.PlayIdle();
         DLog.Info("[Greatsword] 차지 취소");
@@ -162,7 +130,8 @@ public class GreatSwordWeapon : MeleeWeaponBase
     private void UpdateChargePreview()
     {
         if (_chargePreviewId < 0 || AttackRangeRenderer.Instance == null) return;
-        float chargeRatio = Mathf.Clamp01(chargeTime / maxChargeTime);
+        float elapsed = Time.time - _chargeStartTime;
+        float chargeRatio = Mathf.Clamp01(elapsed / maxChargeTime);
         float maxRad = Mathf.Max(chargeMinRadius, data.secondaryRadius);
         float rad = Mathf.Lerp(chargeMinRadius, maxRad, chargeRatio);
         AttackRangeRenderer.Instance.UpdateEffect(
@@ -219,6 +188,7 @@ public class GreatSwordWeapon : MeleeWeaponBase
             isSecondaryAttacking = false;
             primaryAttackTimer = 0f;
             secondaryAttackTimer = 0f;
+            CancelPendingAttack();
             weaponAnimator?.PlayIdle();
             DLog.Info("[Greatsword] 대시 - 공격 취소");
         }

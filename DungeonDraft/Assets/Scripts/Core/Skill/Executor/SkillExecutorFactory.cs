@@ -5,8 +5,13 @@ public static class SkillExecutorFactory
 {
     private static readonly Dictionary<string, SkillExecutor> executors = new()
     {
-        { "StatBuffExecutor", new StatBuffExecutor() },
-        { "FireballExecutor", new FireballExecutor() },
+        { "StatBuffExecutor",  new StatBuffExecutor() },
+        { "PassiveExecutor",   new PassiveExecutor() },
+        { "FireballExecutor",  new FireballExecutor() },
+        { "IceBeamExecutor",   new IceBeamExecutor() },
+        // IceBeam.asset의 executorType이 "SustainExecutor"로 설정되어 있어 임시 호환 유지
+        // 장기 정답: IceBeam.asset의 executorType 필드를 "IceBeamExecutor"로 변경할 것
+        { "SustainExecutor",   new IceBeamExecutor() },
         // BowExecutor 제거됨 (2026-05-06): 활 차지샷은 BowWeapon.SecondaryAttack으로 처리
     };
 

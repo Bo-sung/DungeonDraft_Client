@@ -7,6 +7,10 @@ public class GreatSwordWeaponAnimator : WeaponAnimator
     [SerializeField] private AnimationClip attackPrimaryClip2;
     [SerializeField] private AnimationClip attackPrimaryClip3;
 
+    [Header("차지 클립")]
+    [SerializeField] private AnimationClip chargeStartClip;
+    [SerializeField] private AnimationClip chargeAttackClip;
+
     private Animation _ani;
     private int _comboIndex;
 
@@ -31,6 +35,12 @@ public class GreatSwordWeaponAnimator : WeaponAnimator
 
         if (attackPrimaryClip3 != null) _ani.AddClip(attackPrimaryClip3, "AttackPrimary3");
         else DLog.Warning($"[GreatSwordWeaponAnimator] {gameObject.name} attackPrimaryClip3 미설정");
+
+        if (chargeStartClip != null) _ani.AddClip(chargeStartClip, "ChargeStart");
+        else DLog.Warning($"[GreatSwordWeaponAnimator] {gameObject.name} chargeStartClip 미설정");
+
+        if (chargeAttackClip != null) _ani.AddClip(chargeAttackClip, "ChargeAttack");
+        else DLog.Warning($"[GreatSwordWeaponAnimator] {gameObject.name} chargeAttackClip 미설정");
     }
 
     public override void TriggerAttackPrimary()
@@ -60,7 +70,34 @@ public class GreatSwordWeaponAnimator : WeaponAnimator
         DLog.Combat($"[GreatSwordWeaponAnimator] 콤보 {_comboIndex}타 ({clipName})");
     }
 
-    /// <summary>현재 콤보 타수 (1~3). GreatSwordWeapon이 판정 데이터 선택에 사용.</summary>
+    public void TriggerChargeStart()
+    {
+        if (_ani != null && _ani["ChargeStart"] != null)
+        {
+            PlayAnimation("ChargeStart");
+            DLog.Combat("[GreatSwordWeaponAnimator] 차지 시작 모션");
+        }
+        else
+        {
+            DLog.Warning($"[GreatSwordWeaponAnimator] {gameObject.name} ChargeStart 클립 없음, idle 유지");
+        }
+    }
+
+    public void TriggerChargeAttack()
+    {
+        if (_ani != null && _ani["ChargeAttack"] != null)
+        {
+            PlayAnimation("ChargeAttack");
+            DLog.Combat("[GreatSwordWeaponAnimator] 차지 공격 모션");
+        }
+        else
+        {
+            DLog.Warning($"[GreatSwordWeaponAnimator] {gameObject.name} ChargeAttack 클립 없음, AttackSecondary로 fallback");
+            base.TriggerAttackSecondary();
+        }
+    }
+
+    /// <summary>현재 콤보 타수 (1~3). 디버그 전용.</summary>
     public int ComboIndex => _comboIndex;
 
     public void ResetCombo()

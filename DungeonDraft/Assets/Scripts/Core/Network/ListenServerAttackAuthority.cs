@@ -9,15 +9,29 @@ public class ListenServerAttackAuthority : MonoBehaviour, IAttackAuthority
         attackEffect = GetComponentInChildren<IAttackEffect>();
     }
 
+    public void ShowEffect(AttackRequest request)
+    {
+        DLog.Info($"[ListenServer] ShowEffect - forward: {request.forward}, yRot: {Mathf.Atan2(request.forward.x, request.forward.z) * Mathf.Rad2Deg}°");
+        attackEffect?.Show(new AttackEffectData
+        {
+            type = AttackEffectType.Cone,
+            origin = request.origin,
+            forward = request.forward,
+            radius = request.radius,
+            angle = request.angle,
+            duration = request.duration
+        });
+    }
+
     public void RequestAttack(AttackRequest request)
     {
-        // 현재: 로컬에서 직접 실행 (싱글플레이)
-        ExecuteAttackLocally(request);
+        // 현재: 로컬에서 직접 실행 (싱글플레이). 이펙트는 ShowEffect()에서 이미 표시됨.
+        ExecuteDamageLocally(request);
 
         // 미래: isHost 체크
         // if (isHost)
         // {
-        //     ExecuteAttackLocally(request);
+        //     ExecuteDamageLocally(request);
         //     RpcManager.InvokeOnAll("OnAttackExecuted", request);
         // }
         // else
@@ -26,7 +40,7 @@ public class ListenServerAttackAuthority : MonoBehaviour, IAttackAuthority
         // }
     }
 
-    private void ExecuteAttackLocally(AttackRequest request)
+    private void ExecuteDamageLocally(AttackRequest request)
     {
         Vector3 origin = request.origin;
         var targets = AttackHitDetector.DetectDamageablesInSphere(origin, request.radius, request.targetLayer);
@@ -42,17 +56,5 @@ public class ListenServerAttackAuthority : MonoBehaviour, IAttackAuthority
             if (hitAngle <= request.angle * 0.5f)
                 target.TakeDamage(request.damage, origin);
         }
-
-        // 이펙트 표시
-        DLog.Info($"[ListenServer] Showing effect - forward: {request.forward}, yRot: {Mathf.Atan2(request.forward.x, request.forward.z) * Mathf.Rad2Deg}°");
-        attackEffect?.Show(new AttackEffectData
-        {
-            type = AttackEffectType.Cone,
-            origin = origin,
-            forward = request.forward,
-            radius = request.radius,
-            angle = request.angle,
-            duration = request.duration
-        });
     }
 }

@@ -19,7 +19,7 @@ MonoBehaviour:
     icon: {fileID: 10001, guid: 083b9ea3bd433ef47915606525dce035, type: 3}
     category: Active
     activeType: Sustain
-    executorType: SustainExecutor
+    executorType: IceBeamExecutor
     manaCost: 30
     cooldown: 5
     maxTier: 5

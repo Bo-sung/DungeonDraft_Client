@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 [CreateAssetMenu(fileName = "WeaponTable", menuName = "DungeonDraft/Weapon/WeaponTable")]
 public class WeaponTable : ScriptableObject
@@ -13,7 +13,7 @@ public class WeaponTable : ScriptableObject
                 return weapon;
         }
 
-        DLog.Warning($"[WeaponTable] {weaponName}??李얠쓣 ???놁쓬");
+        DLog.Warning($"[WeaponTable] {weaponName}를 찾을 수 없음");
         return null;
     }
 

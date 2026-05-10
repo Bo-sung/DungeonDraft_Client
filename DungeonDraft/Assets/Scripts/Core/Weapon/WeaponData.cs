@@ -29,6 +29,10 @@ public class WeaponData : ScriptableObject
     public float primaryCooldown = 0.8f;
     public float secondaryCooldown = 1.5f;
 
+    [Header("공격 판정 타이밍")]
+    public float primaryHitDelay = 0f;
+    public float secondaryHitDelay = 0f;
+
     [Header("기본 공격 (Primary)")]
     public float primaryDamage;
     public float primaryRadius;

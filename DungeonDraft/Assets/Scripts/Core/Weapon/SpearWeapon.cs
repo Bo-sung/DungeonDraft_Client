@@ -32,7 +32,7 @@ public class SpearWeapon : MeleeWeaponBase
 
         StartPrimaryAttack(data.primaryDuration);
         weaponAnimator?.TriggerAttackPrimary();
-        ExecuteMeleeAttack(data.primaryDamage, data.primaryRadius, data.primaryAngle, data.primaryDuration);
+        ScheduleMeleeAttack(data.primaryHitDelay, data.primaryDamage, data.primaryRadius, data.primaryAngle, data.primaryDuration);
         DLog.Info("[Spear] 찌르기");
     }
 
@@ -95,6 +95,7 @@ public class SpearWeapon : MeleeWeaponBase
             secondaryAttackTimer = 0f;
             thrustTimer = 0f;
             thrustRemaining = 0;
+            CancelPendingAttack();
             weaponAnimator?.PlayIdle();
             DLog.Info("[Spear] 대시 - 공격 취소");
         }

@@ -57,7 +57,7 @@ public class SwordShieldWeapon : MeleeWeaponBase
 
         StartPrimaryAttack(data.primaryDuration);
         weaponAnimator?.TriggerAttackPrimary();
-        ExecuteMeleeAttack(data.primaryDamage, data.primaryRadius, data.primaryAngle, data.primaryDuration);
+        ScheduleMeleeAttack(data.primaryHitDelay, data.primaryDamage, data.primaryRadius, data.primaryAngle, data.primaryDuration);
     }
 
     public override void PrimaryAttackHeld(float holdTime)
@@ -67,7 +67,7 @@ public class SwordShieldWeapon : MeleeWeaponBase
         {
             StartPrimaryAttack(data.primaryDuration);
             weaponAnimator?.TriggerAttackPrimary();
-            ExecuteMeleeAttack(data.primaryDamage, data.primaryRadius, data.primaryAngle, data.primaryDuration);
+            ScheduleMeleeAttack(data.primaryHitDelay, data.primaryDamage, data.primaryRadius, data.primaryAngle, data.primaryDuration);
         }
     }
     public override void PrimaryAttackRelease(float holdTime) { }
@@ -114,6 +114,7 @@ public class SwordShieldWeapon : MeleeWeaponBase
             isBlocking = false;
             primaryAttackTimer = 0f;
             secondaryAttackTimer = 0f;
+            CancelPendingAttack();
             weaponAnimator?.PlayIdle();
             DLog.Info("[SwordShield] 대시 - 공격 취소");
         }

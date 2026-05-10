@@ -76,6 +76,7 @@ public class SkillProjectile : ProjectileBase
         public void SetSkillRadius(float radius)
         {
             skillRadius = radius;
+            SetCollisionRadius(radius);
         }
 
         // ===== Movement =====
@@ -115,16 +116,6 @@ public class SkillProjectile : ProjectileBase
                 if (!canPierce)
                     return;
             }
-
-            // 공격 범위 시각화 (프로토타입)
-            var effect = GetComponentInChildren<IAttackEffect>();
-            effect?.Show(new AttackEffectData
-            {
-                type = AttackEffectType.Sphere,
-                origin = transform.position,
-                radius = skillRadius,
-                duration = 0.2f
-            });
         }
 
         // ===== Debug =====

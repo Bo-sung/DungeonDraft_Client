@@ -4,13 +4,13 @@ public abstract class WeaponBase : MonoBehaviour
 {
     [SerializeField] protected WeaponData data;
 
-    // ?뚯쑀 ?뷀떚??李몄“
+    // 소유 엔티티 참조
     protected BaseEntity owner;
     protected IWeaponAnimator weaponAnimator;
 
     public WeaponData Data => data;
 
-    // 怨듦꺽 ?곹깭 ?뺤씤 (?먯떇 ?대옒?ㅼ뿉???ㅻ쾭?쇱씠??媛??
+    // 공격 상태 확인 (자식 클래스에서 오버라이드 가능)
     public virtual bool IsPrimaryAttacking => false;
     public virtual bool IsSecondaryAttacking => false;
     public virtual bool CanMoveWhileSecondaryAttacking => false;
@@ -39,7 +39,7 @@ public abstract class WeaponBase : MonoBehaviour
         secondarySlot?.UpdateCooldown(dt);
     }
 
-    /// <summary>?고??꾩뿉 ?곗씠???ㅼ젙 (?꾨━??濡쒕뱶 ??null??寃쎌슦 ?鍮?</summary>
+    /// <summary>초기화 시 데이터 설정 (프리팹 로드 시 null일 경우 대비)</summary>
     public void SetWeaponData(WeaponData weaponData)
     {
         if (data == null && weaponData != null)
@@ -53,7 +53,7 @@ public abstract class WeaponBase : MonoBehaviour
         {
             weaponAnimator = GetComponentInChildren<IWeaponAnimator>();
             if (weaponAnimator == null)
-                DLog.Warning($"[WeaponBase] {gameObject.name} IWeaponAnimator ?놁쓬");
+                DLog.Warning($"[WeaponBase] {gameObject.name} IWeaponAnimator 없음");
         }
 
         if (data != null)
@@ -67,7 +67,7 @@ public abstract class WeaponBase : MonoBehaviour
 
     protected virtual void OnInitialize() { }
 
-    // ?? 怨듦꺽 ??????????????????????????????????
+    // -- 공격 --
 
     public abstract void PrimaryAttack();
     public abstract void PrimaryAttackHeld(float holdTime);
@@ -77,7 +77,7 @@ public abstract class WeaponBase : MonoBehaviour
     public abstract void SecondaryAttackHeld(float holdTime);
     public abstract void SecondaryAttackRelease(float holdTime);
 
-    // ?? ?????????????????????????????????????
+    // -- 대시 --
 
     public abstract void Dash(Vector2 direction);
 }

@@ -28,6 +28,8 @@ MonoBehaviour:
   pointMultiplier: 1.3
   primaryCooldown: 1
   secondaryCooldown: 1.5
+  primaryHitDelay: 1
+  secondaryHitDelay: 0
   primaryDamage: 25
   primaryRadius: 3
   primaryAngle: 90
@@ -36,6 +38,9 @@ MonoBehaviour:
   secondaryRadius: 3.5
   secondaryAngle: 120
   secondaryDuration: 1.2
+  projectileCanPierce: 0
+  projectileCanRicochet: 0
+  projectileRicochetLimit: 1
   blockMode: 0
   blockReductionRate: 0.5
   blockMaxCount: 3

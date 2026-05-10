@@ -1,9 +1,9 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class AIController : MonoBehaviour, IController, IStateMachine
 {
-    // ?낅젰 ?곹깭
+    // 입력 상태
     private Vector2 moveDir;
     private Vector2 aimDir;
     private bool wantsDash;
@@ -17,10 +17,10 @@ public class AIController : MonoBehaviour, IController, IStateMachine
 
     [SerializeField] private string currentStateName;
 
-    // ?몃? 李몄“
+    // 외부 참조
     public Transform Target { get; private set; }
 
-    // Target ?명똿
+    // Target 세팅
     public void Initialize(Transform target)
     {
         Target = target;
@@ -31,7 +31,7 @@ public class AIController : MonoBehaviour, IController, IStateMachine
         currentState?.Execute();
     }
 
-    // ?? IStateMachine ?????????????????????????
+    // -- IStateMachine --
 
     public void ChangeState(IState newState)
     {
@@ -40,10 +40,10 @@ public class AIController : MonoBehaviour, IController, IStateMachine
         currentState?.Enter();
 
         currentStateName = currentState?.GetType().Name ?? "None";
-        DLog.Info($"[AIController] {gameObject.name} ??{currentStateName}");
+        DLog.Info($"[AIController] {gameObject.name} -> {currentStateName}");
     }
 
-    // ?? IController ???????????????????????????
+    // -- IController --
 
     public Vector2 GetMoveInput() => moveDir;
     public Vector2 GetAimInput() => aimDir;
@@ -90,7 +90,7 @@ public class AIController : MonoBehaviour, IController, IStateMachine
     public bool GetSkillIsHeld(int slotIndex) => false;
     public bool GetSkillIsReleased(int slotIndex) => false;
 
-    // ?? 紐낅졊 硫붿꽌??(State?먯꽌 ?몄텧) ??????????
+    // -- 명령 메서드 (State에서 호출) --
 
     public void SetMoveDirection(Vector2 dir) => moveDir = dir;
     public void SetAimDirection(Vector2 dir) => aimDir = dir;

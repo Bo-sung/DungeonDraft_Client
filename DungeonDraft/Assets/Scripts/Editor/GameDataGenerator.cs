@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEditor;
 using System.IO;
+using System.Linq;
 
 /// <summary>
 /// 게임 데이터 생성기 (Editor 스크립트)
@@ -387,14 +388,29 @@ public class GameDataGenerator
 
     private static void CreateSkillTable()
     {
-        var skillTable = ScriptableObject.CreateInstance<SkillTable>();
-        var skillAssets = LoadAssetsFromFolder<SkillDataAsset>(GameConstants.FOLDER_SKILLS_ELEMENTS, "t:SkillDataAsset");
+        var rawAssets = LoadAssetsFromFolder<SkillDataAsset>(GameConstants.FOLDER_SKILLS_ELEMENTS, "t:SkillDataAsset");
 
-        SetPrivateField(skillTable, "skills", skillAssets);
+        // null asset 및 data 누락 asset 제거 후 skillId 오름차순 정렬
+        var validAssets = rawAssets
+            .Where(a => a != null && a.data != null)
+            .OrderBy(a => a.data.skillId)
+            .ToList();
+
+        if (rawAssets.Count != validAssets.Count)
+            DLog.Warning($"[GameDataGenerator] SkillTable: {rawAssets.Count - validAssets.Count}개 유효하지 않은 asset 제외됨");
+
+        var skillTable = ScriptableObject.CreateInstance<SkillTable>();
+        SetPrivateField(skillTable, "skills", validAssets);
 
         EnsureFolder(GameConstants.FOLDER_SKILLS);
         string tablePath = $"{GameConstants.FOLDER_SKILLS}/SkillTable.asset";
+
+        // 기존 asset이 있으면 삭제 후 재생성 (dangling reference 및 중복 항목 제거)
+        if (AssetDatabase.LoadAssetAtPath<SkillTable>(tablePath) != null)
+            AssetDatabase.DeleteAsset(tablePath);
+
         AssetDatabase.CreateAsset(skillTable, tablePath);
+        DLog.Info($"[GameDataGenerator] ✓ SkillTable 생성 완료 ({validAssets.Count}개 스킬)");
     }
 
     private static void CreateFireballSkill()
@@ -437,7 +453,7 @@ public class GameDataGenerator
             description = "냉동 빔 - 지속 범위 피해",
             category = "Active",
             activeType = "Sustain",
-            executorType = "SustainExecutor",
+            executorType = "IceBeamExecutor",
             manaCost = 30,
             cooldown = 5f,
             maxTier = 5,
@@ -446,9 +462,11 @@ public class GameDataGenerator
 
         data.floatParams = new System.Collections.Generic.List<FloatParam>
         {
-            new() { key = "damage", value = 5f },
-            new() { key = "radius", value = 5f },
-            new() { key = "manaPerSecond", value = 10f }
+            new() { key = "damagePerSecond", value = 5f },
+            new() { key = "tickInterval",    value = 0.3f },
+            new() { key = "range",           value = 5f },
+            new() { key = "width",           value = 2f },
+            new() { key = "manaPerSecond",   value = 10f }
         };
 
         SaveSkillAsset(data, "IceBeam");
@@ -957,6 +975,8 @@ public class GameDataGenerator
         asset.data = data;
         EnsureFolder(GameConstants.FOLDER_SKILLS_ELEMENTS);
         string path = $"{GameConstants.FOLDER_SKILLS_ELEMENTS}/{name}.asset";
+        if (AssetDatabase.LoadAssetAtPath<SkillDataAsset>(path) != null)
+            AssetDatabase.DeleteAsset(path);
         AssetDatabase.CreateAsset(asset, path);
     }
 
