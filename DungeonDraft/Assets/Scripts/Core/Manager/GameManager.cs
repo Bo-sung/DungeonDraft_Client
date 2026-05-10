@@ -123,10 +123,10 @@ public class GameManager : MonoBehaviour
         }
 
         // 무기 프리펩 로드 및 인스턴스화
-        var weaponPrefab = ResourceManager.Instance.LoadWeapon(weaponData.weaponName);
+        var weaponPrefab = ResourceManager.Instance.LoadWeapon(weaponData.prefabName);
         if (weaponPrefab == null)
         {
-            DLog.Error($"[GameManager] 무기 프리펩을 찾을 수 없음: {weaponData.weaponName}");
+            DLog.Error($"[GameManager] 무기 프리펩을 찾을 수 없음: {weaponData.prefabName}");
             return;
         }
 

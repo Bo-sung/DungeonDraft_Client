@@ -33,10 +33,10 @@ public class MinionEntity : PlayerEntity
             return;
         }
 
-        var weaponPrefab = ResourceManager.Instance.LoadWeapon(enemyData.weaponData.weaponName);
+        var weaponPrefab = ResourceManager.Instance.LoadWeapon(enemyData.weaponData.prefabName);
         if (weaponPrefab == null)
         {
-            DLog.Error($"[MinionEntity] 무기 프리팹을 찾을 수 없음: {enemyData.weaponData.weaponName}");
+            DLog.Error($"[MinionEntity] 무기 프리팹을 찾을 수 없음: {enemyData.weaponData.prefabName}");
             return;
         }
 

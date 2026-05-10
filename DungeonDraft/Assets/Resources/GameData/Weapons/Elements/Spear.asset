@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6926e391bf303904a918d37ecdb806e4, type: 3}
   m_Name: Spear
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  weaponId: 4
   weaponName: Spear
+  prefabName: Spear
   weaponType: 3
   bonusHp: 5
   bonusAttack: 12
@@ -24,6 +26,8 @@ MonoBehaviour:
   bonusManaRegenPerMin: 0
   bonusSkillSlot: 0
   pointMultiplier: 1.1
+  primaryCooldown: 0.6
+  secondaryCooldown: 1
   primaryDamage: 12
   primaryRadius: 2.8
   primaryAngle: 45
@@ -32,6 +36,10 @@ MonoBehaviour:
   secondaryRadius: 2.5
   secondaryAngle: 40
   secondaryDuration: 0.3
+  blockMode: 0
+  blockReductionRate: 0.5
+  blockMaxCount: 3
+  blockAngle: 120
   dashDistance: 8
   dashDuration: 0.35
   dashCurve:
@@ -58,4 +66,5 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  dashCollisionRadius: 0.4
   dashStaminaCost: 1

@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class SkillContext
 {
+    public BaseEntity Owner;
     public Transform SpawnPoint;   // 시전 위치/방향
     public StatSystem StatSystem;   // 스탯 참조
     public LayerMask TargetLayer;  // 타겟 레이어

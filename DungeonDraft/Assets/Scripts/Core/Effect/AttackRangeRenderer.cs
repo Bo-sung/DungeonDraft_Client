@@ -98,7 +98,7 @@ public class AttackRangeRenderer : MonoBehaviour
 
         // 2. EffectEntry 구성
         float yRot = data.type == AttackEffectType.Cone
-            ? Mathf.Atan2(data.forward.x, data.forward.z) * Mathf.Rad2Deg
+            ? Mathf.Atan2(data.forward.x, data.forward.z) * Mathf.Rad2Deg + 180f
             : 0f;
         DLog.Info($"[AttackRangeRenderer] Register - forward: {data.forward}, calculated yRot: {yRot}°");
 
@@ -116,6 +116,22 @@ public class AttackRangeRenderer : MonoBehaviour
 
         activeEffects.Add(entry);
         return entry.id;
+    }
+
+    /// <summary>이펙트 위치 업데이트</summary>
+    public void UpdatePosition(int id, Vector3 newOrigin)
+    {
+        for (int i = 0; i < activeEffects.Count; i++)
+        {
+            if (activeEffects[i].id == id)
+            {
+                float groundY = GetGroundY(newOrigin);
+                var entry = activeEffects[i];
+                entry.position = new Vector3(newOrigin.x, groundY + GROUND_OFFSET, newOrigin.z);
+                activeEffects[i] = entry;
+                return;
+            }
+        }
     }
 
     /// <summary>이펙트 제거</summary>
@@ -321,6 +337,7 @@ public class AttackRangeRenderer : MonoBehaviour
     /// <summary>배치 렌더링 실행</summary>
     private void Flush(Mesh mesh, int count)
     {
+        propBlock.Clear();
         propBlock.SetVectorArray("_Color", colorBuffer.GetRange(0, count));
         Graphics.DrawMeshInstanced(mesh, 0, effectMaterial, matrices, count, propBlock);
     }

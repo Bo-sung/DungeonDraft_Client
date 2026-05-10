@@ -4845,6 +4845,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6666893060503163790}
+  - component: {fileID: 1988855787600012269}
   - component: {fileID: 3289265019883018953}
   m_Layer: 0
   m_Name: IceGround
@@ -4869,6 +4870,18 @@ Transform:
   - {fileID: 3910310580194092613}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1988855787600012269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4896425395468837476}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4853b4cbd09fa1b46a22d0416f3507a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IceGround
 --- !u!135 &3289265019883018953
 SphereCollider:
   m_ObjectHideFlags: 0

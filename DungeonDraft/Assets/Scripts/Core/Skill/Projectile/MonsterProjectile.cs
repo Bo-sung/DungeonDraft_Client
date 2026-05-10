@@ -14,11 +14,10 @@ using UnityEngine;
 /// </summary>
 public class MonsterProjectile : ProjectileBase
     {
-        // ===== Fields =====
+        // ===== Constants =====
+        private const float DefaultCollisionRadius = 0.8f;
 
-        /// <summary>충돌 범위</summary>
-        [SerializeField]
-        private float collisionRadius = 0.8f;
+        // ===== Fields =====
 
         /// <summary>플레이어 레이어 마스크</summary>
         private LayerMask playerLayer;
@@ -47,18 +46,13 @@ public class MonsterProjectile : ProjectileBase
         {
             base.Init(spawnPos, dir, spd, dmg, lifeTime);
             hitTargets.Clear();
+            SetCollisionRadius(DefaultCollisionRadius);
         }
 
         /// <summary>플레이어 레이어 설정</summary>
         public void SetPlayerLayer(LayerMask layer)
         {
             playerLayer = layer;
-        }
-
-        /// <summary>충돌 범위 설정</summary>
-        public void SetCollisionRadius(float radius)
-        {
-            collisionRadius = radius;
         }
 
         // ===== Movement =====
@@ -82,10 +76,17 @@ public class MonsterProjectile : ProjectileBase
 
             foreach (var target in targets)
             {
+                if (IsOwnerTarget(target))
+                    continue;
+
                 if (!hitTargets.Contains(target))
                 {
                     target.TakeDamage(damage);
                     hitTargets.Add(target);
+                    ResolveImpact(target, transform.position);
+
+                    if (!canPierce)
+                        return;
                 }
             }
         }

@@ -84,8 +84,10 @@ public class GameDataGenerator
         EnsureFolder(GameConstants.FOLDER_WEAPONS_ELEMENTS);
         CreateGreatsword();
         CreateSwordShield();
+        CreateKatana();
         CreateSpear();
         CreateBow();
+        CreatePistolShield();
     }
 
     private static void GenerateWeaponTable()
@@ -96,7 +98,9 @@ public class GameDataGenerator
     private static void CreateGreatsword()
     {
         var data = ScriptableObject.CreateInstance<WeaponData>();
+        data.weaponId = 1;
         data.weaponName = "Greatsword";
+        data.prefabName = "Greatsword";
         data.weaponType = WeaponType.Greatsword;
         data.bonusHp = 10;
         data.bonusAttack = 15;
@@ -123,7 +127,9 @@ public class GameDataGenerator
     private static void CreateSwordShield()
     {
         var data = ScriptableObject.CreateInstance<WeaponData>();
+        data.weaponId = 2;
         data.weaponName = "Sword & Shield";
+        data.prefabName = "SwordShield";
         data.weaponType = WeaponType.SwordShield;
         data.bonusHp = 20;
         data.bonusAttack = 10;
@@ -149,10 +155,43 @@ public class GameDataGenerator
         SaveAsset(data, "SwordShield");
     }
 
+    private static void CreateKatana()
+    {
+        var data = ScriptableObject.CreateInstance<WeaponData>();
+        data.weaponId = 3;
+        data.weaponName = "Katana";
+        data.prefabName = "Katana";
+        data.weaponType = WeaponType.Katana;
+        data.bonusHp = 5;
+        data.bonusAttack = 20;
+        data.bonusDefense = 2;
+        data.bonusMoveSpeed = 3;
+        data.pointMultiplier = 1.2f;
+        data.primaryDamage = 20;
+        data.primaryRadius = 2.5f;
+        data.primaryAngle = 75;
+        data.primaryDuration = 0.4f;
+        data.secondaryDamage = 5;
+        data.secondaryRadius = 2;
+        data.secondaryAngle = 100;
+        data.secondaryDuration = 0.5f;
+        data.dashDistance = 6;
+        data.dashDuration = 0.35f;
+        data.dashCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
+        data.dashStaminaCost = 1.2f;
+        data.primaryCooldown = 0.7f;
+        data.secondaryCooldown = 1.0f;
+        data.blockMode = BlockMode.Counter;
+        data.blockAngle = 100f;
+        SaveAsset(data, "Katana");
+    }
+
     private static void CreateSpear()
     {
         var data = ScriptableObject.CreateInstance<WeaponData>();
+        data.weaponId = 4;
         data.weaponName = "Spear";
+        data.prefabName = "Spear";
         data.weaponType = WeaponType.Spear;
         data.bonusHp = 5;
         data.bonusAttack = 12;
@@ -179,7 +218,9 @@ public class GameDataGenerator
     private static void CreateBow()
     {
         var data = ScriptableObject.CreateInstance<WeaponData>();
+        data.weaponId = 5;
         data.weaponName = "Bow";
+        data.prefabName = "Bow";
         data.weaponType = WeaponType.Bow;
         data.bonusAttack = 8;
         data.bonusDefense = 2;
@@ -201,6 +242,35 @@ public class GameDataGenerator
         SaveAsset(data, "Bow");
     }
 
+    private static void CreatePistolShield()
+    {
+        var data = ScriptableObject.CreateInstance<WeaponData>();
+        data.weaponId = 6;
+        data.weaponName = "Pistol & Shield";
+        data.prefabName = "PistolShield";
+        data.weaponType = WeaponType.PistolShield;
+        data.bonusHp = 18;
+        data.bonusAttack = 12;
+        data.bonusDefense = 10;
+        data.bonusMoveSpeed = -0.5f;
+        data.pointMultiplier = 1.0f;
+        data.primaryDamage = 12;
+        data.primaryRadius = 0.5f;
+        data.primaryDuration = 0.3f;
+        data.secondaryDuration = 0f;
+        data.dashDistance = 3;
+        data.dashDuration = 0.4f;
+        data.dashCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
+        data.dashStaminaCost = 1f;
+        data.dashCollisionRadius = 0.5f;
+        data.primaryCooldown = 0.6f;
+        data.secondaryCooldown = 0.3f;
+        data.blockMode = BlockMode.DamageReduction;
+        data.blockReductionRate = 0.5f;
+        data.blockAngle = 100f;
+        SaveAsset(data, "PistolShield");
+    }
+
     private static void CreateWeaponTable()
     {
         var weaponTable = ScriptableObject.CreateInstance<WeaponTable>();
@@ -215,16 +285,42 @@ public class GameDataGenerator
 
     // ===== Weapon Prefabs =====
 
-    [MenuItem("DungeonDraft/Generate/Prefabs/Weapon Prefabs")]
+    [MenuItem("DungeonDraft/Generate/Prefabs/Weapons/All")]
     public static void GenerateWeaponPrefabsOnly() => ExecuteGeneration("무기 프리펩", GenerateWeaponPrefabs);
+
+    [MenuItem("DungeonDraft/Generate/Prefabs/Weapons/Greatsword")]
+    public static void GenerateGreatswordPrefabOnly() => ExecuteGeneration("Greatsword 프리펩", () => GenerateWeaponPrefab("Greatsword", typeof(GreatSwordWeapon)));
+
+    [MenuItem("DungeonDraft/Generate/Prefabs/Weapons/Sword & Shield")]
+    public static void GenerateSwordShieldPrefabOnly() => ExecuteGeneration("Sword & Shield 프리펩", () => GenerateWeaponPrefab("SwordShield", typeof(SwordShieldWeapon)));
+
+    [MenuItem("DungeonDraft/Generate/Prefabs/Weapons/Katana")]
+    public static void GenerateKatanaPrefabOnly() => ExecuteGeneration("Katana 프리펩", () => GenerateWeaponPrefab("Katana", typeof(KatanaWeapon)));
+
+    [MenuItem("DungeonDraft/Generate/Prefabs/Weapons/Spear")]
+    public static void GenerateSpearPrefabOnly() => ExecuteGeneration("Spear 프리펩", () => GenerateWeaponPrefab("Spear", typeof(SpearWeapon)));
+
+    [MenuItem("DungeonDraft/Generate/Prefabs/Weapons/Bow")]
+    public static void GenerateBowPrefabOnly() => ExecuteGeneration("Bow 프리펍", () => GenerateWeaponPrefab("Bow", typeof(BowWeapon)));
+
+    [MenuItem("DungeonDraft/Generate/Prefabs/Weapons/PistolShield")]
+    public static void GeneratePistolShieldPrefabOnly() => ExecuteGeneration("PistolShield 프리펩", () => GenerateWeaponPrefab("PistolShield", typeof(PistolShieldWeapon)));
 
     private static void GenerateWeaponPrefabs()
     {
         EnsureFolder(GameConstants.FOLDER_WEAPONS_PREFABS);
-        CreateWeaponPrefab("Greatsword", typeof(GreatSwordWeapon));
-        CreateWeaponPrefab("SwordShield", typeof(SwordShieldWeapon));
-        CreateWeaponPrefab("Spear", typeof(SpearWeapon));
-        CreateWeaponPrefab("Bow", typeof(BowWeapon));
+        GenerateWeaponPrefab("Greatsword", typeof(GreatSwordWeapon));
+        GenerateWeaponPrefab("SwordShield", typeof(SwordShieldWeapon));
+        GenerateWeaponPrefab("Katana", typeof(KatanaWeapon));
+        GenerateWeaponPrefab("Spear", typeof(SpearWeapon));
+        GenerateWeaponPrefab("Bow", typeof(BowWeapon));
+        GenerateWeaponPrefab("PistolShield", typeof(PistolShieldWeapon));
+    }
+
+    private static void GenerateWeaponPrefab(string weaponName, System.Type weaponType)
+    {
+        EnsureFolder(GameConstants.FOLDER_WEAPONS_PREFABS);
+        CreateWeaponPrefab(weaponName, weaponType);
     }
 
     private static void CreateWeaponPrefab(string weaponName, System.Type weaponType)
@@ -243,7 +339,7 @@ public class GameDataGenerator
         meshRenderer.material = new Material(Shader.Find("Standard"));
 
         // WeaponData 로드 및 할당
-        var weaponData = Resources.Load<WeaponData>(GameConstants.GetWeaponPath(weaponName));
+        var weaponData = Resources.Load<WeaponData>(GameConstants.GetWeaponDataPath(weaponName));
         if (weaponData != null)
         {
             var dataField = typeof(WeaponBase).GetField("data",
@@ -608,18 +704,101 @@ public class GameDataGenerator
     private static void GenerateProjectilePrefabs()
     {
         EnsureFolder(GameConstants.FOLDER_PROJECTILES_PREFABS);
-        CreateProjectilePrefab("SkillProjectile", 0.5f);
-        CreateProjectilePrefab("ArrowProjectile", 0.3f);
-        CreateProjectilePrefab("MonsterProjectile", 0.4f);
-        CreateProjectilePrefab("BossProjectile", 0.6f);
+        EnsureFolder("Assets/Art/Materials");
+
+        // 발사체별 머터리얼 생성
+        var skillMat = CreateProjectileMaterial("SkillProjectile", new Color(0f, 0.5f, 1f, 1f));
+        var arrowMat = CreateProjectileMaterial("ArrowProjectile", new Color(1f, 0.8f, 0f, 1f));
+        var monsterMat = CreateProjectileMaterial("MonsterProjectile", new Color(1f, 0f, 0f, 1f));
+        var bossMat = CreateProjectileMaterial("BossProjectile", new Color(1f, 0.5f, 0f, 1f));
+
+        // 발사체 프리펩 생성
+        CreateProjectilePrefab("SkillProjectile", 0.5f, skillMat);
+        CreateProjectilePrefab("ArrowProjectile", 0.3f, arrowMat);
+        CreateProjectilePrefab("MonsterProjectile", 0.4f, monsterMat);
+        CreateProjectilePrefab("BossProjectile", 0.6f, bossMat);
     }
 
-    private static void CreateProjectilePrefab(string projectileName, float colliderRadius)
+    private static Material CreateProjectileMaterial(string materialName, Color color)
+    {
+        string materialPath = $"Assets/Art/Materials/Projectile_{materialName}.mat";
+
+        var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+        if (material == null)
+        {
+            material = new Material(ResolveProjectileShader());
+            material.name = $"Projectile_{materialName}";
+            AssetDatabase.CreateAsset(material, materialPath);
+        }
+
+        ConfigureProjectileMaterial(material, color);
+        EditorUtility.SetDirty(material);
+        DLog.Info($"[GameDataGenerator] ✓ 발사체 머터리얼: {materialName} (색상: {color})");
+
+        return material;
+    }
+
+    private static Shader ResolveProjectileShader()
+    {
+        return Shader.Find("Universal Render Pipeline/Unlit")
+            ?? Shader.Find("Universal Render Pipeline/Lit")
+            ?? Shader.Find("Unlit/Color")
+            ?? Shader.Find("Standard");
+    }
+
+    private static void ConfigureProjectileMaterial(Material material, Color color)
+    {
+        if (material == null)
+        {
+            DLog.Error("[GameDataGenerator] Projectile material is null.");
+            return;
+        }
+
+        if (material.HasProperty("_BaseColor"))
+            material.SetColor("_BaseColor", color);
+
+        if (material.HasProperty("_Color"))
+            material.SetColor("_Color", color);
+
+        if (material.HasProperty("_EmissionColor"))
+        {
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", color);
+        }
+    }
+
+    private static void CreateProjectilePrefab(string projectileName, float colliderRadius, Material material)
     {
         var go = new GameObject(projectileName);
 
+        // 발사체 스크립트 컴포넌트 추가 (타입별 지정)
+        switch (projectileName)
+        {
+            case "SkillProjectile":
+                go.AddComponent<SkillProjectile>();
+                DLog.Info($"[GameDataGenerator] SkillProjectile: 스크립트 컴포넌트 추가 완료");
+                break;
+            case "ArrowProjectile":
+                go.AddComponent<ArrowProjectile>();
+                DLog.Info($"[GameDataGenerator] ArrowProjectile: 스크립트 컴포넌트 추가 완료");
+                break;
+            case "MonsterProjectile":
+                go.AddComponent<MonsterProjectile>();
+                DLog.Info($"[GameDataGenerator] MonsterProjectile: 스크립트 컴포넌트 추가 완료");
+                break;
+            case "BossProjectile":
+                go.AddComponent<BossProjectile>();
+                DLog.Info($"[GameDataGenerator] BossProjectile: 스크립트 컴포넌트 추가 완료");
+                break;
+            default:
+                DLog.Warning($"[GameDataGenerator] ⚠️ {projectileName}: 알 수 없는 발사체 타입");
+                break;
+        }
+
         // Collider (구체)
-        go.AddComponent<SphereCollider>().radius = colliderRadius;
+        var collider = go.AddComponent<SphereCollider>();
+        collider.radius = colliderRadius;
+        collider.isTrigger = true;
 
         // Rigidbody (키네마틱)
         var rb = go.AddComponent<Rigidbody>();
@@ -633,13 +812,26 @@ public class GameDataGenerator
 
         var meshFilter = meshGO.AddComponent<MeshFilter>();
         var meshRenderer = meshGO.AddComponent<MeshRenderer>();
-        meshFilter.mesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
-        meshRenderer.material = new Material(Shader.Find("Standard"));
+        meshFilter.sharedMesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx")
+            ?? Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+        meshRenderer.enabled = true;
+        meshRenderer.sharedMaterial = material;
+
+        if (meshFilter.sharedMesh == null)
+            DLog.Error($"[GameDataGenerator] {projectileName}: visible mesh could not be assigned.");
+
+        if (meshRenderer.sharedMaterial == null)
+            DLog.Error($"[GameDataGenerator] {projectileName}: visible material could not be assigned.");
 
         // VFX (ParticleSystem)
         var vfxGO = new GameObject("VFX");
         vfxGO.transform.SetParent(go.transform);
         vfxGO.AddComponent<ParticleSystem>();
+        var particleRenderer = vfxGO.GetComponent<ParticleSystemRenderer>();
+        if (particleRenderer != null)
+        {
+            particleRenderer.sharedMaterial = material;
+        }
 
         // 프리팹 저장
         string prefabPath = $"{GameConstants.FOLDER_PROJECTILES_PREFABS}/{projectileName}.prefab";
@@ -665,6 +857,26 @@ public class GameDataGenerator
     private static void CreateGroundEffectPrefab(string effectName)
     {
         var go = new GameObject(effectName);
+
+        // 장판 이펙트 스크립트 컴포넌트 추가 (타입별 지정)
+        switch (effectName)
+        {
+            case "FireGround":
+                go.AddComponent<FireGround>();
+                DLog.Info($"[GameDataGenerator] FireGround: 스크립트 컴포넌트 추가 완료");
+                break;
+            case "PoisonGround":
+                go.AddComponent<PoisonGround>();
+                DLog.Info($"[GameDataGenerator] PoisonGround: 스크립트 컴포넌트 추가 완료");
+                break;
+            case "IceGround":
+                go.AddComponent<IceGround>();
+                DLog.Info($"[GameDataGenerator] IceGround: 스크립트 컴포넌트 추가 완료");
+                break;
+            default:
+                DLog.Warning($"[GameDataGenerator] ⚠️ {effectName}: 알 수 없는 이펙트 타입");
+                break;
+        }
 
         // Collider (Trigger)
         var collider = go.AddComponent<SphereCollider>();

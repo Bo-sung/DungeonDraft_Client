@@ -56,7 +56,6 @@ public class UIManager : MonoBehaviour
         }
 
         instance = this;
-        DontDestroyOnLoad(gameObject);
 
         // EventSystem 찾기 (없으면 생성)
         if (FindFirstObjectByType<EventSystem>() == null)

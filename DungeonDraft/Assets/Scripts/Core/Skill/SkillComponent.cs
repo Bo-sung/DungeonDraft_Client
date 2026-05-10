@@ -22,6 +22,7 @@ public class SkillComponent : MonoBehaviour
     {
         ctx = new SkillContext
         {
+            Owner = owner,
             SpawnPoint = owner.transform,
             StatSystem = owner.StatSystem,
             TargetLayer = targetLayer,

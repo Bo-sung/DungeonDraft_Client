@@ -12,9 +12,9 @@ public abstract class SustainExecutor : SkillExecutor
     {
         if (!isActive) return;
 
-        // ÃÊ´ç ¸¶³ª ¼Ò¸ğ
+        // ì´ˆë‹¹ ë§ˆë‚˜ ì†Œëª¨
         float manaPerSec = data.GetFloat("manaPerSecond", 5f);
-        // ¸¶³ª ¼Ò¸ğ´Â SkillComponent¿¡¼­ Ã³¸®
+        // ë§ˆë‚˜ ì†Œëª¨ëŠ” SkillComponentì—ì„œ ì²˜ë¦¬
 
         OnSustain(ctx, data, tier, holdTime);
     }

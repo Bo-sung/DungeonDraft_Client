@@ -4,7 +4,7 @@ public abstract class SkillExecutor
     public virtual void OnHeld(SkillContext ctx, SkillData data, int tier, float holdTime) { }
     public virtual void OnReleased(SkillContext ctx, SkillData data, int tier, float holdTime) { }
 
-    // ÆÐ½Ãºê Àü¿ë
+    // íŒ¨ì‹œë¸Œ ì „ìš©
     public virtual void Apply(SkillContext ctx, SkillData data, int tier) { }
     public virtual void Remove(SkillContext ctx, SkillData data, int tier) { }
 }

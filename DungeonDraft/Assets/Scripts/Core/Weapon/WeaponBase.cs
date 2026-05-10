@@ -17,6 +17,8 @@ public abstract class WeaponBase : MonoBehaviour
 
     public virtual bool IsBlocking => false;
 
+    public virtual float MoveSpeedMultiplier => 1f;
+
     public virtual bool TryBlock(Vector3 attackDirection, out float damageMultiplier)
     {
         damageMultiplier = 1f;

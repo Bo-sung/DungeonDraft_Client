@@ -5,5 +5,6 @@ public enum WeaponType
     Greatsword,     // 대검
     Spear,          // 창
     Bow,            // 활
-    Staff           // 지팡이
+    Staff,          // 지팡이
+    PistolShield    // 권총 + 방패
 }

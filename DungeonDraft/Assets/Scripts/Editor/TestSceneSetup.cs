@@ -132,16 +132,11 @@ public class TestSceneSetup
             DLog.Warning("[TestSceneSetup] SwordShieldWeapon Controller를 찾을 수 없음 (Resources/Art/Animations/Weapons/SwordShield/SwordShieldWeapon.controller 필요)");
         }
 
-        // Add SwordShieldAnimator if not present
-        var swordShieldAnimator = weaponGO.GetComponent<SwordShieldAnimator>();
-        if (swordShieldAnimator == null)
+        // Add WeaponAnimator if not present
+        if (weaponGO.GetComponent<WeaponAnimator>() == null)
         {
-            swordShieldAnimator = weaponGO.AddComponent<SwordShieldAnimator>();
+            weaponGO.AddComponent<WeaponAnimator>();
         }
-
-        swordShieldAnimator.swordBone = swordBone.transform;
-        swordShieldAnimator.shieldBone = shieldBone.transform;
-        swordShieldAnimator.CacheIdleRotations();
 
         DLog.Info("[TestSceneSetup] ✓ 무기 구조 설정됨");
     }

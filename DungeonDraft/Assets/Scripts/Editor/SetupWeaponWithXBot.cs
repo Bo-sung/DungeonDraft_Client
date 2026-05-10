@@ -110,13 +110,7 @@ public class SetupWeaponWithXBot
             weaponGO.AddComponent<WeaponAnimator>();
         }
 
-        // 불필요한 컴포넌트 제거
-        var swordShieldAnimator = weaponGO.GetComponent<SwordShieldAnimator>();
-        if (swordShieldAnimator != null)
-        {
-            Object.DestroyImmediate(swordShieldAnimator);
-            DLog.Info("[SetupWeaponWithXBot] ✓ SwordShieldAnimator 제거");
-        }
+        // 구버전 스크립트 정리 공간
 
         DLog.Info("[SetupWeaponWithXBot] ✓ 설정 완료");
     }

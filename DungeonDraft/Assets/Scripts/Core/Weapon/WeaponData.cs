@@ -6,7 +6,9 @@ public enum BlockMode { None, DamageReduction, Counter }
 public class WeaponData : ScriptableObject
 {
     [Header("기본 정보")]
+    public int weaponId;
     public string weaponName;
+    public string prefabName;
     public WeaponType weaponType;
 
     [Header("기본 스탯 추가치")]
@@ -39,6 +41,11 @@ public class WeaponData : ScriptableObject
     public float secondaryAngle;
     public float secondaryDuration;
 
+    [Header("Projectile Impact")]
+    public bool projectileCanPierce;
+    public bool projectileCanRicochet;
+    public int projectileRicochetLimit = 1;
+
     [Header("막기 설정")]
     public BlockMode blockMode = BlockMode.None;
     public float blockReductionRate = 0.5f;
@@ -49,6 +56,8 @@ public class WeaponData : ScriptableObject
     public float dashDistance;
     public float dashDuration;
     public AnimationCurve dashCurve;
+    [Tooltip("대시 중 이 반경 내 적 감지 시 중단. 0 = 비활성화")]
+    public float dashCollisionRadius = 0.4f;
 
     [Header("스태미너")]
     public float dashStaminaCost = 1f;

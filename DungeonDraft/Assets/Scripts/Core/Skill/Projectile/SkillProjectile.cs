@@ -55,6 +55,7 @@ public class SkillProjectile : ProjectileBase
         {
             base.Init(spawnPos, dir, spd, dmg, lifeTime);
             alreadyHit.Clear();
+            SetCollisionRadius(skillRadius);
             // targetLayer는 외부에서 SetTargetLayer()로 설정해야 함
         }
 
@@ -105,7 +106,14 @@ public class SkillProjectile : ProjectileBase
 
             foreach (var target in targets)
             {
+                if (IsOwnerTarget(target))
+                    continue;
+
                 target.TakeDamage(damage, transform.position);
+                ResolveImpact(target, transform.position);
+
+                if (!canPierce)
+                    return;
             }
 
             // 공격 범위 시각화 (프로토타입)

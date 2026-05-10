@@ -43,7 +43,8 @@ public class FireballExecutor : InstantExecutor
         Vector3 direction = ctx.SpawnPoint.forward;
 
         // 초기화
-        projectile.Init(ctx.SpawnPoint.position, direction, speed, damage, lifetime);
+        projectile.Init(ctx.SpawnPoint.position + direction.normalized * 0.75f, direction, speed, damage, lifetime);
+        projectile.SetOwner(ctx.Owner);
         projectile.SetTargetLayer(ctx.TargetLayer);
         projectile.SetSkillRadius(radius);
 

@@ -36,7 +36,6 @@ public class PoolManager : MonoBehaviour
         }
 
         instance = this;
-        DontDestroyOnLoad(gameObject);
 
         // 하위 풀 찾기
         if (projectilePool == null)

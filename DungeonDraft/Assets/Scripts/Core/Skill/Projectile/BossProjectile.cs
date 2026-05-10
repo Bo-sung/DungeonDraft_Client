@@ -16,15 +16,14 @@ using UnityEngine;
 /// </summary>
 public class BossProjectile : ProjectileBase
     {
+        // ===== Constants =====
+        private const float DefaultCollisionRadius = 1f;
+
         // ===== Fields =====
 
         /// <summary>추적 대상 (플레이어)</summary>
         private Transform trackingTarget;
         private float trackingSpeed = 3f;
-
-        /// <summary>충돌 범위</summary>
-        [SerializeField]
-        private float collisionRadius = 1f;
 
         /// <summary>플레이어 레이어 마스크</summary>
         private LayerMask playerLayer;
@@ -55,18 +54,13 @@ public class BossProjectile : ProjectileBase
         {
             base.Init(spawnPos, dir, spd, dmg, lifeTime);
             hitTargets.Clear();
+            SetCollisionRadius(DefaultCollisionRadius);
         }
 
         /// <summary>플레이어 레이어 설정</summary>
         public void SetPlayerLayer(LayerMask layer)
         {
             playerLayer = layer;
-        }
-
-        /// <summary>충돌 범위 설정</summary>
-        public void SetCollisionRadius(float radius)
-        {
-            collisionRadius = radius;
         }
 
         /// <summary>추적 설정 (선택사항)</summary>
@@ -104,10 +98,17 @@ public class BossProjectile : ProjectileBase
 
             foreach (var target in targets)
             {
+                if (IsOwnerTarget(target))
+                    continue;
+
                 if (!hitTargets.Contains(target))
                 {
                     target.TakeDamage(damage);
                     hitTargets.Add(target);
+                    ResolveImpact(target, transform.position);
+
+                    if (!canPierce)
+                        return;
                 }
             }
         }

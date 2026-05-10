@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 [RequireComponent(typeof(Rigidbody))]
 public abstract class BaseEntity : MonoBehaviour, IDamageable
@@ -29,6 +30,20 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
     protected int skillSlot;
 
     protected bool isDead;
+
+    // 상태 이상 (CC)
+    private bool isStunned;
+    private Coroutine stunCoroutine;
+
+    // 대시 충돌 감지
+    private bool isDashingInternal;
+    private float dashEndTime;
+    private LayerMask dashTargetLayer;
+    private readonly HashSet<int> dashHitIds = new();
+    public event System.Action<Collider[]> OnDashCollision;
+
+    // 마나 지속 소모
+    private Dictionary<string, float> manaConsumptionSources = new();
 
     // 컨트롤러 / 무기 / 스킬
     private IController controller;
@@ -62,6 +77,10 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
             DLog.Warning($"[BaseEntity] {gameObject.name} - SkillComponent not found!");
         else
             DLog.Info($"[BaseEntity] {gameObject.name} - SkillComponent found");
+
+        // 대시 충돌 감지를 위한 타겟 레이어 캐싱
+        dashTargetLayer = GameConstants.GetTargetLayerForOwner(gameObject.layer);
+
         InitStats();
     }
 
@@ -185,6 +204,11 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
 
         // 공격 중 이동 제한 처리
         Vector2 moveInput = controller.GetMoveInput();
+
+        // 기절 중 이동 입력 무시
+        if (isStunned)
+            moveInput = Vector2.zero;
+
         if (currentWeapon != null)
         {
             // 공격1 중: 이동 불가
@@ -198,84 +222,98 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
         HandleMovement(moveInput);
         HandleAim(controller.GetAimInput());
 
-        // 대시 (항상 가능, 공격 취소)
-        if (controller.GetDashIsPressed())
+        // 기절 중에는 모든 액션 입력 차단
+        if (!isStunned)
         {
-            Vector2 dashDir = controller.GetMoveInput().normalized;
-            if (dashDir == Vector2.zero)
-                dashDir = new Vector2(transform.forward.x, transform.forward.z);
-
-            // 대시 시 공격 상태 초기화
-            if (currentWeapon is MeleeWeaponBase meleeWeapon)
+            // 대시 (공격 취소)
+            if (controller.GetDashIsPressed())
             {
-                if (meleeWeapon.IsPrimaryAttacking || meleeWeapon.IsSecondaryAttacking)
+                Vector2 dashDir = controller.GetMoveInput().normalized;
+                if (dashDir == Vector2.zero)
+                    dashDir = new Vector2(transform.forward.x, transform.forward.z);
+
+                // 대시 시 공격 상태 초기화
+                if (currentWeapon is MeleeWeaponBase meleeWeapon)
                 {
-                    // 무기 애니메이터도 리셋
-                    weaponAnimator?.PlayIdle();
+                    if (meleeWeapon.IsPrimaryAttacking || meleeWeapon.IsSecondaryAttacking)
+                    {
+                        // 무기 애니메이터도 리셋
+                        weaponAnimator?.PlayIdle();
+                    }
+                }
+
+                currentWeapon?.Dash(dashDir);
+
+                // 대시 충돌 감지 추적 시작
+                isDashingInternal = true;
+                dashEndTime = Time.time + (currentWeapon?.Data.dashDuration ?? 0.3f);
+                dashHitIds.Clear();
+            }
+
+            // 공격 1 (차지 중이면 차단)
+            if (controller.GetAttackPrimaryIsPressed() && !(currentWeapon?.IsSecondaryAttacking ?? false))
+            {
+                primaryHoldTime = 0f;
+                currentWeapon?.PrimaryAttack();
+            }
+            if (controller.GetAttackPrimaryIsHeld() && !(currentWeapon?.IsSecondaryAttacking ?? false))
+            {
+                primaryHoldTime += Time.fixedDeltaTime;
+                currentWeapon?.PrimaryAttackHeld(primaryHoldTime);
+            }
+            if (controller.GetAttackPrimaryIsReleased() && !(currentWeapon?.IsSecondaryAttacking ?? false))
+            {
+                currentWeapon?.PrimaryAttackRelease(primaryHoldTime);
+                primaryHoldTime = 0f;
+            }
+
+            // 공격 2
+            if (controller.GetAttackSecondaryIsPressed())
+            {
+                secondaryHoldTime = 0f;
+                currentWeapon?.SecondaryAttack();
+            }
+            if (controller.GetAttackSecondaryIsHeld())
+            {
+                secondaryHoldTime += Time.fixedDeltaTime;
+                currentWeapon?.SecondaryAttackHeld(secondaryHoldTime);
+            }
+            if (controller.GetAttackSecondaryIsReleased())
+            {
+                currentWeapon?.SecondaryAttackRelease(secondaryHoldTime);
+                secondaryHoldTime = 0f;
+            }
+
+            // 무기 교체 (우클릭 차지 중이면 차단)
+            if (controller.GetWeaponSwitchIsPressed() && !(currentWeapon?.IsSecondaryAttacking ?? false))
+                HandleWeaponSwitch();
+
+            // 스킬 (우클릭 차지 중이면 차단)
+            bool isChargingSecondary = currentWeapon?.IsSecondaryAttacking ?? false;
+            for (int i = 0; i < 4; i++)
+            {
+                if (!isChargingSecondary)
+                {
+                    if (controller.GetSkillIsPressed(i))
+                    {
+                        skillHoldTimes[i] = 0f;
+                        skillComponent?.OnSkillPressed(i);
+                    }
+                    if (controller.GetSkillIsHeld(i))
+                    {
+                        skillHoldTimes[i] += Time.fixedDeltaTime;
+                        skillComponent?.OnSkillHeld(i, skillHoldTimes[i]);
+                    }
+                }
+                if (controller.GetSkillIsReleased(i) && !isChargingSecondary)
+                {
+                    skillComponent?.OnSkillReleased(i, skillHoldTimes[i]);
+                    skillHoldTimes[i] = 0f;
                 }
             }
-
-            currentWeapon?.Dash(dashDir);
         }
 
-        // 공격 1
-        if (controller.GetAttackPrimaryIsPressed())
-        {
-            primaryHoldTime = 0f;
-            currentWeapon?.PrimaryAttack();
-        }
-        if (controller.GetAttackPrimaryIsHeld())
-        {
-            primaryHoldTime += Time.fixedDeltaTime;
-            currentWeapon?.PrimaryAttackHeld(primaryHoldTime);
-        }
-        if (controller.GetAttackPrimaryIsReleased())
-        {
-            currentWeapon?.PrimaryAttackRelease(primaryHoldTime);
-            primaryHoldTime = 0f;
-        }
-
-        // 공격 2
-        if (controller.GetAttackSecondaryIsPressed())
-        {
-            secondaryHoldTime = 0f;
-            currentWeapon?.SecondaryAttack();
-        }
-        if (controller.GetAttackSecondaryIsHeld())
-        {
-            secondaryHoldTime += Time.fixedDeltaTime;
-            currentWeapon?.SecondaryAttackHeld(secondaryHoldTime);
-        }
-        if (controller.GetAttackSecondaryIsReleased())
-        {
-            currentWeapon?.SecondaryAttackRelease(secondaryHoldTime);
-            secondaryHoldTime = 0f;
-        }
-
-        // 무기 교체
-        if (controller.GetWeaponSwitchIsPressed())
-            HandleWeaponSwitch();
-
-        // 스킬
-        for (int i = 0; i < 4; i++)
-        {
-            if (controller.GetSkillIsPressed(i))
-            {
-                skillHoldTimes[i] = 0f;
-                skillComponent?.OnSkillPressed(i);
-            }
-            if (controller.GetSkillIsHeld(i))
-            {
-                skillHoldTimes[i] += Time.fixedDeltaTime;
-                skillComponent?.OnSkillHeld(i, skillHoldTimes[i]);
-            }
-            if (controller.GetSkillIsReleased(i))
-            {
-                skillComponent?.OnSkillReleased(i, skillHoldTimes[i]);
-                skillHoldTimes[i] = 0f;
-            }
-        }
-
+        UpdateDashCollision();
         RegenStats();
     }
 
@@ -302,10 +340,10 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
                 currentStamina + statSystem.GetStat(StatType.StaminaRegen)
                 / 60f * Time.fixedDeltaTime, maxStamina);
 
-        if (currentMana < maxMana)
-            currentMana = Mathf.Min(
-                currentMana + statSystem.GetStat(StatType.ManaRegen)
-                / 60f * Time.fixedDeltaTime, maxMana);
+        // 마나: 재생 + 지속 소모
+        float manaRegen = statSystem.GetStat(StatType.ManaRegen) / 60f * Time.fixedDeltaTime;
+        float manaConsumption = GetTotalManaConsumption() * Time.fixedDeltaTime;
+        currentMana = Mathf.Clamp(currentMana + manaRegen - manaConsumption, 0f, maxMana);
     }
 
     // ── IDamageable ───────────────────────────
@@ -342,6 +380,73 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
             Die();
     }
 
+    public void TakeDamage(DamageContext context)
+    {
+        TakeDamage(context.damage, context.attackOrigin);
+        if (isDead) return;
+
+        if (context.knockbackForce > 0f)
+            ApplyKnockback(context.attackOrigin, context.knockbackForce);
+
+        if (context.stunDuration > 0f)
+            ApplyStun(context.stunDuration);
+    }
+
+    private void ApplyKnockback(Vector3 origin, float force)
+    {
+        Vector3 dir = (origin == default) ? -transform.forward : (transform.position - origin).normalized;
+        rb.AddForce(dir * force, ForceMode.Impulse);
+    }
+
+    private void ApplyStun(float duration)
+    {
+        rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+        if (stunCoroutine != null)
+            StopCoroutine(stunCoroutine);
+        stunCoroutine = StartCoroutine(StunRoutine(duration));
+    }
+
+    private System.Collections.IEnumerator StunRoutine(float duration)
+    {
+        isStunned = true;
+        DLog.Info($"[{gameObject.name}] 기절 시작 ({duration:F2}s)");
+        yield return new WaitForSeconds(duration);
+        isStunned = false;
+        stunCoroutine = null;
+    }
+
+    public void ApplySlow(float reductionPercent, float duration, object source = null)
+    {
+        var mod = new StatModifier(StatType.MoveSpeed, reductionPercent,
+                                   ModifierType.Percent, source ?? this, duration);
+        statSystem.AddModifier(mod);
+        DLog.Info($"[{gameObject.name}] 둔화 적용 ({reductionPercent:P0}, {duration:F2}s)");
+    }
+
+    private void UpdateDashCollision()
+    {
+        if (!isDashingInternal) return;
+        if (Time.time >= dashEndTime)
+        {
+            isDashingInternal = false;
+            return;
+        }
+
+        float radius = currentWeapon?.Data.dashCollisionRadius ?? 0f;
+        if (radius <= 0f) return;
+
+        Vector3 center = transform.position + transform.forward * radius;
+        Collider[] hits = Physics.OverlapSphere(center, radius, dashTargetLayer);
+        if (hits.Length == 0) return;
+
+        var newHits = System.Array.FindAll(hits, h => dashHitIds.Add(h.GetInstanceID()));
+        if (newHits.Length > 0)
+        {
+            DLog.Info($"[{gameObject.name}] 대시 충돌 감지: {newHits.Length}개 대상");
+            OnDashCollision?.Invoke(newHits);
+        }
+    }
+
     protected virtual void Die()
     {
         isDead = true;
@@ -367,12 +472,40 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
         return true;
     }
 
+    // ── 마나 지속 소모 ────────────────────────
+
+    public void AddManaConsumption(float manaPerSecond, string sourceId)
+    {
+        if (string.IsNullOrEmpty(sourceId))
+        {
+            DLog.Warning("[BaseEntity] AddManaConsumption: sourceId가 비어있음");
+            return;
+        }
+        manaConsumptionSources[sourceId] = manaPerSecond;
+        DLog.Info($"[{gameObject.name}] 마나 소모 시작: {sourceId} ({manaPerSecond}/s)");
+    }
+
+    public void RemoveManaConsumption(string sourceId)
+    {
+        if (manaConsumptionSources.Remove(sourceId))
+            DLog.Info($"[{gameObject.name}] 마나 소모 종료: {sourceId}");
+    }
+
+    public float GetTotalManaConsumption()
+    {
+        float total = 0f;
+        foreach (var consumption in manaConsumptionSources.Values)
+            total += consumption;
+        return total;
+    }
+
     // ── 풀링 지원 ─────────────────────────────
 
     protected void ResetForPoolBase()
     {
         onDeath = null;
         onHealthChanged = null;
+        OnDashCollision = null;
 
         if (currentWeapon != null)
         {
@@ -384,6 +517,18 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
 
         isDead = false;
         rb.linearVelocity = Vector3.zero;
+
+        isStunned = false;
+        if (stunCoroutine != null)
+        {
+            StopCoroutine(stunCoroutine);
+            stunCoroutine = null;
+        }
+
+        isDashingInternal = false;
+        dashHitIds.Clear();
+
+        manaConsumptionSources.Clear();
 
         currentHp = MaxHp;
         currentStamina = MaxStamina;
@@ -411,4 +556,6 @@ public abstract class BaseEntity : MonoBehaviour, IDamageable
     public float MaxMana => statSystem.GetStat(StatType.MaxMana);
     public int SkillSlot => skillSlot;
     public StatSystem StatSystem => statSystem;
+    public bool IsStunned => isStunned;
+    public bool IsDashing => isDashingInternal;
 }

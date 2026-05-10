@@ -21,21 +21,24 @@ public class PlayerEntity : BaseEntity
 
     protected override void HandleMovement(Vector2 input)
     {
-        if (input != Vector2.zero)
-        {
-            //DLog.Info($"[PlayerEntity] 입력: {input}, MoveSpeed: {MoveSpeed}, 위치: {transform.position}");
-        }
-
-        Vector3 velocity = new Vector3(input.x, 0f, input.y) * MoveSpeed;
+        float speedMult = currentWeapon?.MoveSpeedMultiplier ?? 1f;
+        Vector3 velocity = new Vector3(input.x, 0f, input.y) * MoveSpeed * speedMult;
         rb.linearVelocity = new Vector3(velocity.x, rb.linearVelocity.y, velocity.z);
 
-        characterAnimator?.SetMovement(input);
+        characterAnimator?.SetMovement(input * speedMult);
     }
 
     // ── 조준 ──────────────────────────────────
 
     protected override void HandleAim(Vector2 aimDir)
     {
+        // 조준 방향으로 플레이어 회전
+        if (aimDir != Vector2.zero)
+        {
+            Vector3 aimDir3D = new Vector3(aimDir.x, 0f, aimDir.y).normalized;
+            transform.rotation = Quaternion.LookRotation(aimDir3D);
+        }
+
         characterAnimator?.SetAim(aimDir);
         weaponAnimator?.SetAim(aimDir);
     }

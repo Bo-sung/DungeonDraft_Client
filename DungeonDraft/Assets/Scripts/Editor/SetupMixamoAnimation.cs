@@ -122,13 +122,7 @@ public class SetupMixamoAnimation
                 DLog.Info("[SetupMixamoAnimation] ✓ Controller 할당됨");
             }
 
-            // SwordShieldAnimator 제거 (더 이상 필요 없음)
-            var oldAnimator = prefabInstance.GetComponent<SwordShieldAnimator>();
-            if (oldAnimator != null)
-            {
-                Object.DestroyImmediate(oldAnimator);
-                DLog.Info("[SetupMixamoAnimation] ✓ SwordShieldAnimator 제거 (Animator 기반으로 전환)");
-            }
+            // 구 컴포넌트 정리 영역
 
             // WeaponAnimator만 유지 (트리거 전달용)
             if (prefabInstance.GetComponent<WeaponAnimator>() == null)

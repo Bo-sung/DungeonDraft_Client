@@ -30,7 +30,7 @@ public static class GameConstants
     // Weapons
     public const string FOLDER_WEAPONS = "Assets/Resources/GameData/Weapons";
     public const string FOLDER_WEAPONS_ELEMENTS = "Assets/Resources/GameData/Weapons/Elements";
-    public const string FOLDER_WEAPONS_PREFABS = "Assets/Resources/GameData/Weapons/Prefabs";
+    public const string FOLDER_WEAPONS_PREFABS = "Assets/Resources/Prefabs/Weapons";
 
     // Skills
     public const string FOLDER_SKILLS = "Assets/Resources/GameData/Skills";
@@ -45,11 +45,11 @@ public static class GameConstants
 
     // Projectiles
     public const string FOLDER_PROJECTILES = "Assets/Resources/GameData/Projectiles";
-    public const string FOLDER_PROJECTILES_PREFABS = "Assets/Resources/GameData/Projectiles/Prefabs";
+    public const string FOLDER_PROJECTILES_PREFABS = "Assets/Resources/Prefabs/Projectiles";
 
     // Ground Effects
     public const string FOLDER_EFFECTS = "Assets/Resources/GameData/GroundEffects";
-    public const string FOLDER_EFFECTS_PREFABS = "Assets/Resources/GameData/GroundEffects/Prefabs";
+    public const string FOLDER_EFFECTS_PREFABS = "Assets/Resources/Prefabs/GroundEffects";
 
     // Characters
     public const string FOLDER_CHARACTERS = "Assets/Resources/Prefabs/Characters";
@@ -107,7 +107,12 @@ public static class GameConstants
     }
 
     // Path builders
-    public static string GetWeaponPath(string weaponName)
+    public static string GetWeaponPath(string prefabName)
+    {
+        return $"Prefabs/Weapons/{prefabName}";
+    }
+
+    public static string GetWeaponDataPath(string weaponName)
     {
         return $"GameData/Weapons/Elements/{weaponName}";
     }

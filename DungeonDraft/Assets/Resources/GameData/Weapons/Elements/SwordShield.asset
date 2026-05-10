@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6926e391bf303904a918d37ecdb806e4, type: 3}
   m_Name: SwordShield
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
-  weaponName: SwordShield
+  weaponId: 2
+  weaponName: Sword & Shield
+  prefabName: SwordShield
   weaponType: 0
   bonusHp: 20
   bonusAttack: 10
@@ -24,6 +26,8 @@ MonoBehaviour:
   bonusManaRegenPerMin: 0
   bonusSkillSlot: 0
   pointMultiplier: 1
+  primaryCooldown: 0.8
+  secondaryCooldown: 0.6
   primaryDamage: 15
   primaryRadius: 2.5
   primaryAngle: 60
@@ -32,6 +36,10 @@ MonoBehaviour:
   secondaryRadius: 2
   secondaryAngle: 45
   secondaryDuration: 0.4
+  blockMode: 1
+  blockReductionRate: 0.5
+  blockMaxCount: 3
+  blockAngle: 120
   dashDistance: 6
   dashDuration: 0.4
   dashCurve:
@@ -58,4 +66,5 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  dashCollisionRadius: 0.4
   dashStaminaCost: 1.5

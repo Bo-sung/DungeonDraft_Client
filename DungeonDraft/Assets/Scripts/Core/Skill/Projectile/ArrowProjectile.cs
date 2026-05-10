@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -21,6 +22,7 @@ public class ArrowProjectile : ProjectileBase
 
         /// <summary>히트 여부 (한 번만 피해 주기)</summary>
         private bool hasHit = false;
+        private readonly HashSet<IDamageable> hitTargets = new();
 
         /// <summary>화살 충돌 범위</summary>
         [SerializeField]
@@ -35,12 +37,14 @@ public class ArrowProjectile : ProjectileBase
         {
             base.OnSpawn();
             hasHit = false;
+            hitTargets.Clear();
         }
 
         public override void OnDespawn()
         {
             base.OnDespawn();
             hasHit = false;
+            hitTargets.Clear();
         }
 
         // ===== Initialization =====
@@ -49,6 +53,8 @@ public class ArrowProjectile : ProjectileBase
         {
             base.Init(spawnPos, dir, spd, dmg, lifeTime);
             hasHit = false;
+            hitTargets.Clear();
+            SetCollisionRadius(arrowRadius);
         }
 
         /// <summary>대상 레이어 설정</summary>
@@ -73,7 +79,7 @@ public class ArrowProjectile : ProjectileBase
             // 방향 벡터 방향으로 회전 (시각적 표현)
             if (direction != Vector3.zero)
             {
-                transform.rotation = Quaternion.LookRotation(direction);
+                transform.rotation = Quaternion.LookRotation(-direction);
             }
         }
 
@@ -81,7 +87,7 @@ public class ArrowProjectile : ProjectileBase
 
         protected override void CheckCollision()
         {
-            if (hasHit) return;
+            if (hasHit && !canPierce && !canRicochet) return;
 
             // 범위 내 첫 번째 충돌 검사
             var targets = AttackHitDetector.DetectDamageablesInSphere(
@@ -93,8 +99,20 @@ public class ArrowProjectile : ProjectileBase
             if (targets.Length > 0)
             {
                 // 첫 대상에게만 피해
-                targets[0].TakeDamage(damage, transform.position);
-                hasHit = true;
+                foreach (var target in targets)
+                {
+                    if (IsOwnerTarget(target))
+                        continue;
+
+                    if (hitTargets.Contains(target))
+                        continue;
+
+                    target.TakeDamage(damage, transform.position);
+                    hitTargets.Add(target);
+                    hasHit = true;
+                    ResolveImpact(target, transform.position);
+                    break;
+                }
             }
         }
 

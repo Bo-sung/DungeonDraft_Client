@@ -10,7 +10,7 @@ public class WeaponAnimator : MonoBehaviour, IWeaponAnimator
     [SerializeField] private AnimationClip attackSecondaryClip;
     [SerializeField] private AnimationClip dashClip;
 
-    private void Awake()
+    protected virtual void Awake()
     {
         if (ani == null)
         {
@@ -67,7 +67,7 @@ public class WeaponAnimator : MonoBehaviour, IWeaponAnimator
         PlayAnimation("Idle");
     }
 
-    private void PlayAnimation(string clipName)
+    protected void PlayAnimation(string clipName)
     {
         if (ani == null)
         {
@@ -88,8 +88,8 @@ public class WeaponAnimator : MonoBehaviour, IWeaponAnimator
             return;
         }
 
-        // 공격 애니메이션에만 배속 적용
-        if (clipName == "AttackPrimary" || clipName == "AttackSecondary")
+        // 공격 애니메이션에만 배속 적용 (AttackPrimary, AttackSecondary, AttackPrimary1~3 등 포함)
+        if (clipName.StartsWith("Attack"))
         {
             ani[clipName].speed = attackAnimationSpeed;
         }

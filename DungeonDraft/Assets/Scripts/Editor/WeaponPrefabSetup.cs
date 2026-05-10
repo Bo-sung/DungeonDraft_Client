@@ -98,24 +98,11 @@ public class WeaponPrefabSetup
             DLog.Warning("[WeaponPrefabSetup] Controller를 찾을 수 없음 - WeaponAnimationSetup을 먼저 실행하세요");
         }
 
-        // 4. SwordShieldAnimator 추가
-        var swordShieldAnimator = weaponGO.GetComponent<SwordShieldAnimator>();
-        if (swordShieldAnimator == null)
-        {
-            swordShieldAnimator = weaponGO.AddComponent<SwordShieldAnimator>();
-            DLog.Info("[WeaponPrefabSetup] ✓ SwordShieldAnimator 추가됨");
-        }
-
-        swordShieldAnimator.swordBone = swordBone.transform;
-        swordShieldAnimator.shieldBone = shieldBone.transform;
-        swordShieldAnimator.CacheIdleRotations();
-        DLog.Info("[WeaponPrefabSetup] ✓ 뼈 참조 설정 및 캐시됨");
-
-        // 5. WeaponAnimator 기본 클래스 확인
+        // 4. WeaponAnimator 기본 클래스 확인
         if (weaponGO.GetComponent<WeaponAnimator>() == null)
         {
-            // SwordShieldAnimator가 WeaponAnimator를 상속하므로 자동으로 포함됨
-            DLog.Info("[WeaponPrefabSetup] ✓ WeaponAnimator 상속 확인됨");
+            weaponGO.AddComponent<WeaponAnimator>();
+            DLog.Info("[WeaponPrefabSetup] ✓ WeaponAnimator 추가됨");
         }
     }
 

@@ -73,7 +73,8 @@ public class MinionHealthBarView : MonoBehaviour
 
     private void OnTargetDeath()
     {
-        StartCoroutine(DelayedCleanup(1.5f));
+        if(gameObject.activeInHierarchy)
+            StartCoroutine(DelayedCleanup(1.5f));
     }
 
     private System.Collections.IEnumerator DelayedCleanup(float delay)

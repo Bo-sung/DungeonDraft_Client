@@ -59,7 +59,7 @@ public class ResourceManager
 
     // ── 무기 ────
 
-    public WeaponBase LoadWeapon(string weaponName) => Load<WeaponBase>(GameConstants.GetWeaponPath(weaponName));
+    public WeaponBase LoadWeapon(string prefabName) => Load<WeaponBase>(GameConstants.GetWeaponPath(prefabName));
 
     // ── 미니언 ────
 

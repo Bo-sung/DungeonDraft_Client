@@ -63,7 +63,8 @@ namespace DungeonDraft.Skill
             for (int i = 0; i < initialPoolSize; i++)
             {
                 var projectile = CreateProjectile<T>(type);
-                pools[type].Enqueue(projectile);
+                if (projectile != null)
+                    pools[type].Enqueue(projectile);
             }
         }
 
@@ -93,6 +94,19 @@ namespace DungeonDraft.Skill
             }
 
             // 라이프사이클 콜백
+            if (projectile == null)
+            {
+                DLog.Error($"[ProjectilePool] Failed to get {type.Name}: pooled or created instance was null.");
+                return null;
+            }
+
+            if (activeProjectiles.Contains(projectile))
+            {
+                DLog.Warning($"[ProjectilePool] Skipping duplicate active instance for {type.Name}.");
+                return Get<T>();
+            }
+
+            projectile.gameObject.SetActive(true);
             projectile.OnSpawn();
             activeProjectiles.Add(projectile);
 
@@ -112,7 +126,13 @@ namespace DungeonDraft.Skill
                 return;
             }
 
-            activeProjectiles.Remove(projectile);
+            if (!activeProjectiles.Remove(projectile))
+            {
+                DLog.Warning($"[ProjectilePool] Ignored duplicate return for {type.Name}.");
+                return;
+            }
+
+            projectile.OnDespawn();
             projectile.gameObject.SetActive(false);
             pools[type].Enqueue(projectile);
         }

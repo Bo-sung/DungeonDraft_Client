@@ -12,32 +12,59 @@ public class RenameWeaponAnimationClips
         string[] weaponFolders = new[]
         {
             "Assets/Art/Animations/Weapons/SwordShield",
-            // "Assets/Art/Animations/Weapons/GreatSword",  // 나중에 추가
-            // "Assets/Art/Animations/Weapons/Spear"        // 나중에 추가
+            "Assets/Art/Animations/Weapons/Great Sword Pack",
+            "Assets/Art/Animations/Weapons/Pro Longbow Pack",
+            "Assets/Art/Animations/Weapons/Pro Melee Axe Pack",
+            "Assets/Art/Animations/Weapons/Pistol_Handgun Locomotion Pack"
         };
 
         var fileNameToClipNameDict = new Dictionary<string, string>()
         {
-            { "idle", "Idle" },
+            { "unarmed idle", "UnarmedIdle" },
+            { "unarmed walk", "UnarmedWalk" },
+            { "unarmed run", "UnarmedRun" },
+            { "unarmed jump", "UnarmedJump" },
+            { "unarmed turn", "UnarmedTurn" },
+            { "unarmed equip", "UnarmedEquip" },
+            { "crouch to stand", "StandUp" },
+            { "kneel to stand", "StandUp" },
+            { "stand to kneel", "KneelDown" },
+            { "kneeling idle", "KneelIdle" },
+            { "block idle", "BlockIdle" },
+            { "aim overdraw", "AimOverdraw" },
+            { "aim walk", "AimWalk" },
+            { "draw arrow", "DrawArrow" },
+            { "draw sword", "DrawWeapon" },
+            { "sheath sword", "SheathWeapon" },
+            { "equip", "DrawWeapon" },
+            { "disarm", "SheathWeapon" },
+            { "recoil", "AttackPrimary" }, 
+            { "shoot", "AttackPrimary" },
             { "attack", "AttackPrimary" },
             { "block", "AttackSecondary" },
             { "slash", "Slash" },
+            { "180 turn", "Turn180" },
+            { "turn 90", "Turn90" },
+            { "turn", "Turn" },
             { "walk", "Walk" },
             { "run", "Run" },
             { "jump", "Jump" },
             { "death", "Death" },
             { "impact", "Impact" },
+            { "react", "Impact" },
             { "casting", "Casting" },
             { "kick", "Kick" },
-            { "180 turn", "Turn180" },
             { "strafe", "Strafe" },
             { "crouch", "Crouch" },
-            { "power up", "PowerUp" },
-            { "turn", "Turn" },
             { "crouching", "Crouching" },
-            { "draw sword", "DrawSword" },
-            { "sheath sword", "SheathSword" },
-            { "dodge", "Dash" }
+            { "power up", "PowerUp" },
+            { "dodge", "Dash" },
+            { "dive", "Dive" },
+            { "aim", "Aim" },
+            { "fall", "Fall" },
+            { "taunt", "Taunt" },
+            { "kneel", "Kneel" },
+            { "idle", "Idle" }
         };
 
         // 긴 문자열 먼저 매칭되도록 정렬 (예: "180 turn" → "turn")

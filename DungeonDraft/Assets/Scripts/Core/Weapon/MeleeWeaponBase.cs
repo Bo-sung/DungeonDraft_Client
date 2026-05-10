@@ -106,7 +106,7 @@ public abstract class MeleeWeaponBase : WeaponBase
     protected void ExecuteMeleeAttack(float damage, float radius, float angle, float duration)
     {
         Vector3 origin = owner.transform.position;
-        Vector3 forward = primaryAttackDirection;  // 怨듦꺽 ?쒖옉 ????ν븳 諛⑺뼢 ?ъ슜
+        Vector3 forward = isSecondaryAttacking ? secondaryAttackDirection : primaryAttackDirection;
 
         DLog.Combat($"[MeleeWeapon] ExecuteMeleeAttack - forward: {forward}, angle: {Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg}째");
 
@@ -146,13 +146,27 @@ public abstract class MeleeWeaponBase : WeaponBase
         float prevT = Mathf.Clamp01((dashTimer - Time.fixedDeltaTime) / data.dashDuration);
         float delta = data.dashCurve.Evaluate(t) - data.dashCurve.Evaluate(prevT);
 
+        // 전방 적 감지 → 대시 중단
+        if (data.dashCollisionRadius > 0f)
+        {
+            Vector3 checkPos = ownerRb.position + dashDirection * data.dashCollisionRadius;
+            if (Physics.CheckSphere(checkPos, data.dashCollisionRadius, targetLayer))
+            {
+                StopDash();
+                return;
+            }
+        }
+
         ownerRb.MovePosition(ownerRb.position + dashDirection * (delta * data.dashDistance));
 
         if (t >= 1f)
-        {
-            isDashing = false;
-            ownerRb.linearVelocity = new Vector3(0f, ownerRb.linearVelocity.y, 0f);
-        }
+            StopDash();
+    }
+
+    private void StopDash()
+    {
+        isDashing = false;
+        ownerRb.linearVelocity = new Vector3(0f, ownerRb.linearVelocity.y, 0f);
     }
 
     private void OnDrawGizmos()

@@ -84,13 +84,27 @@ public abstract class RangeWeaponBase : WeaponBase
         float prevT = Mathf.Clamp01((dashTimer - Time.fixedDeltaTime) / data.dashDuration);
         float delta = data.dashCurve.Evaluate(t) - data.dashCurve.Evaluate(prevT);
 
+        // 전방 적 감지 → 대시 중단
+        if (data.dashCollisionRadius > 0f)
+        {
+            Vector3 checkPos = ownerRb.position + dashDirection * data.dashCollisionRadius;
+            if (Physics.CheckSphere(checkPos, data.dashCollisionRadius, targetLayer))
+            {
+                StopDash();
+                return;
+            }
+        }
+
         ownerRb.MovePosition(ownerRb.position + dashDirection * (delta * data.dashDistance));
 
         if (t >= 1f)
-        {
-            isDashing = false;
-            ownerRb.linearVelocity = new Vector3(0f, ownerRb.linearVelocity.y, 0f);
-        }
+            StopDash();
+    }
+
+    protected void StopDash()
+    {
+        isDashing = false;
+        ownerRb.linearVelocity = new Vector3(0f, ownerRb.linearVelocity.y, 0f);
     }
 
     // ── 발사체 공격 ────────────────────────────
@@ -98,7 +112,7 @@ public abstract class RangeWeaponBase : WeaponBase
     /// <summary>
     /// 발사체 발사 (기본)
     /// </summary>
-    protected void ExecuteRangeAttack(float damage)
+    protected virtual void ExecuteRangeAttack(float damage)
     {
         ExecuteRangeAttack(damage, 1f);
     }
@@ -107,7 +121,7 @@ public abstract class RangeWeaponBase : WeaponBase
     /// 발사체 발사 (속도 배율 적용)
     /// 차지율, 추가 강화 등에 사용
     /// </summary>
-    protected void ExecuteRangeAttack(float damage, float speedMultiplier)
+    protected virtual void ExecuteRangeAttack(float damage, float speedMultiplier)
     {
         var projectile = PoolManager.Projectile.Get<ArrowProjectile>();
 
@@ -118,14 +132,16 @@ public abstract class RangeWeaponBase : WeaponBase
         }
 
         // 발사 위치와 방향
-        Vector3 spawnPos = owner.transform.position;
         Vector3 direction = owner.transform.forward;
+        Vector3 spawnPos = GetProjectileSpawnPosition(direction);
 
         // 속도 계산
         float speed = projectileSpeed * speedMultiplier;
 
         // 초기화
         projectile.Init(spawnPos, direction, speed, damage, projectileLifetime);
+        projectile.SetOwner(owner);
+        projectile.SetImpactPolicy(data.projectileCanPierce, data.projectileCanRicochet, data.projectileRicochetLimit);
         projectile.SetTargetLayer(targetLayer);
     }
 
@@ -134,7 +150,6 @@ public abstract class RangeWeaponBase : WeaponBase
     /// </summary>
     protected void ExecuteSpreadAttack(float damage, int projectileCount, float spreadAngle)
     {
-        Vector3 spawnPos = owner.transform.position;
         Vector3 baseDir = owner.transform.forward;
 
         float angleStep = spreadAngle / (projectileCount - 1);
@@ -143,12 +158,25 @@ public abstract class RangeWeaponBase : WeaponBase
         {
             float angle = -spreadAngle / 2f + i * angleStep;
             Vector3 direction = Quaternion.Euler(0, angle, 0) * baseDir;
+            Vector3 spawnPos = GetProjectileSpawnPosition(direction);
 
             var projectile = PoolManager.Projectile.Get<ArrowProjectile>();
             if (projectile == null) continue;
 
             projectile.Init(spawnPos, direction, projectileSpeed, damage, projectileLifetime);
+            projectile.SetOwner(owner);
+            projectile.SetImpactPolicy(data.projectileCanPierce, data.projectileCanRicochet, data.projectileRicochetLimit);
             projectile.SetTargetLayer(targetLayer);
         }
+    }
+
+    private Vector3 GetProjectileSpawnPosition(Vector3 direction)
+    {
+        const float spawnOffset = 0.75f;
+        Vector3 flatDirection = new Vector3(direction.x, 0f, direction.z);
+        if (flatDirection.sqrMagnitude < 0.001f)
+            flatDirection = owner.transform.forward;
+
+        return owner.transform.position + flatDirection.normalized * spawnOffset;
     }
 }

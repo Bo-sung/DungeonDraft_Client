@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6926e391bf303904a918d37ecdb806e4, type: 3}
   m_Name: Bow
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  weaponId: 5
   weaponName: Bow
+  prefabName: Bow
   weaponType: 4
   bonusHp: 0
   bonusAttack: 8
@@ -23,7 +25,9 @@ MonoBehaviour:
   bonusStaminaRegenPerMin: 0
   bonusManaRegenPerMin: 0
   bonusSkillSlot: 0
-  pointMultiplier: 0.9
+  pointMultiplier: 1
+  primaryCooldown: 0.5
+  secondaryCooldown: 2
   primaryDamage: 10
   primaryRadius: 0.5
   primaryAngle: 0
@@ -32,6 +36,10 @@ MonoBehaviour:
   secondaryRadius: 0.5
   secondaryAngle: 0
   secondaryDuration: 1.5
+  blockMode: 0
+  blockReductionRate: 0.5
+  blockMaxCount: 3
+  blockAngle: 120
   dashDistance: 7
   dashDuration: 0.3
   dashCurve:
@@ -58,4 +66,5 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  dashCollisionRadius: 0.4
   dashStaminaCost: 0.8
