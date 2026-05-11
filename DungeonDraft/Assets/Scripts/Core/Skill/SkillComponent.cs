@@ -6,7 +6,8 @@ public class SkillComponent : MonoBehaviour
     private BaseEntity owner;
     private SkillContext ctx;
 
-    [SerializeField] private List<SkillSlot> slots = new();
+    [SerializeField] private List<SkillSlot> activeSlots = new();
+    private readonly List<SkillSlot> passiveSlots = new();
     private readonly float[] holdTimes = new float[4];
 
     private LayerMask targetLayer;
@@ -14,7 +15,6 @@ public class SkillComponent : MonoBehaviour
     private void Awake()
     {
         owner = GetComponent<BaseEntity>();
-        // 소유자의 팀에 따라 타겟 레이어 자동 설정
         targetLayer = GameConstants.GetTargetLayerForOwner(gameObject.layer);
     }
 
@@ -34,8 +34,9 @@ public class SkillComponent : MonoBehaviour
 
     public bool TryAddSkill(SkillData data)
     {
-        // 같은 스킬 보유 중이면 티어 업
-        var existing = slots.Find(s => s.Data.skillId == data.skillId);
+        // 같은 스킬 보유 중이면 티어 업 (Active/Passive 목록 모두 검색)
+        var existing = activeSlots.Find(s => s.Data.skillId == data.skillId)
+                    ?? passiveSlots.Find(s => s.Data.skillId == data.skillId);
         if (existing != null)
         {
             if (existing.IsMaxTier)
@@ -44,7 +45,6 @@ public class SkillComponent : MonoBehaviour
                 return false;
             }
 
-            // 패시브면 제거 후 재적용
             if (data.category == "Passive")
             {
                 var executor = SkillExecutorFactory.Get(data.executorType);
@@ -63,44 +63,46 @@ public class SkillComponent : MonoBehaviour
             return true;
         }
 
-        // 슬롯 가득 참
-        if (slots.Count >= owner.SkillSlot)
+        // 패시브 신규: 슬롯 제한 없이 추가 후 즉시 적용
+        if (data.category == "Passive")
+        {
+            var slot = new SkillSlot(data);
+            passiveSlots.Add(slot);
+
+            var executor = SkillExecutorFactory.Get(data.executorType);
+            executor?.Apply(ctx, data, slot.CurrentTier);
+
+            DLog.Info($"[SkillComponent] {data.skillName} 패시브 추가 / 패시브:{passiveSlots.Count}");
+            return true;
+        }
+
+        // 액티브 신규: 슬롯 제한 확인
+        if (activeSlots.Count >= owner.SkillSlot)
         {
             DLog.Info($"[SkillComponent] 슬롯 가득 참");
             return false;
         }
 
-        // 신규 추가
-        var slot = new SkillSlot(data);
-        slots.Add(slot);
+        var newSlot = new SkillSlot(data);
+        activeSlots.Add(newSlot);
 
-        // 패시브 즉시 적용
-        if (data.category == "Passive")
-        {
-            var executor = SkillExecutorFactory.Get(data.executorType);
-            executor?.Apply(ctx, data, slot.CurrentTier);
-        }
-
-        DLog.Info($"[SkillComponent] {data.skillName} 추가 / 슬롯:{slots.Count}/{owner.SkillSlot}");
+        DLog.Info($"[SkillComponent] {data.skillName} 추가 / 슬롯:{activeSlots.Count}/{owner.SkillSlot}");
         return true;
     }
 
     public bool TryReplaceSkill(int slotIndex, SkillData newData)
     {
-        if (slotIndex < 0 || slotIndex >= slots.Count) return false;
+        if (slotIndex < 0 || slotIndex >= activeSlots.Count) return false;
 
-        var old = slots[slotIndex];
+        var old = activeSlots[slotIndex];
         var oldExec = SkillExecutorFactory.Get(old.Data.executorType);
 
-        // 패시브 제거
         if (old.Data.category == "Passive")
             oldExec?.Remove(ctx, old.Data, old.CurrentTier);
 
-        // 새 슬롯
         var newSlot = new SkillSlot(newData);
-        slots[slotIndex] = newSlot;
+        activeSlots[slotIndex] = newSlot;
 
-        // 패시브 적용
         if (newData.category == "Passive")
         {
             var newExec = SkillExecutorFactory.Get(newData.executorType);
@@ -115,15 +117,15 @@ public class SkillComponent : MonoBehaviour
 
     public void OnSkillPressed(int slotIndex)
     {
-        DLog.Info($"[SkillComponent] OnSkillPressed called: slotIndex={slotIndex}, slotCount={slots.Count}");
+        DLog.Info($"[SkillComponent] OnSkillPressed called: slotIndex={slotIndex}, slotCount={activeSlots.Count}");
 
         if (!IsValidSlot(slotIndex))
         {
-            DLog.Warning($"[SkillComponent] Invalid slot: {slotIndex} (totalSlots: {slots.Count})");
+            DLog.Warning($"[SkillComponent] Invalid slot: {slotIndex} (totalSlots: {activeSlots.Count})");
             return;
         }
 
-        var slot = slots[slotIndex];
+        var slot = activeSlots[slotIndex];
         var executor = SkillExecutorFactory.Get(slot.Data.executorType);
         if (executor == null)
         {
@@ -133,14 +135,12 @@ public class SkillComponent : MonoBehaviour
 
         DLog.Info($"[SkillComponent] Skill '{slot.Data.skillName}' pressed - Ready:{slot.IsReady}, Cooldown:{slot.CooldownRemaining:F1}s");
 
-        // 쿨타임 체크
         if (!slot.IsReady)
         {
             DLog.Info($"[SkillComponent] {slot.Data.skillName} 쿨타임 중 / {slot.CooldownRemaining:F1}초");
             return;
         }
 
-        // 마나 체크 (지속형은 누를 때 1회만)
         if (!owner.ConsumeMana(slot.Data.manaCost))
         {
             DLog.Info($"[SkillComponent] {slot.Data.skillName} 마나 부족 (cost:{slot.Data.manaCost})");
@@ -149,7 +149,6 @@ public class SkillComponent : MonoBehaviour
 
         holdTimes[slotIndex] = 0f;
 
-        // 즉발 / 차지형만 쿨타임 시작 (지속형은 종료 시)
         if (slot.Data.activeType != "Sustain")
             slot.StartCooldown();
 
@@ -161,17 +160,15 @@ public class SkillComponent : MonoBehaviour
     {
         if (!IsValidSlot(slotIndex)) return;
 
-        var slot = slots[slotIndex];
+        var slot = activeSlots[slotIndex];
         var executor = SkillExecutorFactory.Get(slot.Data.executorType);
         if (executor == null) return;
 
-        // 지속형 마나 소모
         if (slot.Data.activeType == "Sustain")
         {
             float manaPerSec = slot.Data.GetFloat("manaPerSecond", 5f);
             if (!owner.ConsumeMana(manaPerSec * Time.fixedDeltaTime))
             {
-                // 마나 부족 시 강제 종료
                 executor.OnReleased(ctx, slot.Data, slot.CurrentTier, holdTime);
                 slot.StartCooldown();
                 return;
@@ -185,13 +182,12 @@ public class SkillComponent : MonoBehaviour
     {
         if (!IsValidSlot(slotIndex)) return;
 
-        var slot = slots[slotIndex];
+        var slot = activeSlots[slotIndex];
         var executor = SkillExecutorFactory.Get(slot.Data.executorType);
         if (executor == null) return;
 
         executor.OnReleased(ctx, slot.Data, slot.CurrentTier, holdTime);
 
-        // 지속형은 종료 시 쿨타임
         if (slot.Data.activeType == "Sustain")
             slot.StartCooldown();
     }
@@ -200,20 +196,24 @@ public class SkillComponent : MonoBehaviour
 
     private void Update()
     {
-        foreach (var slot in slots)
+        foreach (var slot in activeSlots)
             slot.UpdateCooldown(Time.deltaTime);
     }
 
     // ── 유틸 ──────────────────────────────────
 
     private bool IsValidSlot(int slotIndex)
-        => slotIndex >= 0 && slotIndex < slots.Count
-        && slots[slotIndex].Data.category == "Active";
+        => slotIndex >= 0 && slotIndex < activeSlots.Count;
 
     public SkillSlot GetSlot(int slotIndex)
-        => IsValidSlot(slotIndex) ? slots[slotIndex] : null;
+        => IsValidSlot(slotIndex) ? activeSlots[slotIndex] : null;
 
-    public int SlotCount => slots.Count;
+    public int SlotCount => activeSlots.Count;
     public int MaxSlot => owner.SkillSlot;
-    public IReadOnlyList<SkillSlot> Slots => slots;
+
+    /// <summary>액티브 슬롯 목록. 핫바 인덱스 접근에 사용한다.</summary>
+    public IReadOnlyList<SkillSlot> Slots => activeSlots;
+
+    /// <summary>패시브 슬롯 목록. 패시브 UI 표시에 사용한다.</summary>
+    public IReadOnlyList<SkillSlot> PassiveSlots => passiveSlots;
 }

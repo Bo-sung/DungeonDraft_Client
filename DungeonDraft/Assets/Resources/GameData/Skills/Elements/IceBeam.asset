@@ -30,10 +30,14 @@ MonoBehaviour:
     - 1.8
     - 2.2
     floatParams:
-    - key: damage
+    - key: damagePerSecond
       value: 5
-    - key: radius
+    - key: tickInterval
+      value: 0.3
+    - key: range
       value: 5
+    - key: width
+      value: 2
     - key: manaPerSecond
       value: 10
     prefabParams: []

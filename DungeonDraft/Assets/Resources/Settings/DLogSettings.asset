@@ -13,3 +13,17 @@ MonoBehaviour:
   m_Name: DLogSettings
   m_EditorClassIdentifier: 
   minLevel: 1
+  skillLogsOnly: 1
+  alwaysShowErrors: 1
+  allowedPrefixes:
+  - '[Skill'
+  - '[FireballExecutor]'
+  - '[IceBeam]'
+  - '[PassiveExecutor]'
+  - '[StatBuffExecutor]'
+  - '[GroundEffectPool]'
+  - '[ProjectilePool]'
+  - '[RewardSystem]'
+  - '[UIRewardSelect]'
+  - '[RewardSelectPresenter]'
+  - '[UIHUD]'

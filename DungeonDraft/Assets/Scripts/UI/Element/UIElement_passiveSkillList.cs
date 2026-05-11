@@ -40,14 +40,7 @@ public class UIElement_passiveSkillList : UIElement_base
 
         if (skillComponent == null) return;
 
-        var slots = skillComponent.Slots;
-        var passiveSkills = new List<SkillSlot>();
-
-        foreach (var slot in slots)
-        {
-            if (slot.Data.category == "Passive")
-                passiveSkills.Add(slot);
-        }
+        var passiveSkills = skillComponent.PassiveSlots;
 
         for (int i = 0; i < passiveSkills.Count && i < maxDisplayCount; i++)
         {
@@ -66,16 +59,7 @@ public class UIElement_passiveSkillList : UIElement_base
     {
         if (skillComponent == null) return;
 
-        var slots = skillComponent.Slots;
-        var passiveSkills = new List<SkillSlot>();
-
-        foreach (var slot in slots)
-        {
-            if (slot.Data.category == "Passive")
-                passiveSkills.Add(slot);
-        }
-
-        if (passiveSkills.Count != displayedItems.Count)
+        if (skillComponent.PassiveSlots.Count != displayedItems.Count)
             UpdatePassiveSkillList();
     }
 

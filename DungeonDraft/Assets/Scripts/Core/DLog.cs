@@ -46,6 +46,24 @@ public static class DLog
     {
         if (level < MinLevel) return;
 
+        if (_settings != null && _settings.skillLogsOnly)
+        {
+            bool passThrough = _settings.alwaysShowErrors && level == LogLevel.Error;
+            if (!passThrough)
+            {
+                bool matched = false;
+                foreach (var prefix in _settings.allowedPrefixes)
+                {
+                    if (!string.IsNullOrEmpty(prefix) && msg.StartsWith(prefix))
+                    {
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) return;
+            }
+        }
+
         switch (level)
         {
             case LogLevel.Verbose:
